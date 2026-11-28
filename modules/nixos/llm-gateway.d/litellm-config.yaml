@@ -107,6 +107,55 @@ model_list:
       extra_headers:
         User-Agent: opencode/1.0.41
 
+  - model_name: go-big-pickle
+    litellm_params:
+      model: opencode_go/big-pickle
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers:
+        User-Agent: opencode/1.0.41
+
+  - model_name: go-flint-40b-free
+    litellm_params:
+      model: opencode_go/flint-40b-free
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers:
+        User-Agent: opencode/1.0.41
+
+  - model_name: go-mimo-v2.6-flash-free
+    litellm_params:
+      model: opencode_go/mimo-v2.6-flash-free
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers:
+        User-Agent: opencode/1.0.41
+
+  - model_name: go-nemotron-3.5-lightning-free
+    litellm_params:
+      model: opencode_go/nemotron-3.5-lightning-free
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers:
+        User-Agent: opencode/1.0.41
+
+  - model_name: go-nemotron-3.5-super-vl-free
+    litellm_params:
+      model: opencode_go/nemotron-3.5-super-vl-free
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers:
+        User-Agent: opencode/1.0.41
+
+  - model_name: go-seaglass-alpha-free
+    litellm_params:
+      model: opencode_go/seaglass-alpha-free
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers:
+        User-Agent: opencode/1.0.41
+
+  - model_name: go-tidepool-alpha-free
+    litellm_params:
+      model: opencode_go/tidepool-alpha-free
+      api_key: os.environ/OPENCODE_GO_API_KEY
+      extra_headers:
+        User-Agent: opencode/1.0.41
+
 @AIKEY_MODELS@
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

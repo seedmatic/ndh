@@ -33,7 +33,7 @@
   },
   "categories": {
     "quick": {
-      "model": "litellm-bioskop/agent",
+      "model": "litellm-bioskop/go-beam-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
