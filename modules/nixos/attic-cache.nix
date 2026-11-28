@@ -126,15 +126,10 @@ let
     systemd.services.atticd.serviceConfig.StateDirectory = lib.mkForce "atticd";
     systemd.services.atticd.serviceConfig.StateDirectoryMode = "0700";
     systemd.services.atticd.serviceConfig.Environment = "RUST_LOG=info";
-    # atticd runs as a DynamicUser (non-root) but now binds the privileged port 80 itself (no nginx).
-    # AmbientCapabilities alone does not work with DynamicUser in this systemd version, so we try
-    # PrivateUsers=false as well (see git history for the setcap-on-copy alternative).
-    systemd.services.atticd.serviceConfig.AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
-    systemd.services.atticd.serviceConfig.CapabilityBoundingSet = lib.mkForce [
-      "CAP_NET_BIND_SERVICE"
-    ];
-    systemd.services.atticd.serviceConfig.NoNewPrivileges = lib.mkForce false;
-    systemd.services.atticd.serviceConfig.PrivateUsers = lib.mkForce false;
+    # atticd runs as a DynamicUser (non-root) and cannot bind a privileged port (<1024) without
+    # setcap on the binary (impossible in /nix/store, nosuid mount). AmbientCapabilities do not work
+    # with DynamicUser in this systemd. So atticd stays on 8080. A reverse proxy (if needed) will
+    # live elsewhere (in-cluster).
 
     systemd.services.${ndhPrefix.mkNdhUnitName "attic-server-secret"} = {
       description = "atticd's server secret, generated once in the cache container";
