@@ -33,7 +33,7 @@
   },
   "categories": {
     "quick": {
-      "model": "litellm-bioskop/go-beam-free",
+      "model": "litellm-bioskop/go-hungerg-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
