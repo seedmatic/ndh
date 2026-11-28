@@ -72,13 +72,6 @@ model_list:
       extra_headers:
         User-Agent: opencode/1.0.41
 
-  - model_name: go-deepseek-free
-    litellm_params:
-      model: opencode_go/deepseek-v4.1-flash-free
-      api_key: os.environ/OPENCODE_GO_API_KEY
-      extra_headers:
-        User-Agent: opencode/1.0.41
-
   - model_name: go-beam-free
     litellm_params:
       model: opencode_go/beam-free
@@ -89,20 +82,6 @@ model_list:
   - model_name: go-hy4-flash-free
     litellm_params:
       model: opencode_go/hy4-flash-free
-      api_key: os.environ/OPENCODE_GO_API_KEY
-      extra_headers:
-        User-Agent: opencode/1.0.41
-
-  - model_name: go-iceman-free
-    litellm_params:
-      model: opencode_go/iceman-contributor-free
-      api_key: os.environ/OPENCODE_GO_API_KEY
-      extra_headers:
-        User-Agent: opencode/1.0.41
-
-  - model_name: go-longcat-free
-    litellm_params:
-      model: opencode_go/longcat-2.5-free
       api_key: os.environ/OPENCODE_GO_API_KEY
       extra_headers:
         User-Agent: opencode/1.0.41
