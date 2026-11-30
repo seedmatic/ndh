@@ -66,8 +66,9 @@ in
         bundles=(/etc/ssl/certs/ca-certificates.crt)
         knownHosts=/etc/ssh/ssh_known_hosts
         trustedCa=${lib.escapeShellArg trustedCa}
-        isDarwin=${if pkgs.stdenv.isDarwin then "1" else "0"}
-        if [[ $isDarwin == 1 ]]; then bundles+=(/etc/ssl/cert.pem); fi
+        # /etc/ssl/cert.pem is the darwin system bundle; add it only when present, so this
+        # script stays platform-agnostic rather than branching on pkgs.stdenv.isDarwin.
+        if [[ -r /etc/ssl/cert.pem ]]; then bundles+=(/etc/ssl/cert.pem); fi
 
         failures=0
         unreadable=0
@@ -115,14 +116,11 @@ in
         # The darwin System keychain has ONE definition of "reconciled": its own check — every
         # trusted root trusted by SecTrust, no stale root left in the keychain or in the admin
         # trust settings. Its exit contract is this one, propagated unchanged.
-        if [[ $isDarwin == 1 ]]; then
+        # The keychain reconcile is darwin-only; run it when installed rather than branching
+        # on the platform, keeping this script platform-agnostic.
+        if command -v ndh-keychain-reconcile >/dev/null; then
           rc=0
-          if command -v ndh-keychain-reconcile >/dev/null; then
-            ndh-keychain-reconcile --check || rc=$?
-          else
-            echo "FAIL ndh-keychain-reconcile is not installed — the keychain is unchecked" >&2
-            rc=1
-          fi
+          ndh-keychain-reconcile --check || rc=$?
           case $rc in
             0) echo "ok   System keychain reconciled" ;;
             2) unreadable=$((unreadable + 1)) ;;

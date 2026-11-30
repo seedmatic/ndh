@@ -82,7 +82,7 @@ in
     };
   };
 
-  config = mkIf (pkgs.stdenv.isDarwin && cfg.enable) {
+  config = mkIf cfg.enable {
     system.activationScripts.postActivation.text = mkAfter ''
       ${incusRemoteTrustActivationScript}
     '';

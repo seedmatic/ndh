@@ -187,7 +187,7 @@ in
     };
   };
 
-  config = mkIf (pkgs.stdenv.isDarwin && config.sshClient.enable) (
+  config = mkIf config.sshClient.enable (
     let
       cfg = config.sshClient;
       ndhContext = ndh.context;
