@@ -19,6 +19,7 @@ let
   tokens = import ../.common.d/attic-tokens.d/package.nix {
     inherit pkgs lib;
     inherit (ndh.context.catalog) netplan;
+    incus = pkgs.incus.passthru.client;
   };
   # Its identity is its own host key, the access point the tokens are sealed to, converted in memory.
   unseal = tokens.unseal {

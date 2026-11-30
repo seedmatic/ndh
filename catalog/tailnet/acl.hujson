@@ -111,6 +111,12 @@
       "src":    ["tag:headless"],
       "dst":    ["tag:headless:*"],
     },
+    // Headless guests reach their host Darwin console for SSH + NFS git stores (tailnet path).
+    {
+      "action": "accept",
+      "src":    ["tag:headless"],
+      "dst":    ["tag:console:22", "tag:console:111", "tag:console:2049"],
+    },
     // The operator's own devices. They carry `tag:k8s` and NO role-axis tag, so
     // neither rule above reaches them: today a funnel proxy answers the public
     // internet through Funnel while being unreachable from this tailnet, which
@@ -141,7 +147,8 @@
   //      Covers nix-store copies between VMs, rke2 node-to-node
   //      operations, etc.
   //
-  // Headless nodes never SSH console nodes (no rule → implicit deny).
+  // Headless nodes SSH console nodes only for the ports granted above (SSH/NFS);
+  // Tailscale SSH to a console node is not auto-accepted (no rule → implicit deny).
   "ssh": [
     {
       "action": "accept",

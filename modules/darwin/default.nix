@@ -63,9 +63,9 @@
   ];
 
   # NFS: export only the git stores; disable /net autofs browsing.
-  # Scope exports to this metalspace's fabric slice (172.16.x.0/20) instead of the
-  # whole LAN/tailnet — peer isolation: only the metalspace's own hypervisor +
-  # instances may mount.  Localhost and the socket_vmnet subnet keep their access.
+  # Scope exports to the metalspace's peer link (linkCidr / vmLinkCidr from
+  # catalog.netplan.baremetal) instead of the whole fabric/LAN/tailnet — peer
+  # isolation: only the metalspace's own hypervisor may mount.
   services.nfsDarwin = {
     exports = [
       "/Volumes/git-worktree-store"
@@ -84,13 +84,15 @@
           else
             (hostProfile.hostName or "");
         bm = (netplan.baremetal or { }).${effectiveHostName} or null;
-        # For a foreign vz-host, the darwin guest is reached by nixos over its own VM link
-        # (bare+9), not over the whole fabric slice: use that CIDR to authorize the mount.
+        # The darwin guest is reached by nixos over the metalspace's peer link, not over
+        # the whole fabric slice: authorize the mount on that link's /30 (linkCidr for a
+        # nix-managed vz-host, vmLinkCidr for a foreign one) so peer isolation holds.
+        # Sourced from catalog.netplan.baremetal (linkCidr / vmLinkCidr).
         clientCidr =
           if bm != null && ((bm.vzHostKind or "") == "foreign") then
             (bm.vmLinkCidr or null)
           else if bm != null then
-            (bm.advertiseCidr or null)
+            (bm.linkCidr or null)
           else
             null;
       in
@@ -104,17 +106,7 @@
           ]
         else
           [ ]
-      )
-      ++ [
-        {
-          clients = "127.0.0.1/8";
-          options = "";
-        }
-        {
-          clients = "10.80.16.0/24";
-          options = "";
-        }
-      ];
+      );
     autofs.enable = false;
   };
 

@@ -370,6 +370,20 @@ let
           ++ vmnetCidrs;
           ip = [ "*" ];
         }
+        # Headless nodes (the NixOS guests) reach their host Darwin console for SSH and the NFS
+        # git stores: a guest mounts the host's git stores and administers it over SSH, and both
+        # paths ride the tailnet (SSH's alias resolves to the host's tailnet address). Scoped to
+        # those ports so the console's screens (5900) stay unreachable from headless nodes — the
+        # role segmentation asserted by the `tests` block below is preserved.
+        {
+          src = [ (tg t.role.headless) ];
+          dst = [ (tg t.role.console) ];
+          ip = [
+            "22"
+            "111"
+            "2049"
+          ];
+        }
         # The Tailscale operator's own devices inside a cluster (funnel / ingress
         # proxies).  They carry `tag:k8s` and NO role-axis tag, so neither rule
         # above reaches them: measured 2026-09-27, `bioskop-mgmt-flux-webhook` and
@@ -507,10 +521,13 @@ let
           # closing the gap had to be stated here in the same change.
           accept = [
             "${tg t.role.headless}:22"
-          ] # nix copy, node-to-node ops
+            "${tg t.role.console}:22"
+            "${tg t.role.console}:111"
+            "${tg t.role.console}:2049"
+          ] # nix copy, node-to-node ops; SSH + NFS to the host console
           ++ map (ip: "${ip}:22") segmentProbes;
-          # Still asserted in the direction a mistake would WIDEN: role segmentation holds,
-          # a headless node has no business on an operator console.
+          # Still asserted in the direction a mistake would WIDEN: a headless node has no
+          # business on an operator console's screen (5900) — only the SSH/NFS ports above.
           deny = [ "${tg t.role.console}:5900" ];
         }
       ]

@@ -30,6 +30,34 @@ let
       bm.linkCidr
     else
       null;
+
+  # The foreign (corp-Mac) metalspace's VM link, derived from netplan. Mirrors
+  # baremetalLinkCidr above so nix-managed and foreign hosts use the same pattern.
+  baremetalVmLinkCidr =
+    let
+      hostProfile = config.profile.host or { };
+      effectiveHostName =
+        if (hostProfile ? hostAlias && hostProfile.hostAlias != null && hostProfile.hostAlias != "") then
+          hostProfile.hostAlias
+        else
+          (hostProfile.hostName or "");
+      bm = (netplan.baremetal or { }).${effectiveHostName} or null;
+    in
+    if bm != null && (bm ? vmLinkCidr) && (bm.vmLinkCidr or null) != null then bm.vmLinkCidr else null;
+
+  # The local metalspace's fabric segment (advertiseCidr), derived from netplan so the
+  # NFS exports track the catalog instead of a hand-maintained network list.
+  baremetalFabricCidr =
+    let
+      hostProfile = config.profile.host or { };
+      effectiveHostName =
+        if (hostProfile ? hostAlias && hostProfile.hostAlias != null && hostProfile.hostAlias != "") then
+          hostProfile.hostAlias
+        else
+          (hostProfile.hostName or "");
+      bm = (netplan.baremetal or { }).${effectiveHostName} or null;
+    in
+    if bm != null && (bm ? advertiseCidr) then bm.advertiseCidr else null;
   shared = import (worktreePath.of "modules/.common.d/nfs-shared.nix");
   # WARNING: Never let ZFS datasets or overlays mount or traverse /net (autofs)!
   # This prevents ZFS from hanging on network errors or unavailable NFS hosts.
@@ -216,20 +244,36 @@ let
       # subnet which are not named networks but need NFS access.
       scopes =
         if cfg.clientScopes == [ ] then
-          (map (cidr: {
-            clients = cidr;
-            options = cfg.exportOptions;
-          }) allowedNetworks)
-          ++ [
-            {
-              clients = "127.0.0.1/8";
+          (lib.filter (s: s.clients != null) (
+            [
+              {
+                clients = netplan.lan.cidr or null;
+                options = cfg.exportOptions;
+              }
+              {
+                clients = netplan.tailnet.cidr or null;
+                options = cfg.exportOptions;
+              }
+            ]
+            ++ (lib.optional (baremetalFabricCidr != null) {
+              clients = baremetalFabricCidr;
               options = cfg.exportOptions;
-            }
-            {
-              clients = "10.80.16.0/24";
+            })
+            ++ (lib.optional (baremetalLinkCidr != null) {
+              clients = baremetalLinkCidr;
               options = cfg.exportOptions;
-            }
-          ]
+            })
+            ++ (lib.optional (baremetalVmLinkCidr != null) {
+              clients = baremetalVmLinkCidr;
+              options = cfg.exportOptions;
+            })
+            ++ [
+              {
+                clients = "127.0.0.1/8";
+                options = cfg.exportOptions;
+              }
+            ]
+          ))
         else
           cfg.clientScopes;
 
@@ -434,6 +478,13 @@ in
           # FIN-WAIT-2 port exhaustion on the NFS client side.
           nfs.server.require_resv_port = 0
           nfs.server.mount.require_resv_port = 0
+          # Serve NFS over TCP only (no UDP): matches the client mount options
+          # (proto=tcp) and keeps mountd on a TCP port on every host, so the
+          # two Darwin peers behave identically.
+          nfs.server.tcp = 1
+          nfs.server.udp = 0
+          # Larger request cache for the small NFS server workload of this mesh.
+          nfs.server.reqcache_size = 256
         '';
         description = "Extra nfs.conf lines to append verbatim.";
       };

@@ -29,7 +29,7 @@ step-cli.pkg-path = "step-cli"
 # systems: the flake exposes it for aarch64-darwin only (the admin runs it from the
 # Mac); without this, flox tries to lock it for every default system (x86_64-darwin …)
 # and fails since the flake provides no such attribute.
-manage-tailnet.flake = "path:.#manage-tailnet"
+manage-tailnet.flake = "github:seedmatic/ndh/develop#manage-tailnet"
 manage-tailnet.systems = ["aarch64-darwin"]
 # incus-client: the Incus CLI, for driving the fleet's daemons from this shell — the two-member
 # cluster, and the remote-trust reconciliation in modules/darwin/incus-remote-trust.nix. ndh owns the
@@ -41,7 +41,7 @@ manage-tailnet.systems = ["aarch64-darwin"]
 # systems: BOTH, unlike manage-tailnet — the client is wanted on the Mac that drives the cluster and
 # inside the Linux guests. It must still be listed, because the flake exposes nothing for flox's other
 # default systems (x86_64-*) and locking would fail on the missing attribute.
-incus-client.flake = "path:.#incus-client"
+incus-client.flake = "github:seedmatic/ndh/develop#incus-client"
 incus-client.systems = [
   "aarch64-darwin",
   "aarch64-linux",
@@ -99,9 +99,9 @@ incus-client.systems = [
 ## ------------------------------------------------------------------
 [include]
 environments = [
- { dir = "./.flox-envs.d/nix" },
- { dir = "./.flox-envs.d/shell" },
- { dir = "./.flox-envs.d/tart" }
+ { dir = ".flox-envs.d/nix" },
+ { dir = ".flox-envs.d/shell" },
+ { dir = ".flox-envs.d/tart" }
 ]
 
 

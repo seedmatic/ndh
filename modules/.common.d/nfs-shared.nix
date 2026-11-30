@@ -33,46 +33,6 @@ rec {
     darwin = "rw,async,no_subtree_check,maproot=501:30001";
     nixos = "rw,async,insecure,no_subtree_check,root_squash,anonuid=501,anongid=30001";
   };
-  clientScopesDefault = {
-    darwin = [
-      {
-        clients = "127.0.0.1/8";
-        options = exportOptionsDefault.darwin;
-      }
-      {
-        clients = "192.168.1.0/24";
-        options = exportOptionsDefault.darwin;
-      }
-      {
-        clients = "100.64.0.0/10";
-        options = exportOptionsDefault.darwin;
-      }
-      {
-        clients = "10.80.16.0/24";
-        options = exportOptionsDefault.darwin; # socket_vmnet shared network (vmhost0)
-      }
-    ];
-
-    nixos = [
-      {
-        clients = "127.0.0.1/8";
-        options = exportOptionsDefault.nixos;
-      }
-      {
-        clients = "192.168.1.0/24";
-        options = exportOptionsDefault.nixos;
-      }
-      {
-        clients = "100.64.0.0/10";
-        options = exportOptionsDefault.nixos;
-      }
-      {
-        clients = "10.80.16.0/24";
-        options = exportOptionsDefault.nixos; # socket_vmnet shared network (vmhost0)
-      }
-    ];
-  };
-
   timeoutsDefault = {
     mountTimeout = 5;
     mountQuickTimeout = 1;

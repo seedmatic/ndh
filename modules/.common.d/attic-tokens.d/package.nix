@@ -4,6 +4,7 @@
   pkgs,
   lib,
   netplan,
+  incus,
 }:
 let
   # Where a machine keeps its ciphertext, across boots.
@@ -63,8 +64,8 @@ rec {
         pkgs.diffutils
         pkgs.findutils
         pkgs.gnugrep
-        pkgs.incus
-      ];
+      ]
+      ++ [ incus ];
       text = ''
         machine=${lib.escapeShellArg machine}
         own=${lib.escapeShellArg metalspace}

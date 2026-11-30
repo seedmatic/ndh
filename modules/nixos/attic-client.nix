@@ -13,6 +13,7 @@ let
   tokens = import ../.common.d/attic-tokens.d/package.nix {
     inherit pkgs lib;
     inherit (ndh.context.catalog) netplan;
+    incus = pkgs.incus;
   };
   # Its identity is its own host key, the one its tokens are sealed to, converted in memory: a guest decrypts with its
   # served key and holds no age file.
