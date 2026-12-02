@@ -35,7 +35,7 @@
         "pkg-path": "grpcurl"
       },
       "incus-client": {
-        "flake": "path:.#incus-client",
+        "flake": "github:seedmatic/ndh/develop#incus-client",
         "systems": [
           "aarch64-darwin",
           "aarch64-linux"
@@ -57,7 +57,7 @@
         "pkg-path": "lsof"
       },
       "manage-tailnet": {
-        "flake": "path:.#manage-tailnet",
+        "flake": "github:seedmatic/ndh/develop#manage-tailnet",
         "systems": [
           "aarch64-darwin"
         ]
@@ -185,7 +185,9 @@
     "hook": {
       "on-activate": "  _flox_nix_registry=\"\"\n  if [ -f \"${FLOX_ENV_PROJECT}/flake-registry.local.json\" ]; then\n    _flox_nix_registry=\"${FLOX_ENV_PROJECT}/flake-registry.local.json\"\n  elif [ -f \"${FLOX_ENV_PROJECT}/flake-registry.json\" ]; then\n    _flox_nix_registry=\"${FLOX_ENV_PROJECT}/flake-registry.json\"\n  fi\n  if [ -n \"$_flox_nix_registry\" ]; then\n    # nix.conf settings are newline-separated and NIX_CONFIG may already carry some — notably\n    # the access-tokens for the private inputs, which have to survive this.\n    _flox_nix_nl='\n'\n    export NIX_CONFIG=\"${NIX_CONFIG:+${NIX_CONFIG}${_flox_nix_nl}}flake-registry = $_flox_nix_registry\"\n    unset _flox_nix_nl\n  fi\n  unset _flox_nix_registry\n"
     },
-    "profile": {},
+    "profile": {
+      "common": "    GITHUB_SIGNING_KEYFILE=\"$HOME\"/.ssh/keys.d/github-signing\n    if [[ -r \"$GITHUB_SIGNING_KEYFILE\" ]]; then\n      set -a\n      SOPS_AGE_KEY=$( ssh-to-age -private-key < \"$GITHUB_SIGNING_KEYFILE\" )\n      set +a\n    else\n      echo no signing key\n    fi\n  "
+    },
     "options": {}
   },
   "packages": [
@@ -3698,12 +3700,12 @@
     },
     {
       "install_id": "incus-client",
-      "locked-url": "path:/srv/darwin/git-worktree-store/seedmatic/ndh.d/develop?lastModified=1795178493&narHash=sha256-BvUO0bs8AINU/GbvXqdjSVz7i4j9f14hMuoKeiSqE5s%3D",
+      "locked-url": "github:seedmatic/ndh/54a2a6c456a5de69e93d3f1206d92490976cd479?narHash=sha256-QhDSp6BaWxbzkIl3sLoL8DU1FMQu5B%2BlR68lILAgu%2Bg%3D",
       "flake-description": "nix system configurations",
       "locked-flake-attr-path": "packages.aarch64-darwin.incus-client",
-      "derivation": "/nix/store/wzrad55xmgcigvbdmyg8jklljk4ppgyv-incus-client-7.6.0.drv",
+      "derivation": "/nix/store/q6vvb6016rr3n6l0c1h4ha7alh8nx896-incus-client-7.6.0.drv",
       "outputs": {
-        "out": "/nix/store/db54pxvfkpla2apfakhqwymcx2a4mflh-incus-client-7.6.0"
+        "out": "/nix/store/zsng51367a9p4l3rqcfkcvhvkyw9kv4d-incus-client-7.6.0"
       },
       "output-names": [
         "out"
@@ -3727,12 +3729,12 @@
     },
     {
       "install_id": "incus-client",
-      "locked-url": "path:/srv/darwin/git-worktree-store/seedmatic/ndh.d/develop?lastModified=1795178493&narHash=sha256-BvUO0bs8AINU/GbvXqdjSVz7i4j9f14hMuoKeiSqE5s%3D",
+      "locked-url": "github:seedmatic/ndh/54a2a6c456a5de69e93d3f1206d92490976cd479?narHash=sha256-QhDSp6BaWxbzkIl3sLoL8DU1FMQu5B%2BlR68lILAgu%2Bg%3D",
       "flake-description": "nix system configurations",
       "locked-flake-attr-path": "packages.aarch64-linux.incus-client",
-      "derivation": "/nix/store/0x7aipwf98yvrwcv3isax7l4nz8plp4y-incus-client-7.6.0.drv",
+      "derivation": "/nix/store/cdv60ap7q29x3y49c0msqhr9m32gksi9-incus-client-7.6.0.drv",
       "outputs": {
-        "out": "/nix/store/bvx45asqvzdd7k2cd2wa8r2f7195m6qz-incus-client-7.6.0"
+        "out": "/nix/store/85lqb7zpw5p0v22m1pw77zyg8cwxhgh2-incus-client-7.6.0"
       },
       "output-names": [
         "out"
@@ -3756,12 +3758,12 @@
     },
     {
       "install_id": "manage-tailnet",
-      "locked-url": "path:/srv/darwin/git-worktree-store/seedmatic/ndh.d/develop?lastModified=1795178493&narHash=sha256-BvUO0bs8AINU/GbvXqdjSVz7i4j9f14hMuoKeiSqE5s%3D",
+      "locked-url": "github:seedmatic/ndh/54a2a6c456a5de69e93d3f1206d92490976cd479?narHash=sha256-QhDSp6BaWxbzkIl3sLoL8DU1FMQu5B%2BlR68lILAgu%2Bg%3D",
       "flake-description": "nix system configurations",
       "locked-flake-attr-path": "packages.aarch64-darwin.manage-tailnet",
-      "derivation": "/nix/store/vnh2sdckk6wz82dx36wy69mcykv6fldj-io.seedmatic.ndh-manage-tailnet.drv",
+      "derivation": "/nix/store/k3vn9lsi71x065l3wqhf2ffdwpbcmn20-io.seedmatic.ndh-manage-tailnet.drv",
       "outputs": {
-        "out": "/nix/store/iscxsgch8bdf0vb5wb4hi1h6syvv5xrv-io.seedmatic.ndh-manage-tailnet"
+        "out": "/nix/store/dyhjjc5kp699m2dc50h9hwyhh4cskg2s-io.seedmatic.ndh-manage-tailnet"
       },
       "output-names": [
         "out"
@@ -3789,7 +3791,7 @@
           "pkg-path": "grpcurl"
         },
         "incus-client": {
-          "flake": "path:.#incus-client",
+          "flake": "github:seedmatic/ndh/develop#incus-client",
           "systems": [
             "aarch64-darwin",
             "aarch64-linux"
@@ -3799,7 +3801,7 @@
           "pkg-path": "lsof"
         },
         "manage-tailnet": {
-          "flake": "path:.#manage-tailnet",
+          "flake": "github:seedmatic/ndh/develop#manage-tailnet",
           "systems": [
             "aarch64-darwin"
           ]
@@ -3825,13 +3827,13 @@
       "include": {
         "environments": [
           {
-            "dir": "./.flox-envs.d/nix"
+            "dir": ".flox-envs.d/nix"
           },
           {
-            "dir": "./.flox-envs.d/shell"
+            "dir": ".flox-envs.d/shell"
           },
           {
-            "dir": "./.flox-envs.d/tart"
+            "dir": ".flox-envs.d/tart"
           }
         ]
       }
@@ -3950,11 +3952,14 @@
           "hook": {
             "on-activate": "  _flox_nix_registry=\"\"\n  if [ -f \"${FLOX_ENV_PROJECT}/flake-registry.local.json\" ]; then\n    _flox_nix_registry=\"${FLOX_ENV_PROJECT}/flake-registry.local.json\"\n  elif [ -f \"${FLOX_ENV_PROJECT}/flake-registry.json\" ]; then\n    _flox_nix_registry=\"${FLOX_ENV_PROJECT}/flake-registry.json\"\n  fi\n  if [ -n \"$_flox_nix_registry\" ]; then\n    # nix.conf settings are newline-separated and NIX_CONFIG may already carry some — notably\n    # the access-tokens for the private inputs, which have to survive this.\n    _flox_nix_nl='\n'\n    export NIX_CONFIG=\"${NIX_CONFIG:+${NIX_CONFIG}${_flox_nix_nl}}flake-registry = $_flox_nix_registry\"\n    unset _flox_nix_nl\n  fi\n  unset _flox_nix_registry\n"
           },
+          "profile": {
+            "common": "    GITHUB_SIGNING_KEYFILE=\"$HOME\"/.ssh/keys.d/github-signing\n    if [[ -r \"$GITHUB_SIGNING_KEYFILE\" ]]; then\n      set -a\n      SOPS_AGE_KEY=$( ssh-to-age -private-key < \"$GITHUB_SIGNING_KEYFILE\" )\n      set +a\n    else\n      echo no signing key\n    fi\n  "
+          },
           "options": {}
         },
         "name": "nix",
         "descriptor": {
-          "dir": "./.flox-envs.d/nix"
+          "dir": ".flox-envs.d/nix"
         }
       },
       {
@@ -3995,7 +4000,7 @@
         },
         "name": "shell",
         "descriptor": {
-          "dir": "./.flox-envs.d/shell"
+          "dir": ".flox-envs.d/shell"
         }
       },
       {
@@ -4024,7 +4029,7 @@
         },
         "name": "tart",
         "descriptor": {
-          "dir": "./.flox-envs.d/tart"
+          "dir": ".flox-envs.d/tart"
         }
       }
     ],
