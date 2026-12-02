@@ -9,8 +9,6 @@
   # Enable systemd in the initrd (EXPERIMENTAL)
   boot.initrd.systemd = {
 
-    enable = false;
-
     emergencyAccess = true;
 
     # Example: Add a custom systemd service to the initrd

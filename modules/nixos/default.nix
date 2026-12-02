@@ -326,7 +326,6 @@ in
         };
 
         enable = true;
-        verbose = true;
         availableKernelModules = [
           "virtio_pci"
           "virtio_blk"
@@ -336,7 +335,6 @@ in
           "nvme"
         ];
         systemd = {
-          enable = true;
           network.enable = lib.mkDefault bringupMode;
           # Emergency tools, emergencyAccess, and root discovery mode configured
           # via ./initrd-emergency.nix imported above.
@@ -461,11 +459,11 @@ in
 
       # Journald (console logging controls)
       journald = {
-        console = lib.mkForce journaldConsoleDevice;
-        extraConfig = ''
-          ForwardToConsole=${if journaldToConsole then "yes" else "no"}
-          MaxLevelConsole=${journaldConsoleLevel}
-        '';
+        settings.Journal = {
+          TTYPath = lib.mkForce journaldConsoleDevice;
+          ForwardToConsole = journaldToConsole;
+          MaxLevelConsole = journaldConsoleLevel;
+        };
       };
     };
 

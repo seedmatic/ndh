@@ -332,7 +332,7 @@ in
                   "/run/"
                   "/tmp/"
                 ]);
-              message = "ndh.incusNixosContainers.instances.${name}.devices.${device}: path ${keys.path} is under a tmpfs the container mounts at boot";
+              message = "ndh.incusNixosContainers.instances.${name}.devices.${device}: path ${keys.path or "<unset>"} is under a tmpfs the container mounts at boot";
             }
           ]) instance.devices
         )

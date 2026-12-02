@@ -234,8 +234,7 @@ in
 
   # zpool-init runs as a systemd initrd unit; the minimal image does not import
   # modules/nixos/default.nix (which is where the full runtime flips this on),
-  # so we enable the systemd-based initrd here explicitly.
-  boot.initrd.systemd.enable = true;
+  # (systemd-based initrd is now the only initrd; no enable flag needed.)
 
   # Network for the operator to reach the minimal system over SSH.
   networking.useNetworkd = lib.mkForce true;

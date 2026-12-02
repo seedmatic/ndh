@@ -64,8 +64,6 @@ in
       storage.settings = {
         storage = {
           driver = if zfsOverlaysEnabled then "zfs" else "overlay";
-          graphroot = "/var/lib/containers/storage";
-          runroot = "/run/containers/storage";
         };
 
         storage.options = lib.mkIf zfsOverlaysEnabled {
@@ -77,15 +75,28 @@ in
         };
       };
 
-      # Registry configuration
-      registries = {
-        search = [
+      storage.rootful.settings.storage = {
+        graphroot = "/var/lib/containers/storage";
+        runroot = "/run/containers/storage";
+      };
+      storage.rootless.settings.storage = {
+        graphroot = "/var/lib/containers/storage";
+        runroot = "/run/containers/storage";
+      };
+
+      # Registry configuration (Podman 6.0 V2 registries.conf format)
+      registries.settings = {
+        "unqualified-search-registries" = [
           "docker.io"
           "quay.io"
           "registry.fedoraproject.org"
         ];
-        insecure = [ "host.containers.internal:5000" ];
-        block = [ ];
+        registry = [
+          {
+            location = "host.containers.internal:5000";
+            insecure = true;
+          }
+        ];
       };
     };
   };
