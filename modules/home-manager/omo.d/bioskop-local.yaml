@@ -1,0 +1,80 @@
+profile: bioskop-local
+targets:
+  - path: ~/.omo/omo.jsonc
+    kind: json
+    patches:
+      - op: set
+        path: .agents.explore.model
+        value: bioskop/agent
+      - op: set
+        path: .agents.librarian.model
+        value: bioskop/agent
+      - op: set
+        path: .agents.code-reviewer.model
+        value: bioskop/agent
+      - op: set
+        path: .categories.quick.model
+        value: bioskop/agent
+      - op: set
+        path: .categories.deep-low.model
+        value: bioskop/agent-deep
+      - op: set
+        path: .categories.deep-high.model
+        value: bioskop/agent-deep
+      - op: set
+        path: .categories.ultrabrain.model
+        value: bioskop/agent-deep
+      - op: set
+        path: .categories.unspecified-low.model
+        value: bioskop/agent
+      - op: set
+        path: .categories.unspecified-high.model
+        value: bioskop/agent
+      - op: set
+        path: .categories.writing.model
+        value: bioskop/agent
+      - op: set
+        path: .categories.visual-engineering.model
+        value: bioskop/agent
+      - op: set
+        path: .categories.artistry.model
+        value: bioskop/agent
+      - op: set
+        path: .categories.architect.model
+        value: bioskop/agent-deep
+      - op: set
+        path: .memory.facts.model
+        value: bioskop/agent
+      - op: set
+        path: .memory.reflection.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.sisyphus.model
+        value: bioskop/agent
+      - op: set
+        path: .["[opencode]"].agents.hephaestus.model
+        value: bioskop/agent
+      - op: set
+        path: .["[opencode]"].agents.oracle.model
+        value: bioskop/agent-deep
+      - op: set
+        path: .["[opencode]"].agents.prometheus.model
+        value: bioskop/agent
+      - op: set
+        path: .["[opencode]"].agents.metis.model
+        value: bioskop/agent
+      - op: set
+        path: .["[opencode]"].agents.atlas.model
+        value: bioskop/agent
+      - op: set
+        path: .["[opencode]"].agents.momus.model
+        value: bioskop/agent-deep
+      - op: set
+        path: .["[opencode]"].agents.explore.model
+        value: bioskop/agent
+      - op: set
+        path: .["[opencode]"].agents.librarian.model
+        value: bioskop/agent
+      - op: set
+        path: .["[opencode]"].agents.code-reviewer.model
+        value: bioskop/agent

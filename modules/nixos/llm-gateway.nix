@@ -91,6 +91,8 @@ let
     fi
     if [ -r "${goSecretPath}" ]; then
       export OPENCODE_GO_API_KEY="$(tr -d '[:space:]' < "${goSecretPath}")"
+      # One OpenCode account key serves Go and Zen; Zen deployments read OPENCODE_API_KEY.
+      export OPENCODE_API_KEY="$OPENCODE_GO_API_KEY"
     fi
     if [ -r "${aikeySecretPath}" ]; then
       export AIKEY_API_KEY="$(tr -d '[:space:]' < "${aikeySecretPath}")"

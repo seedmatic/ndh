@@ -72,9 +72,9 @@ model_list:
       extra_headers:
         User-Agent: opencode/1.0.41
 
-  - model_name: go-beam-free
+  - model_name: go-beam-contributor
     litellm_params:
-      model: opencode_go/beam-free
+      model: opencode_go/beam-contributor
       api_key: os.environ/OPENCODE_GO_API_KEY
       extra_headers:
         User-Agent: opencode/1.0.41
@@ -86,19 +86,21 @@ model_list:
       extra_headers:
         User-Agent: opencode/1.0.41
 
-  - model_name: go-hungerg-free
-    litellm_params:
-      model: opencode_go/hungerg-free
-      api_key: os.environ/OPENCODE_GO_API_KEY
-      extra_headers:
-        User-Agent: opencode/1.0.41
-
   - model_name: go-iceman-contributor-free
     litellm_params:
       model: opencode_go/iceman-contributor-free
       api_key: os.environ/OPENCODE_GO_API_KEY
       extra_headers:
         User-Agent: opencode/1.0.41
+
+  # OpenCode Zen free tier (same OpenCode account key as Go). Zen fingerprints
+  # the OpenCode client, so opencode_session_hook injects an OpenCode-shaped
+  # x-opencode-session; a request without it is refused by the free tier.
+  - model_name: subq-savant-1.4-free
+    litellm_params:
+      model: openai/subq-savant-1.4-free
+      api_base: https://opencode.ai/inference/openai/v1
+      api_key: os.environ/OPENCODE_API_KEY
 
 @AIKEY_MODELS@
 general_settings:

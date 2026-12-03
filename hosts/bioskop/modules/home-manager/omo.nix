@@ -8,7 +8,7 @@
 let
   modelsJson = builtins.toJSON {
     providers = {
-      "litellm-bioskop" = {
+      "bioskop" = {
         baseUrl = "http://127.0.0.1:4000/v1";
         api = "openai-completions";
         apiKey = "ehlo";
@@ -42,16 +42,8 @@ let
             maxTokens = 1024;
           }
           {
-            id = "go-beam-free";
-            name = "Beam Free (opencode-go)";
-            reasoning = true;
-            input = [ "text" ];
-            contextWindow = 131072;
-            maxTokens = 4096;
-          }
-          {
-            id = "go-hungerg-free";
-            name = "HungerG Free (opencode-go)";
+            id = "go-beam-contributor";
+            name = "Beam Contributor (opencode-go)";
             reasoning = true;
             input = [ "text" ];
             contextWindow = 131072;
@@ -65,15 +57,23 @@ let
             contextWindow = 131072;
             maxTokens = 4096;
           }
+          {
+            id = "subq-savant-1.4-free";
+            name = "SubQ Savant 1.4 Free (opencode-zen)";
+            reasoning = true;
+            input = [ "text" ];
+            contextWindow = 4194304;
+            maxTokens = 32768;
+          }
         ];
       };
     };
   };
 
   settingsJson = builtins.toJSON {
-    defaultProvider = "litellm-bioskop";
+    defaultProvider = "bioskop";
     defaultModel = "agent";
-    enabledModels = [ "litellm-bioskop/*" ];
+    enabledModels = [ "bioskop/*" ];
   };
 
   modelsJsonFile = pkgs.writeText "models.json" modelsJson;

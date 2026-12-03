@@ -42,6 +42,7 @@ in
   # Add darwin-rebuild to system packages for easy rebuilds
   environment.systemPackages = [
     self.inputs.darwin.packages.${pkgs.stdenv.hostPlatform.system}.darwin-rebuild
+    self.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omo-ai
   ];
 
   # Export a canonical CA path for CLI tooling (including sudo -H flows)

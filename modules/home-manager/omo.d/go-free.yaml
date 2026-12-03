@@ -4,47 +4,77 @@ targets:
     kind: json
     patches:
       - op: set
-        path: .categories.quick.model
-        value: litellm-bioskop/go-hungerg-free
-      - op: set
-        path: .categories.deep-low.model
-        value: litellm-bioskop/go-beam-free
-      - op: set
-        path: .categories.deep-high.model
-        value: litellm-bioskop/go-beam-free
-      - op: set
-        path: .categories.ultrabrain.model
-        value: litellm-bioskop/go-beam-free
-      - op: set
-        path: .categories.unspecified-low.model
-        value: litellm-bioskop/go-hungerg-free
-      - op: set
-        path: .categories.unspecified-high.model
-        value: litellm-bioskop/go-hungerg-free
-      - op: set
-        path: .categories.writing.model
-        value: litellm-bioskop/go-hungerg-free
-      - op: set
-        path: .categories.visual-engineering.model
-        value: litellm-bioskop/go-hungerg-free
-      - op: set
-        path: .categories.artistry.model
-        value: litellm-bioskop/go-hungerg-free
-      - op: set
-        path: .categories.architect.model
-        value: litellm-bioskop/go-beam-free
-      - op: set
         path: .agents.explore.model
-        value: litellm-bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .agents.librarian.model
-        value: litellm-bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .agents.code-reviewer.model
-        value: litellm-bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
-        path: .memory.reflection.model
-        value: litellm-bioskop/go-beam-free
+        path: .categories.quick.model
+        value: bioskop/go-iceman-contributor-free
+      - op: set
+        path: .categories.deep-low.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .categories.deep-high.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .categories.ultrabrain.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .categories.unspecified-low.model
+        value: bioskop/go-iceman-contributor-free
+      - op: set
+        path: .categories.unspecified-high.model
+        value: bioskop/go-iceman-contributor-free
+      - op: set
+        path: .categories.writing.model
+        value: bioskop/go-iceman-contributor-free
+      - op: set
+        path: .categories.visual-engineering.model
+        value: bioskop/go-iceman-contributor-free
+      - op: set
+        path: .categories.artistry.model
+        value: bioskop/go-iceman-contributor-free
+      - op: set
+        path: .categories.architect.model
+        value: bioskop/go-beam-contributor
       - op: set
         path: .memory.facts.model
-        value: litellm-bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
+      - op: set
+        path: .memory.reflection.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.sisyphus.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.hephaestus.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.oracle.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.prometheus.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.metis.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.atlas.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.momus.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.explore.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.librarian.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.code-reviewer.model
+        value: bioskop/go-beam-contributor

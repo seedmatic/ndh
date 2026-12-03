@@ -37,20 +37,20 @@ setup() {
 
 @test "profile applies" {
   printf '{"disabled_skills":["caveman"],"categories":{"quick":{"model":"old"},"deep-low":{"model":"old"}}}' > "$HOME/.omo/omo.jsonc"
-  run omo-patch --profile opencode-go
+  run omo-patch --profile bioskop-local
   [ "$status" -eq 0 ]
   run yq -p json -o json -r '.categories.quick.model' "$HOME/.omo/omo.jsonc" 2>/dev/null
-  [ "$output" = "litellm-bioskop/agent" ]
+  [ "$output" = "bioskop/agent" ]
 }
 
 @test "profile idempotent" {
-  run omo-patch --profile opencode-go
+  run omo-patch --profile bioskop-local
   [ "$status" -eq 0 ]
 }
 
 @test "dry-run no changes" {
   cp "$HOME/.omo/omo.jsonc" "$BATS_TEST_TMPDIR/before.json"
-  run omo-patch --dry-run --profile opencode-go
+  run omo-patch --dry-run --profile bioskop-local
   [ "$status" -eq 0 ]
   run diff "$BATS_TEST_TMPDIR/before.json" "$HOME/.omo/omo.jsonc"
   [ "$status" -eq 0 ]
@@ -58,7 +58,7 @@ setup() {
 
 @test "a profile leaves disabled_skills alone, whatever skills are installed" {
   printf '{"disabled_skills":["caveman","hyperplan","ulw-plan"],"categories":{"quick":{"model":"old"},"deep-low":{"model":"old"}}}' > "$HOME/.omo/omo.jsonc"
-  run omo-patch --profile opencode-go
+  run omo-patch --profile bioskop-local
   [ "$status" -eq 0 ]
   run yq -p json -o json -I=0 '.disabled_skills' "$HOME/.omo/omo.jsonc"
   [ "$output" = '["caveman","hyperplan","ulw-plan"]' ]
@@ -77,6 +77,7 @@ setup() {
 @test "nikopol-aikey repoints the provider and keeps its models" {
   mkdir -p "$HOME/.omo/agent"
   printf '{"providers":{"aikey-nikopol":{"baseUrl":"http://nixos.nikopol:4001/v1","apiKey":"aikey","models":[{"id":"m"}]}}}' > "$HOME/.omo/agent/models.json"
+  printf '{"agents":{"explore":{"model":"old"},"librarian":{"model":"old"},"code-reviewer":{"model":"old"}},"categories":{"quick":{"model":"old"},"quick-local":{"model":"old"},"deep-low":{"model":"old"},"deep-high":{"model":"old"},"ultrabrain":{"model":"old"},"unspecified-low":{"model":"old"},"unspecified-high":{"model":"old"},"writing":{"model":"old"},"visual-engineering":{"model":"old"},"artistry":{"model":"old"},"architect":{"model":"old"}},"memory":{"facts":{"model":"old"}}}' > "$HOME/.omo/omo.jsonc"
   run omo-patch --profile nikopol-aikey
   [ "$status" -eq 0 ]
   run yq -p json -o json -I=0 '.providers."aikey-nikopol" | [.baseUrl, .apiKey, (.models | length)]' "$HOME/.omo/agent/models.json"

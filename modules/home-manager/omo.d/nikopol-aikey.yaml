@@ -1,6 +1,5 @@
 profile: nikopol-aikey
-# The aikey models go through the local LLM gateway (LiteLLM on nikopol-nixos), which retries what an ssh tunnel
-# gap drops; the provider keeps its id and models, only its address and key change.
+# aikey provider wiring through local gateway + omo.jsonc chain for aikey (Claude Bedrock).
 targets:
   - path: ~/.omo/agent/models.json
     kind: json
@@ -11,3 +10,51 @@ targets:
       - op: set
         path: .providers.aikey-nikopol.apiKey
         value: ehlo
+  - path: ~/.omo/omo.jsonc
+    kind: json
+    patches:
+      - op: set
+        path: .agents.explore.model
+        value: aikey/claude-haiku-4-5
+      - op: set
+        path: .agents.librarian.model
+        value: aikey/claude-haiku-4-5
+      - op: set
+        path: .agents.code-reviewer.model
+        value: aikey/claude-sonnet-5-5
+      - op: set
+        path: .categories.quick.model
+        value: aikey/claude-sonnet-5-5
+      - op: set
+        path: .categories.quick-local.model
+        value: aikey/claude-haiku-4-5
+      - op: set
+        path: .categories.deep-low.model
+        value: aikey/claude-opus-5-5
+      - op: set
+        path: .categories.deep-high.model
+        value: aikey/claude-opus-5-5
+      - op: set
+        path: .categories.ultrabrain.model
+        value: aikey/claude-opus-5-5
+      - op: set
+        path: .categories.unspecified-low.model
+        value: aikey/claude-haiku-4-5
+      - op: set
+        path: .categories.unspecified-high.model
+        value: aikey/claude-sonnet-5-5
+      - op: set
+        path: .categories.writing.model
+        value: aikey/claude-sonnet-5-5
+      - op: set
+        path: .categories.visual-engineering.model
+        value: aikey/claude-sonnet-5-5
+      - op: set
+        path: .categories.artistry.model
+        value: aikey/claude-sonnet-5-5
+      - op: set
+        path: .categories.architect.model
+        value: aikey/claude-opus-5-5
+      - op: set
+        path: .memory.facts.model
+        value: aikey/claude-haiku-4-5

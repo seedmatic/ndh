@@ -1,0 +1,47 @@
+profile: nikopol-local
+targets:
+  - path: ~/.omo/omo.jsonc
+    kind: json
+    patches:
+      - op: set
+        path: .agents.explore.model
+        value: nikopol/agent
+      - op: set
+        path: .agents.librarian.model
+        value: nikopol/agent
+      - op: set
+        path: .agents.code-reviewer.model
+        value: nikopol/agent
+      - op: set
+        path: .categories.quick.model
+        value: nikopol/agent
+      - op: set
+        path: .categories.deep-low.model
+        value: nikopol/agent-deep
+      - op: set
+        path: .categories.deep-high.model
+        value: nikopol/agent-deep
+      - op: set
+        path: .categories.ultrabrain.model
+        value: nikopol/agent-deep
+      - op: set
+        path: .categories.unspecified-low.model
+        value: nikopol/agent
+      - op: set
+        path: .categories.unspecified-high.model
+        value: nikopol/agent
+      - op: set
+        path: .categories.writing.model
+        value: nikopol/agent
+      - op: set
+        path: .categories.visual-engineering.model
+        value: nikopol/agent
+      - op: set
+        path: .categories.artistry.model
+        value: nikopol/agent
+      - op: set
+        path: .categories.architect.model
+        value: nikopol/agent-deep
+      - op: set
+        path: .memory.facts.model
+        value: nikopol/agent
