@@ -4,6 +4,15 @@ targets:
     kind: json
     patches:
       - op: set
+        path: .agents.explore.model
+        value: bioskop/go-hungerg-free
+      - op: set
+        path: .agents.librarian.model
+        value: bioskop/go-hungerg-free
+      - op: set
+        path: .agents.code-reviewer.model
+        value: bioskop/go-hungerg-free
+      - op: set
         path: .categories.quick.model
         value: bioskop/go-hungerg-free
       - op: set
@@ -34,17 +43,38 @@ targets:
         path: .categories.architect.model
         value: bioskop/go-beam-contributor
       - op: set
-        path: .agents.explore.model
-        value: bioskop/go-hungerg-free
-      - op: set
-        path: .agents.librarian.model
-        value: bioskop/go-hungerg-free
-      - op: set
-        path: .agents.code-reviewer.model
+        path: .memory.facts.model
         value: bioskop/go-hungerg-free
       - op: set
         path: .memory.reflection.model
         value: bioskop/go-beam-contributor
       - op: set
-        path: .memory.facts.model
-        value: bioskop/go-hungerg-free
+        path: .["[opencode]"].agents.sisyphus.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.hephaestus.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.oracle.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.prometheus.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.metis.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.atlas.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.momus.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.explore.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.librarian.model
+        value: bioskop/go-beam-contributor
+      - op: set
+        path: .["[opencode]"].agents.code-reviewer.model
+        value: bioskop/go-beam-contributor
