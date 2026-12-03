@@ -8,13 +8,13 @@ targets:
         value: litellm-bioskop/go-hungerg-free
       - op: set
         path: .categories.deep-low.model
-        value: litellm-bioskop/go-beam-free
+        value: litellm-bioskop/go-beam-contributor
       - op: set
         path: .categories.deep-high.model
-        value: litellm-bioskop/go-beam-free
+        value: litellm-bioskop/go-beam-contributor
       - op: set
         path: .categories.ultrabrain.model
-        value: litellm-bioskop/go-beam-free
+        value: litellm-bioskop/go-beam-contributor
       - op: set
         path: .categories.unspecified-low.model
         value: litellm-bioskop/go-hungerg-free
@@ -32,7 +32,7 @@ targets:
         value: litellm-bioskop/go-hungerg-free
       - op: set
         path: .categories.architect.model
-        value: litellm-bioskop/go-beam-free
+        value: litellm-bioskop/go-beam-contributor
       - op: set
         path: .agents.explore.model
         value: litellm-bioskop/go-hungerg-free
@@ -44,7 +44,7 @@ targets:
         value: litellm-bioskop/go-hungerg-free
       - op: set
         path: .memory.reflection.model
-        value: litellm-bioskop/go-beam-free
+        value: litellm-bioskop/go-beam-contributor
       - op: set
         path: .memory.facts.model
         value: litellm-bioskop/go-hungerg-free

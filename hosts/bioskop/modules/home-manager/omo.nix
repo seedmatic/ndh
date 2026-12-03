@@ -42,8 +42,8 @@ let
             maxTokens = 1024;
           }
           {
-            id = "go-beam-free";
-            name = "Beam Free (opencode-go)";
+            id = "go-beam-contributor";
+            name = "Beam Contributor (opencode-go)";
             reasoning = true;
             input = [ "text" ];
             contextWindow = 131072;

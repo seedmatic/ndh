@@ -72,9 +72,9 @@ model_list:
       extra_headers:
         User-Agent: opencode/1.0.41
 
-  - model_name: go-beam-free
+  - model_name: go-beam-contributor
     litellm_params:
-      model: opencode_go/beam-free
+      model: opencode_go/beam-contributor
       api_key: os.environ/OPENCODE_GO_API_KEY
       extra_headers:
         User-Agent: opencode/1.0.41

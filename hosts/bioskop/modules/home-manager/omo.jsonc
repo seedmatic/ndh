@@ -118,7 +118,7 @@
     },
     "reflection": {
       "enabled": true,
-      "model": "litellm-bioskop/go-beam-free",
+      "model": "litellm-bioskop/go-beam-contributor",
       "sandbox": "off",
       "trigger": {
         "step_count": 25,

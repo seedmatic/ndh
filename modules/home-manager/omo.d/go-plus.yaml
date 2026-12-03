@@ -44,7 +44,7 @@ targets:
         value: litellm-bioskop/go-glm-flash
       - op: set
         path: .memory.reflection.model
-        value: litellm-bioskop/go-beam-free
+        value: litellm-bioskop/go-beam-contributor
       - op: set
         path: .memory.facts.model
         value: litellm-bioskop/go-glm-flash
