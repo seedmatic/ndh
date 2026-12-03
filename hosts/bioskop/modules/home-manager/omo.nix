@@ -8,7 +8,7 @@
 let
   modelsJson = builtins.toJSON {
     providers = {
-      "litellm-bioskop" = {
+      "bioskop" = {
         baseUrl = "http://127.0.0.1:4000/v1";
         api = "openai-completions";
         apiKey = "ehlo";
@@ -71,9 +71,9 @@ let
   };
 
   settingsJson = builtins.toJSON {
-    defaultProvider = "litellm-bioskop";
+    defaultProvider = "bioskop";
     defaultModel = "agent";
-    enabledModels = [ "litellm-bioskop/*" ];
+    enabledModels = [ "bioskop/*" ];
   };
 
   modelsJsonFile = pkgs.writeText "models.json" modelsJson;

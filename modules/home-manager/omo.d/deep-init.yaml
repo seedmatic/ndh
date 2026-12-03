@@ -5,4 +5,4 @@ targets:
     patches:
       - op: set
         path: .categories.deep-low.model
-        value: litellm-bioskop/agent-deep
+        value: bioskop/agent-deep

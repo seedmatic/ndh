@@ -8,7 +8,7 @@
 let
   modelsJson = builtins.toJSON {
     providers = {
-      "litellm-nikopol" = {
+      "nikopol" = {
         baseUrl = "http://127.0.0.1:4000/v1";
         api = "openai-completions";
         apiKey = "ehlo";
@@ -83,10 +83,10 @@ let
   };
 
   settingsJson = builtins.toJSON {
-    defaultProvider = "litellm-nikopol";
+    defaultProvider = "nikopol";
     defaultModel = "agent";
     enabledModels = [
-      "litellm-nikopol/*"
+      "nikopol/*"
       "aikey-nikopol/*"
     ];
   };

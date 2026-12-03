@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
   "agents": {
     "explore": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -12,7 +12,7 @@
       }
     },
     "librarian": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -22,7 +22,7 @@
       }
     },
     "code-reviewer": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -38,7 +38,7 @@
       "reasoning": "off"
     },
     "quick-local": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
@@ -58,27 +58,27 @@
       "reasoning": "high"
     },
     "unspecified-low": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "unspecified-high": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "writing": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "visual-engineering": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "artistry": {
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
@@ -91,7 +91,7 @@
   "task": {
     "default_concurrency": 1,
     "provider_concurrency": {
-      "litellm-nikopol": 2,
+      "nikopol": 2,
       "aikey-nikopol": 2
     },
     "dag": {
@@ -116,7 +116,7 @@
     "facts": {
       "enabled": true,
       "debounce_settles": 6,
-      "model": "litellm-nikopol/agent"
+      "model": "nikopol/agent"
     },
     "nudge": {
       "enabled": true,
@@ -124,7 +124,7 @@
     },
     "reflection": {
       "enabled": true,
-      "model": "litellm-nikopol/agent",
+      "model": "nikopol/agent",
       "sandbox": "off",
       "trigger": {
         "step_count": 25,
@@ -286,44 +286,44 @@
   "[opencode]": {
     "agents": {
       "sisyphus": {
-        "model": "litellm-nikopol/agent",
+        "model": "nikopol/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "hephaestus": {
-        "model": "litellm-nikopol/agent",
+        "model": "nikopol/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "oracle": {
-        "model": "litellm-nikopol/agent-deep",
+        "model": "nikopol/agent-deep",
         "textVerbosity": "low",
         "reasoning": "medium",
         "max_turns": 40
       },
       "prometheus": {
-        "model": "litellm-nikopol/agent",
+        "model": "nikopol/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "metis": {
-        "model": "litellm-nikopol/agent",
+        "model": "nikopol/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "atlas": {
-        "model": "litellm-nikopol/agent",
+        "model": "nikopol/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "momus": {
-        "model": "litellm-nikopol/agent-deep",
+        "model": "nikopol/agent-deep",
         "textVerbosity": "low",
         "reasoning": "medium",
         "max_turns": 40
       },
       "explore": {
-        "model": "litellm-nikopol/agent",
+        "model": "nikopol/agent",
         "textVerbosity": "low",
         "max_turns": 40,
         "tools": {
@@ -334,7 +334,7 @@
         }
       },
       "librarian": {
-        "model": "litellm-nikopol/agent",
+        "model": "nikopol/agent",
         "textVerbosity": "low",
         "max_turns": 40,
         "tools": {
@@ -345,7 +345,7 @@
         }
       },
       "code-reviewer": {
-        "model": "litellm-nikopol/agent",
+        "model": "nikopol/agent",
         "textVerbosity": "low",
         "max_turns": 40,
         "tools": {

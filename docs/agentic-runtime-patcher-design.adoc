@@ -31,7 +31,7 @@ targets:
     patches:
       - op: set
         selector: .categories.quick.model
-        value: litellm-bioskop/agent
+        value: bioskop/agent
   - path: ~/.agents/skills/foo/SKILL.md
     kind: markdown
     patches:

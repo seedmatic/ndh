@@ -40,7 +40,7 @@ setup() {
   run omo-patch --profile opencode-go
   [ "$status" -eq 0 ]
   run yq -p json -o json -r '.categories.quick.model' "$HOME/.omo/omo.jsonc" 2>/dev/null
-  [ "$output" = "litellm-bioskop/agent" ]
+  [ "$output" = "bioskop/agent" ]
 }
 
 @test "profile idempotent" {

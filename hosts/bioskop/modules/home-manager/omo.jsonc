@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
   "agents": {
     "explore": {
-      "model": "litellm-bioskop/agent",
+      "model": "bioskop/agent",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -12,7 +12,7 @@
       }
     },
     "librarian": {
-      "model": "litellm-bioskop/agent",
+      "model": "bioskop/agent",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -22,7 +22,7 @@
       }
     },
     "code-reviewer": {
-      "model": "litellm-bioskop/agent",
+      "model": "bioskop/agent",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -33,52 +33,52 @@
   },
   "categories": {
     "quick": {
-      "model": "litellm-bioskop/go-hungerg-free",
+      "model": "bioskop/go-hungerg-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "deep-low": {
-      "model": "litellm-bioskop/agent-deep",
+      "model": "bioskop/agent-deep",
       "textVerbosity": "low",
       "reasoning": "medium"
     },
     "deep-high": {
-      "model": "litellm-bioskop/agent-deep",
+      "model": "bioskop/agent-deep",
       "textVerbosity": "low",
       "reasoning": "medium"
     },
     "ultrabrain": {
-      "model": "litellm-bioskop/agent-deep",
+      "model": "bioskop/agent-deep",
       "textVerbosity": "low",
       "reasoning": "high"
     },
     "unspecified-low": {
-      "model": "litellm-bioskop/agent",
+      "model": "bioskop/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "unspecified-high": {
-      "model": "litellm-bioskop/agent",
+      "model": "bioskop/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "writing": {
-      "model": "litellm-bioskop/agent",
+      "model": "bioskop/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "visual-engineering": {
-      "model": "litellm-bioskop/agent",
+      "model": "bioskop/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "artistry": {
-      "model": "litellm-bioskop/agent",
+      "model": "bioskop/agent",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "architect": {
-      "model": "litellm-bioskop/agent-deep",
+      "model": "bioskop/agent-deep",
       "textVerbosity": "low",
       "reasoning": "medium"
     }
@@ -86,7 +86,7 @@
   "task": {
     "default_concurrency": 1,
     "provider_concurrency": {
-      "litellm-bioskop": 2
+      "bioskop": 2
     },
     "dag": {
       "max_prompt_bytes": 131072
@@ -110,7 +110,7 @@
     "facts": {
       "enabled": true,
       "debounce_settles": 6,
-      "model": "litellm-bioskop/agent"
+      "model": "bioskop/agent"
     },
     "nudge": {
       "enabled": true,
@@ -118,7 +118,7 @@
     },
     "reflection": {
       "enabled": true,
-      "model": "litellm-bioskop/go-beam-contributor",
+      "model": "bioskop/go-beam-contributor",
       "sandbox": "off",
       "trigger": {
         "step_count": 25,
@@ -280,44 +280,44 @@
   "[opencode]": {
     "agents": {
       "sisyphus": {
-        "model": "litellm-bioskop/agent",
+        "model": "bioskop/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "hephaestus": {
-        "model": "litellm-bioskop/agent",
+        "model": "bioskop/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "oracle": {
-        "model": "litellm-bioskop/agent-deep",
+        "model": "bioskop/agent-deep",
         "textVerbosity": "low",
         "reasoning": "medium",
         "max_turns": 40
       },
       "prometheus": {
-        "model": "litellm-bioskop/agent",
+        "model": "bioskop/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "metis": {
-        "model": "litellm-bioskop/agent",
+        "model": "bioskop/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "atlas": {
-        "model": "litellm-bioskop/agent",
+        "model": "bioskop/agent",
         "textVerbosity": "low",
         "max_turns": 40
       },
       "momus": {
-        "model": "litellm-bioskop/agent-deep",
+        "model": "bioskop/agent-deep",
         "textVerbosity": "low",
         "reasoning": "medium",
         "max_turns": 40
       },
       "explore": {
-        "model": "litellm-bioskop/agent",
+        "model": "bioskop/agent",
         "textVerbosity": "low",
         "max_turns": 40,
         "tools": {
@@ -328,7 +328,7 @@
         }
       },
       "librarian": {
-        "model": "litellm-bioskop/agent",
+        "model": "bioskop/agent",
         "textVerbosity": "low",
         "max_turns": 40,
         "tools": {
@@ -339,7 +339,7 @@
         }
       },
       "code-reviewer": {
-        "model": "litellm-bioskop/agent",
+        "model": "bioskop/agent",
         "textVerbosity": "low",
         "max_turns": 40,
         "tools": {

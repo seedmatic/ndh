@@ -5,4 +5,4 @@ targets:
     patches:
       - op: set
         path: .categories.quick.model
-        value: litellm-bioskop/agent
+        value: bioskop/agent
