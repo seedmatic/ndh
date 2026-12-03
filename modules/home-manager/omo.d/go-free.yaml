@@ -5,16 +5,16 @@ targets:
     patches:
       - op: set
         path: .agents.explore.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .agents.librarian.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .agents.code-reviewer.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .categories.quick.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .categories.deep-low.model
         value: bioskop/go-beam-contributor
@@ -26,25 +26,25 @@ targets:
         value: bioskop/go-beam-contributor
       - op: set
         path: .categories.unspecified-low.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .categories.unspecified-high.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .categories.writing.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .categories.visual-engineering.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .categories.artistry.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .categories.architect.model
         value: bioskop/go-beam-contributor
       - op: set
         path: .memory.facts.model
-        value: bioskop/go-hungerg-free
+        value: bioskop/go-iceman-contributor-free
       - op: set
         path: .memory.reflection.model
         value: bioskop/go-beam-contributor

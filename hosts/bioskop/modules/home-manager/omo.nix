@@ -50,14 +50,6 @@ let
             maxTokens = 4096;
           }
           {
-            id = "go-hungerg-free";
-            name = "HungerG Free (opencode-go)";
-            reasoning = true;
-            input = [ "text" ];
-            contextWindow = 131072;
-            maxTokens = 4096;
-          }
-          {
             id = "go-iceman-contributor-free";
             name = "Iceman Contributor Free (opencode-go)";
             reasoning = true;

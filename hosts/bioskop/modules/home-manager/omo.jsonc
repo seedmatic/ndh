@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
   "agents": {
     "explore": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -12,7 +12,7 @@
       }
     },
     "librarian": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -22,7 +22,7 @@
       }
     },
     "code-reviewer": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "max_turns": 40,
       "tools": {
         "write": false,
@@ -33,7 +33,7 @@
   },
   "categories": {
     "quick": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
@@ -53,27 +53,27 @@
       "reasoning": "high"
     },
     "unspecified-low": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "unspecified-high": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "writing": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "visual-engineering": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
     "artistry": {
-      "model": "bioskop/go-hungerg-free",
+      "model": "bioskop/go-iceman-contributor-free",
       "textVerbosity": "low",
       "reasoning": "off"
     },
@@ -110,7 +110,7 @@
     "facts": {
       "enabled": true,
       "debounce_settles": 6,
-      "model": "bioskop/go-hungerg-free"
+      "model": "bioskop/go-iceman-contributor-free"
     },
     "nudge": {
       "enabled": true,
