@@ -3,6 +3,7 @@
   imports = [
     ../../modules/nixos/mcp-browser-forward.nix
     ../../modules/nixos/host-nixos-base.nix
+    ../../modules/nixos/senpi.nix
   ];
 
   config = {
@@ -30,6 +31,7 @@
 
     # omo (AI coding assistant) on NixOS
     home-manager.users.${config.profile.user.name}.imports = [
+      ../../modules/home-manager/senpi-host.nix
       ./modules/home-manager/omo.nix
     ];
   };

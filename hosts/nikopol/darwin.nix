@@ -13,8 +13,11 @@
     # Developer tools (BrowserOS neo + omo) for this host.
     hm.imports = [
       ../../modules/home-manager/developer-tools.nix
+      ../../modules/home-manager/senpi-client.nix
       ./modules/home-manager/omo.nix
     ];
+
+    home-manager.users.${config.profile.user.name}.ndh.senpiClient.host = "nixos.nikopol";
 
     # Fabric link for darwin.nikopol itself: alias the VM's en0 with its OWN fabric
     # address (172.16.25.2), distinct from vzhost.nikopol (172.16.24.2), and route

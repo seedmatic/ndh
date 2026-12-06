@@ -1,0 +1,518 @@
+= Senpi/omo Remote & Daemon Architecture (C4-Style UML)
+:toc: left
+:toclevels: 3
+:icons: font
+
+== Overview
+
+This document explains how *senpi* (the omo engine, `2026.12.1-6`) integrates with the TUI,
+how the host daemon works, and how remote/cross-device relay operates.
+It covers the full lifecycle from `omo` invocation to daemon-attached TUI sessions.
+
+== C4 — Level 1: System Context
+
+[mermaid]
+....
+C4Context
+title System Context — omo/senpi runtime
+
+Person(user, "User", "Developer using omo for coding assistance")
+Person(remote_user, "Remote User", "Same account, different device")
+System(omo, "omo/senpi", "AI coding assistant (CLI + TUI + daemon)")
+System_Ext(litellm, "LiteLLM proxy", "Local LLM inference (bioskop:4000)")
+System_Ext(omo_account, "OmO account service", "Device registry & relay hub")
+System_Ext(os_cred, "OS credential store", "macOS Keychain / Linux Secret Service")
+SystemDb(sessions, "Session store", "~/.omo/agent/sessions/")
+
+Rel(user, omo, "invokes (CLI or TUI)")
+Rel(omo, litellm, "LLM inference (OpenAI-compatible)")
+Rel(omo, omo_account, "device registration & relay")
+Rel(omo, os_cred, "stores OmO account credential")
+Rel(omo, sessions, "persists sessions")
+Rel(remote_user, omo_account, "device registration & relay")
+....
+
+== C4 — Level 2: Containers
+
+[mermaid]
+....
+C4Container
+title Container diagram — omo/senpi runtime
+
+Person(user, "User")
+
+Container_Boundary(omo_runtime, "omo/senpi runtime") {
+  Container(cli, "omo CLI", "bash → node", "Entry point, arg parsing, dispatch")
+  Container(tui, "TUI", "Node.js (in-process or attached)", "Interactive terminal interface")
+  Container(host_daemon, "Host Daemon", "senpi process", "Session manager, RPC server, device service")
+  Container(device_service, "Device Service", "omo extension", "Cross-device relay, remote session control")
+  ContainerDb(session_store, "Session Store", "JSONL files", "~/.omo/agent/sessions/")
+  ContainerDb(rpc_socket, "RPC Socket", "Unix socket", "~/.omo/agent/rpc/rpc.sock")
+}
+
+Container_Boundary(external, "External") {
+  Container_Ext(litellm, "LiteLLM", "Python", "LLM proxy on port 4000")
+  Container_Ext(omo_hub, "OmO Hub", "Cloud", "Device registry & message relay")
+  Container_Ext(os_keychain, "OS Keychain", "macOS/Linux", "Credential storage")
+}
+
+Rel(user, cli, "omo [args]")
+Rel(cli, tui, "starts (in-process mode)")
+Rel(cli, host_daemon, "omo host ensure")
+Rel(tui, host_daemon, "attaches via --attach <socket>")
+Rel(host_daemon, rpc_socket, "listens on")
+Rel(host_daemon, session_store, "reads/writes")
+Rel(host_daemon, device_service, "hosts")
+Rel(device_service, omo_hub, "registers device, relays messages")
+Rel(device_service, os_keychain, "reads OmO credential")
+Rel(tui, litellm, "LLM calls (via host daemon)")
+Rel(host_daemon, litellm, "LLM proxy calls")
+....
+
+== C4 — Level 3: Components (Host Daemon)
+
+[mermaid]
+....
+C4Component
+title Component diagram — Host Daemon internals
+
+Container_Boundary(daemon, "Host Daemon (senpi process)") {
+  Component(supervisor, "Supervisor", "senpi core", "Process lifecycle, health checks")
+  Component(session_mgr, "Session Manager", "in-process", "Creates, tracks, resumes sessions")
+  Component(rpc_server, "RPC Server", "Unix socket", "Handles TUI attach, session control")
+  Component(device_svc, "Device Service", "omo extension", "Device registration, remote relay")
+  Component(launch_spec, "Launch Spec", "JSON file", "Plugin dir, extensions, tunables")
+}
+
+Container_Boundary(plugins, "Plugin Directory (user-owned copy)") {
+  Component(omo_js, "omo.js", "Node.js", "Core omo runtime")
+  Component(omo_member, "omo-member.js", "extension", "Multi-session member")
+  Component(device_service_js, "omo-device-service.js", "extension", "Device service implementation")
+  Component(device_account_js, "omo-device-account.js", "extension", "Account/credential management")
+}
+
+Rel(supervisor, launch_spec, "reads at startup")
+Rel(supervisor, session_mgr, "initializes")
+Rel(supervisor, rpc_server, "starts")
+Rel(supervisor, device_svc, "starts (if enabled)")
+Rel(session_mgr, rpc_server, "exposes sessions")
+Rel(device_svc, device_service_js, "loads")
+Rel(device_svc, device_account_js, "uses for auth")
+Rel(launch_spec, omo_js, "entry point")
+Rel(launch_spec, omo_member, "extension list")
+Rel(launch_spec, device_service_js, "extension list")
+....
+
+== Deployment: Standalone vs Daemon Mode
+
+[mermaid]
+....
+flowchart TB
+    subgraph "Mode 1: Standalone (default)"
+        A1["omo"] --> A2["bash wrapper sets PATH"]
+        A2 --> A3["node omo.js"]
+        A3 --> A4["In-process session + TUI"]
+        A4 --> A5["Session stored in ~/.omo/agent/sessions/"]
+    end
+
+    subgraph "Mode 2: Daemon + Attached TUI"
+        B1["omo host ensure --launch-spec <path>"] --> B2["senpi daemon starts"]
+        B2 --> B3["RPC socket created at ~/.omo/agent/rpc/rpc.sock"]
+        B3 --> B4["Session manager ready"]
+        B4 --> B5["Device service started (if credential available)"]
+        B6["omo --attach <socket>"] --> B7["TUI connects to daemon"]
+        B7 --> B8["Sessions controlled via RPC"]
+    end
+
+    subgraph "Mode 3: Daemon + Remote TUI (t3)"
+        C1["t3 (external TUI)"] --> C2["Connects to RPC socket"]
+        C2 --> C3["Full session control via RPC protocol"]
+        C3 --> C4["Interrupt, steer, read, close, model switch"]
+    end
+....
+
+== Sequence: TUI Attaching to Daemon
+
+[mermaid]
+....
+sequenceDiagram
+    participant U as User
+    participant TUI as TUI (omo or t3)
+    participant RPC as RPC Socket
+    participant D as Host Daemon
+    participant SM as Session Manager
+    participant LS as LiteLLM
+
+    U->>TUI: omo --attach /path/to/rpc.sock
+    TUI->>RPC: connect()
+    RPC->>D: attach request
+    D->>SM: list sessions
+    SM-->>D: session list
+    D-->>TUI: attached (session list)
+    TUI->>U: display sessions
+
+    U->>TUI: type prompt
+    TUI->>RPC: send message
+    RPC->>D: steer/follow_up
+    D->>SM: route to session
+    SM->>LS: LLM inference call
+    LS-->>SM: response
+    SM-->>D: turn complete
+    D-->>RPC: event notification
+    RPC-->>TUI: render response
+    TUI->>U: display answer
+....
+
+== Sequence: Cross-Device Relay
+
+[mermaid]
+....
+sequenceDiagram
+    participant D1 as Device A (Darwin)
+    participant H as OmO Hub
+    participant D2 as Device B (NixOS)
+    participant DS1 as Device Service A
+    participant DS2 as Device Service B
+
+    Note over D1,D2: Both devices signed in to same OmO account
+
+    D1->>DS1: omo remote enable
+    DS1->>H: register device A
+    H-->>DS1: device registered
+
+    D2->>DS2: omo remote enable
+    DS2->>H: register device B
+    H-->>DS2: device registered
+
+    Note over D1,D2: Device A sends message to Device B's session
+
+    D1->>DS1: omo remote send <device-b/session> "prompt"
+    DS1->>H: relay message to device B
+    H->>DS2: deliver message
+    DS2->>D2: start turn on session
+    D2->>DS2: turn complete
+    DS2->>H: response
+    H->>DS1: deliver response
+    DS1->>D1: display answer
+....
+
+== Runtime: Node.js vs Bun
+
+omo/senpi runs entirely on *Node.js* (v24.22.2). The bash launcher (`omo`) execs
+`node omo.js`. Bun is NOT the primary runtime — it is used ONLY as a helper for
+OS credential storage (OmO account sign-in for cross-device relay).
+
+Without Bun, all core functionality works (sessions, daemon, TUI, LLM calls).
+Only the OmO account sign-in (cross-device relay) requires Bun.
+
+On macOS, omo uses a native binary (`omo-keychain`) instead of Bun.
+On Linux, omo uses Bun's credential storage API (which accesses the Secret Service).
+
+[mermaid]
+....
+flowchart TB
+    subgraph "Node.js Runtime (primary)"
+        direction TB
+        N1["omo bash launcher"] --> N2["node omo.js"]
+        N2 --> N3["Host Daemon (senpi)"]
+        N2 --> N4["TUI (in-process or attached)"]
+        N2 --> N5["Session Manager"]
+        N2 --> N6["LLM calls (LiteLLM)"]
+        N2 --> N7["Device Service (extension)"]
+    end
+
+    subgraph "Credential Storage (helper only)"
+        direction TB
+        C1["macOS: omo-keychain binary"]
+        C2["Linux: Bun 1.4+ (libsecret FFI)"]
+        C3["Linux fallback: system Secret Service"]
+    end
+
+    N7 -.->|uses| C1
+    N7 -.->|uses| C2
+    C2 -.->|accesses| C3
+
+    style C1 fill:#ccffcc
+    style C2 fill:#ffffcc
+    style C3 fill:#ffcccc
+....
+
+== Deployment Topology (Two Machines)
+
+[mermaid]
+....
+flowchart LR
+    subgraph Darwin["Darwin (macOS)"]
+        D_CLI["omo CLI"]
+        D_DAEMON["Host Daemon<br/>(pid 89763)"]
+        D_DS["Device Service"]
+        D_KC["macOS Keychain<br/>(OmO credential)"]
+        D_CLI --> D_DAEMON
+        D_DAEMON --> D_DS
+        D_DS --> D_KC
+    end
+
+    subgraph NixOS["NixOS"]
+        N_CLI["omo CLI"]
+        N_DAEMON["Host Daemon<br/>(pid 12543)"]
+        N_DS["Device Service"]
+        N_KR["gnome-keyring<br/>(Secret Service)"]
+        N_BUN["Bun 1.4.5\n(helper only)"]
+        N_CLI --> N_DAEMON
+        N_DAEMON --> N_DS
+        N_DS --> N_BUN
+        N_BUN -.->|cannot access| N_KR
+    end
+
+    subgraph Shared["Shared Infrastructure"]
+        LLM["LiteLLM proxy<br/>(nixos.bioskop:4000)"]
+        HUB["OmO Hub<br/>(cloud)"]
+    end
+
+    D_DAEMON --> LLM
+    N_DAEMON --> LLM
+    D_DS --> HUB
+    N_DS -.->|blocked: no credential| HUB
+
+    style N_KR fill:#ffcccc
+    style N_DS fill:#ffcccc
+....
+
+== Key Files & Paths
+
+[cols="2,3", options="header"]
+|===
+| Component | Path
+
+| omo launcher
+| `/nix/store/...-omo-ai-5.1.92/bin/omo` (bash → node, primary runtime)
+
+| Host daemon binary
+| `/nix/store/...-omo-ai-5.1.92/bin/.omo-wrapped` (node → omo.js, runs on Node.js)
+
+| Plugin directory (Nix store)
+| `/nix/store/...-omo-ai-5.1.92/lib/node_modules/omo-ai/plugin/`
+
+| Plugin directory (user-owned copy)
+| `~/.omo/agent/plugin/` (copied for launch_spec security)
+
+| Launch spec
+| `~/.omo/agent/plugin/daemon-launch-spec.json`
+
+| RPC socket
+| `~/.omo/agent/rpc/rpc.sock`
+
+| Session store
+| `~/.omo/agent/sessions/`
+
+| Host daemon state
+| `~/.omo/agent/rpc-host-daemon/<id>/endpoint.json`
+
+| Account config
+| `~/.omo/agent/omo.jsonc`
+
+| Models config
+| `~/.omo/agent/models.json`
+
+| OmO credential (macOS)
+| macOS Keychain (via omo-keychain binary)
+
+| OmO credential (Linux)
+| Secret Service (gnome-keyring) — requires DBUS + unlocked collection
+
+| Bun (credential storage helper only)
+| `~/.bun/bin/bun` (v1.4.5, installed via official installer). Only used for OmO account sign-in (OS credential store). Not needed for core functionality.
+|===
+
+== Operating Modes Summary
+
+[cols="1,2,2,2", options="header"]
+|===
+| Mode | Command | Use Case | Limitations
+
+| Standalone
+| `omo`
+| Quick sessions, no daemon needed
+| Single process, no cross-device
+
+| Daemon + Attached TUI
+| `omo host ensure` then `omo --attach <socket>`
+| Long-running daemon, multiple TUI clients
+| Requires user-owned launch spec (Nix)
+
+| Daemon + External TUI (t3)
+| Same as above, t3 connects to RPC socket
+| Use t3 as primary interface
+| RPC protocol must be compatible
+
+| Cross-device relay
+| `omo remote enable` on both devices
+| Send sessions/messages between machines
+| Requires OmO account sign-in (Secret Service on Linux)
+|===
+
+== TCP Bridge (Direct Daemon Access over TCP)
+
+The OmO cloud hub is the default cross-device relay, but it requires both devices to be
+signed in (Secret Service on Linux). When the NixOS daemon's credential store is
+unavailable, an alternative is to expose the daemon's RPC Unix socket directly over
+TCP on the tailnet, so a Darwin TUI can attach with `omo --attach <host>:<port>`
+without going through the cloud.
+
+=== Concept
+
+The daemon listens only on a Unix socket (`~/.omo/agent/rpc/rpc.sock`). A *TCP bridge*
+is a small Pi extension (`extensions/tcp-bridge.js`) loaded by the daemon via the launch
+spec. At load time it opens a `node:net` TCP server bound to a configurable port and,
+for every incoming connection, opens a connection to the Unix socket and pipes bytes
+both ways. The bridge is transparent: the RPC protocol is unchanged, only the
+transport differs.
+
+[mermaid]
+....
+flowchart LR
+    subgraph Darwin["Darwin (client)"]
+        TUI["omo --attach nixos.bioskop:7337"]
+    end
+    subgraph NixOS["NixOS (daemon host)"]
+        TCP["tcp-bridge.js\n(node:net, port 7337)"]
+        USOCK["~/.omo/agent/rpc/rpc.sock"]
+        DAEMON["Host Daemon"]
+        TCP --> USOCK
+        USOCK --> DAEMON
+    end
+    TUI -->|TCP over tailnet| TCP
+....
+
+=== Extension / standalone service (~20 lines)
+
+The same file is both a Pi extension (loaded in sessions) and a runnable Node script.
+On the host it is executed as a standalone `systemd --user` service (`senpi-tcp-bridge`),
+because the host-supervisor process does not evaluate extension top-level code.
+
+[source,javascript]
+....
+// extensions/tcp-bridge.js
+import { createServer } from "node:net";
+import { connect } from "node:net";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+const PORT = parseInt(process.env.SENPI_TCP_BRIDGE_PORT || "7337", 10);
+const HOST = process.env.SENPI_TCP_BRIDGE_HOST || "0.0.0.0";
+const SOCKET = process.env.SENPI_RPC_SOCKET || join(homedir(), ".omo", "agent", "rpc", "rpc.sock");
+
+let started = false;
+function start() {
+  if (started) return;
+  started = true;
+  const server = createServer((sock) => {
+    const upstream = connect(SOCKET);
+    sock.pipe(upstream);
+    upstream.pipe(sock);
+    const cleanup = () => { try { sock.destroy(); } catch {} try { upstream.destroy(); } catch {} };
+    sock.on("error", cleanup);
+    upstream.on("error", cleanup);
+    sock.on("close", () => upstream.destroy());
+    upstream.on("close", () => sock.destroy());
+  });
+  server.on("error", (e) => console.error("[tcp-bridge]", e.message));
+  server.listen(PORT, HOST, () => console.error(`[tcp-bridge] ${HOST}:${PORT} -> ${SOCKET}`));
+}
+
+export default function (pi) { start(); }
+start();
+....
+
+=== Configuration
+
+[cols="2,2,3", options="header"]
+|===
+| Variable | Default | Purpose
+
+| `SENPI_TCP_BRIDGE_PORT`
+| `7337`
+| TCP port the bridge listens on.
+
+| `SENPI_TCP_BRIDGE_HOST`
+| `0.0.0.0`
+| Bind address. Use `127.0.0.1` to restrict to SSH tunnels.
+
+| `SENPI_RPC_SOCKET`
+| `~/.omo/agent/rpc/rpc.sock`
+| Upstream Unix socket to forward to.
+|===
+
+=== Security notes
+
+* The bridge exposes the full RPC surface (session control, steering, model switching) to
+  anyone who can reach the TCP port. Bind to `127.0.0.1` and use an SSH tunnel unless the
+tailnet ACLs restrict access to trusted peers.
+* The bridge is loaded only when listed in `daemon-launch-spec.json` `core.extensions`.
+  Removing the entry disables it on next daemon restart.
+* Firewall: on NixOS, allow the chosen port from the tailnet (or `127.0.0.1` only).
+
+== Distribution (how senpi reaches each system)
+
+senpi is not built from this repository. It is consumed as the `omo-ai` package from the
+`numtide/llm-agents` flake input and installed per-host through home-manager.
+
+=== Source of truth
+
+* Flake input: `inputs.llm-agents` (overlay `omoAiOverlay` in `flake/overlays.nix` exposes
+  `pkgs.omo-ai` = `inputs.llm-agents.packages.<system>.omo-ai`).
+* Version pinned in `flake.lock` (currently 5.1.92).
+* Plugin artifact (built) lives at `/nix/store/...-omo-ai-<ver>/lib/node_modules/omo-ai/plugin/`
+  and contains `omo.js`, `extensions/`, `skills/`, `daemon-launch-spec.json`.
+
+=== Home-manager integration (`modules/home-manager/senpi-host.nix` / `senpi-client.nix`)
+
+Host module (`senpi-host.nix`) is imported by `hosts/{bioskop,nikopol}/nixos.nix` (full daemon,
+plugin copy, tcp-bridge, gnome-keyring). Client module (`senpi-client.nix`) is imported by
+`hosts/{bioskop,nikopol}/darwin.nix` (CLI/TUI attach helper, no daemon, no plugin copy). It does four things:
+
+1. **Linux environment** (guarded by `pkgs.stdenv.isLinux`): sets
+   `LD_PRELOAD` to `libsecret`, installs `libsecret`/`gnome-keyring`/`glib`, enables
+   `services.gnome-keyring`.
+2. **Plugin copy** (`home.activation.seedOmoPlugin`): copies the read-only Nix store plugin
+directory to the user-owned `~/.omo/agent/plugin/` (the daemon refuses a launch spec
+owned by root). Runs on both platforms.
+3. **Launch spec**: the copied `daemon-launch-spec.json` lists `core.extensions`
+   (`"."` + `omo-member.js`); the TCP bridge entry is added here when enabled.
+4. **Config seeding** (separate `omo.nix` per host): writes `models.json`, `settings.json`,
+   `mcp.json`, `omo.jsonc` into `~/.omo/agent/`.
+
+=== Platform differences
+
+[cols="2,3,3", options="header"]
+|===
+| Concern | Darwin | NixOS
+
+| Runtime | Node.js 24 (brew/nix) | Node.js 24 (nix)
+| Credential storage | `omo-keychain` native binary (macOS Keychain) | Bun 1.4+ + `LD_PRELOAD` libsecret (Secret Service/gnome-keyring)
+| Plugin copy | `seedOmoPlugin` activation | `seedOmoPlugin` activation
+| Daemon | runs (pid per host) | runs (pid per host)
+| TCP bridge | client (`omo --attach host:port`) | host (extension loaded by daemon)
+|===
+
+=== Updating senpi
+
+* Bump `flake.lock` (`nix flake update llm-agents` or the repo's bump workflow) then
+  rebuild the host. The plugin copy activation only seeds when the destination is absent,
+  so an upgrade requires removing `~/.omo/agent/plugin/` (or extending the activation to
+  re-sync) before rebuild.
+* After a NixOS rebuild, restart the daemon: `omo host stop && omo host ensure --launch-spec ~/.omo/agent/plugin/daemon-launch-spec.json`.
+
+== NixOS-Specific Notes
+
+* **Launch spec ownership**: Nix store files are owned by root (uid 0). The daemon launcher requires the launch spec to be owned by the running user (uid 501). Workaround: copy the plugin directory to `~/.omo/agent/plugin/` and use `--launch-spec` pointing to the copy.
+
+* **Bun availability**: Bun is not in nixpkgs at 1.4+. Install via the official installer: `curl -fsSL https://bun.sh/install \| bash` (requires `unzip`, available via `nix-shell -p unzip`).
+
+* **Secret Service**: gnome-keyring is not installed by default. Available via `nix-shell -p gnome-keyring`. Bun.secrets uses `dlopen("libsecret-1.so.0")` which can't find the library on NixOS (not in ldconfig cache). Fix: set `LD_PRELOAD=/nix/store/.../libsecret-1.so.0`. With LD_PRELOAD + unlocked keyring, `Bun.secrets` and `omo account` work. The keyring must be unlocked with a password (e.g., `printf 'omo' | gnome-keyring-daemon --unlock`). The collection must be unlocked via `secret-tool store` before omo can access it.
+
+* **gdbus**: Not installed by default. Available via `nix-shell -p glib`. omo uses gdbus to check if the keyring is locked. However, omo's gdbus-based unlock is broken (doesn't create a session/provide password). The real fix is `LD_PRELOAD` + `Bun.secrets`.
+
+* **Device service**: Requires OmO account sign-in. With `LD_PRELOAD` + unlocked keyring, `omo account adopt < credential.json` works (imports credential from Darwin). `omo remote enable` enables cross-device relay. Both devices registered: bioskop (Darwin) and bioskop-nixos (NixOS).
+* **Home-manager integration**: The `omo.nix` module now includes `home.sessionVariables.LD_PRELOAD`, `home.packages` (libsecret, gnome-keyring, glib), `services.gnome-keyring.enable`, and a `seedOmoPlugin` activation that copies the plugin directory. This makes the setup declarative and persistent across rebuilds.
+....
