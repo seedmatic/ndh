@@ -478,9 +478,10 @@ in
           # FIN-WAIT-2 port exhaustion on the NFS client side.
           nfs.server.require_resv_port = 0
           nfs.server.mount.require_resv_port = 0
-          # Serve NFS over TCP only (no UDP): matches the client mount options
-          # (proto=tcp) and keeps mountd on a TCP port on every host, so the
-          # two Darwin peers behave identically.
+          # Serve NFS over TCP only: macOS nfsd cannot bind NFS/UDP on IPv4
+          # ("can't bind NFS/UDP IPv4 addr"); UDP is not usable here. TCP with
+          # a single connection (no nconnect) and a long idle-timeout avoids
+          # the FIN-WAIT-2 half-close issue on local bridges.
           nfs.server.tcp = 1
           nfs.server.udp = 0
           # Larger request cache for the small NFS server workload of this mesh.
