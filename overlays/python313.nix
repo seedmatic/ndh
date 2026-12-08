@@ -142,6 +142,10 @@ inputs: final: prev: {
             postPatch = "";
             patches = [ ];
             nativeBuildInputs = [ ];
+            # The wheel ships the prebuilt Rust extension; the cargo vendor
+            # derivation unpackPhase cannot read a .whl and the wheel needs no
+            # compilation, so drop the cargo dependency entirely.
+            cargoDeps = null;
             buildInputs = [ prev.stdenv.cc.cc.lib ];
             dontCheckRuntimeDeps = true;
             env.LITELLM_LOCAL_MODEL_COST_MAP = "True";
@@ -158,6 +162,39 @@ inputs: final: prev: {
                 certifi
                 typing-extensions
                 pyyaml
+                # Proxy (FastAPI/uvicorn) extras that nixpkgs does not auto-pull
+                # with the wheel; required by `litellm --config` (proxy mode).
+                backoff
+                apscheduler
+                fastapi
+                gunicorn
+                httpx-sse
+                orjson
+                pyjwt
+                rq
+                semver
+                starlette
+                uvicorn
+                websockets
+                azure-identity
+                azure-storage-blob
+                backports-zstd
+                cryptography
+                expression
+                fastapi-sso
+                granian
+                hiredis
+                httpx2
+                inquirerpy
+                mcp
+                polars
+                pynacl
+                python-multipart
+                restrictedpython
+                rich
+                soundfile
+                tomlkit
+                uvloop
               ]);
             optional-dependencies = (old.optional-dependencies or { }) // {
               proxy =

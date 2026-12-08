@@ -34,6 +34,11 @@ let
 
   swapUrl = if cfg.remoteSwapUrl != null then cfg.remoteSwapUrl else "http://localhost:8000";
 
+  # opencode_go (used by the go-* models) needs LiteLLM >= 1.109: nixpkgs'
+  # default python3 set carries 1.108.0, while overlays/python313.nix pins
+  # 1.110.0.  Keep the gateway on the pinned one so those deployments load.
+  litellm = pkgs.python313Packages.litellm;
+
   aikeyModels =
     if cfg.aikeyGatewayUrl != null then
       lib.concatMapStringsSep "\n" (line: if line == "" then line else "  " + line) (
@@ -81,7 +86,7 @@ let
 
   litellmLauncher = pkgs.writeShellScript "litellm-launcher" ''
     set -euo pipefail
-    export PATH="${pkgs.python3}/bin:${pkgs.litellm}/bin:$PATH"
+    export PATH="${pkgs.python313}/bin:${litellm}/bin:$PATH"
     export PYTHONPATH="${opencodeSessionHookDir}''${PYTHONPATH:+:$PYTHONPATH}"
     if [ -r "${swapSecretPath}" ]; then
       export LLAMA_SWAP_API_KEY="$(tr -d '[:space:]' < "${swapSecretPath}")"
@@ -101,7 +106,7 @@ let
       if ${pkgs.curl}/bin/curl -fsS ${swapUrl}/health >/dev/null 2>&1; then break; fi
       sleep 2
     done
-    exec ${pkgs.litellm}/bin/litellm \
+    exec ${litellm}/bin/litellm \
       --config /etc/llm-gateway/litellm-config.yaml \
       --host 0.0.0.0 \
       --port 4000
@@ -138,9 +143,9 @@ in
 
   config = mkIf cfg.enable {
     environment.systemPackages = [
-      pkgs.litellm
+      litellm
       pkgs.curl
-      pkgs.python3
+      pkgs.python313
     ];
 
     users.users.${svcUser} = {
