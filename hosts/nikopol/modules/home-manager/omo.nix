@@ -6,10 +6,21 @@
 }:
 
 let
+  # Fabric segment IPs are the canonical, routable addresses (via tailnet gateways).
+  # On Darwin (desktop app on the VM) there is no local LiteLLM on :4000; reach the NixOS gateway via its fabric IP.
+  # On NixOS (the host) the gateway is local.
+  ndhContext = config._module.specialArgs.ndh.context or null;
+  catalog = if ndhContext != null then ndhContext.catalog else { };
+  fabricGateway = (catalog.netplan.baremetal.nikopol.netGateway or null);
+  gatewayHost =
+    if pkgs.stdenv.isDarwin then
+      (if fabricGateway != null then fabricGateway else "nixos.nikopol")
+    else
+      "127.0.0.1";
   modelsJson = builtins.toJSON {
     providers = {
       "nikopol" = {
-        baseUrl = "http://127.0.0.1:4000/v1";
+        baseUrl = "http://${gatewayHost}:4000/v1";
         api = "openai-completions";
         apiKey = "ehlo";
         compat = {
@@ -45,7 +56,7 @@ let
       };
       # aikey models go through the local LLM gateway, which retries what the ssh tunnel gaps drop.
       "aikey-nikopol" = {
-        baseUrl = "http://127.0.0.1:4000/v1";
+        baseUrl = "http://${gatewayHost}:4000/v1";
         api = "openai-completions";
         apiKey = "ehlo";
         compat = {
