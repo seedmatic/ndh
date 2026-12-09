@@ -317,6 +317,16 @@ rec {
             ownership = "personal";
           };
 
+          # kiwi: iMac8,1 (Intel Core 2 Duo, 2008) running NixOS on external USB disk.
+          # Standalone machine on the LAN, not part of the fabric. Bootstrapped via
+          # netboot from bioskop-nixos.  MAC address TBD — update after first boot.
+          kiwi = {
+            mac = "00:21:e9:e4:37:f1";
+            ip = "192.168.1.160";
+            kind = "nixos";
+            ownership = "personal";
+          };
+
           # vz — the corporate bare-metal Mac hosting the nikopol Tart VM.
           # Its en0 now runs a fixed private Wi-Fi address, so that single NIC
           # carries the bbox reservation at .65; the former separate VZ-bridge

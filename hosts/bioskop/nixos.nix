@@ -4,6 +4,7 @@
     ../../modules/nixos/mcp-browser-forward.nix
     ../../modules/nixos/host-nixos-base.nix
     ../../modules/nixos/senpi.nix
+    ../../modules/nixos/netboot-kiwi.nix
   ];
 
   config = {
