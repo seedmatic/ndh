@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  ndh,
   ...
 }:
 
@@ -9,7 +10,7 @@ let
   domain = "mammoth-skate.fr.eu.org";
   ns1 = "mammoth-skate.duckdns.org";
   ns2 = "seedmatic.duckdns.org";
-  listenAddress = "192.168.1.130";
+  listenAddress = ndh.context.catalog.netplan.lan.hosts.bioskop-nixos.ip;
 
   zoneContent = ''
     $ORIGIN ${domain}.

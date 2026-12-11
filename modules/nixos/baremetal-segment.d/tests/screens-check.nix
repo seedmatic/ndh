@@ -10,11 +10,13 @@ let
     builtins.toJSON [
       {
         name = "rdp-a";
+        # test stub (inspired by catalog.netplan.tailnet.services.rdp-bioskop.vip)
         vip = "100.73.0.1";
         port = "5900";
       }
       {
         name = "rdp-b";
+        # test stub (inspired by catalog.netplan.tailnet.services.rdp-nikopol.vip)
         vip = "100.77.0.2";
         port = "5900";
       }

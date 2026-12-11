@@ -303,6 +303,7 @@ in
       type = lib.types.str;
       default = "${metalspaceEntry.atticAddress}/${lib.last (lib.splitString "/" metalspaceEntry.netCidr)}";
       defaultText = lib.literalExpression "\"\${netplan.baremetal.\${metalspace}.atticAddress}/<netCidr's prefix>\"";
+      # example: 172.16.0.120/21 (attic bioskop, catalog.netplan.baremetal.bioskop.atticAddress)
       example = "172.16.0.120/21";
       description = "The container's static address on fabric-br, with the fabric's prefix.";
     };

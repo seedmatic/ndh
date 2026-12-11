@@ -93,8 +93,8 @@ let
   # Measured 2026-10-01 from bioskop, with getaddrinfo (what ssh calls) and not `dig` (which asks
   # MagicDNS directly and therefore cannot see this at all):
   #
-  #   nikopol-nixos                       -> 192.168.1.34     the LAN resolver, via the `lan` search domain
-  #   nixos.nikopol                       -> 172.16.16.1      our own dnsmasq, the fabric address
+  #   nikopol-nixos                       -> 192.168.1.34     the LAN resolver, via the `lan` search domain (catalog.netplan.lan reservation)
+  #   nixos.nikopol                       -> 172.16.16.1      our own dnsmasq, the fabric address (catalog.netplan.baremetal.nikopol.netGateway)
   #   nikopol-nixos.mammoth-skate.ts.net  -> its 100.x        MagicDNS, only when FULLY qualified (the
   #                                                           address changes when the machine re-registers)
   #

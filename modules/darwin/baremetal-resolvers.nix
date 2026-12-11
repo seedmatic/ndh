@@ -10,7 +10,7 @@
 # nameserver list never routes it (a public resolver answers NXDOMAIN, a
 # definitive negative, so there is no failover).  So point each `<domain>`
 # straight at its segment's dnsmasq gateway (catalog `netGateway`), exactly like
-# `/etc/resolver/lan` → the LAN DNS.  A single split (not via 100.100.100.100):
+# `/etc/resolver/lan` → the LAN DNS.  A single split (not via 100.100.100.100, Tailscale DNS technical constant):
 # reachability rides the advertised subnet route this host already accepts, and
 # general internet DNS is untouched (only the baremetal domains are scoped).
 let

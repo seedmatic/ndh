@@ -1,0 +1,133 @@
+= IP Hardcoding Remediation Plan
+:toc: macro
+:toclevels: 3
+
+toc::[]
+
+== Rule
+
+All managed IP addresses (segments, gateways, host reservations, tailnet VIPs)
+must be derived from `catalog.netplan`. No hardcoded literals in `modules/`.
+
+* Comments may keep an IP literal as an example, annotated with its catalog
+  source: `# example: 192.168.1.130 (bioskop-nixos, catalog.netplan.lan)`.
+* Technical constants (QEMU SLIRP `10.0.2.2`, Tailscale DNS `100.100.100.100`)
+  are acceptable only as named constants with justification.
+* Unmanaged ranges must be added to the catalog or documented as explicit
+  exceptions.
+
+See `AGENTS.md` section "Network addressing (IP hardcoding rule)".
+
+== Audit (2026-12-08)
+
+Scan of `modules/**/*.nix` (excluding `.git`) for private IPv4 literals:
+10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10.
+Result: 43 occurrences across 20 files.
+
+== Classification
+
+=== Priority 1 — Code with catalog IP (violation, fix first)
+
+[cols="1,1,2,2",options="header"]
+|===
+| File | Line | IP | Catalog source
+
+| modules/home-manager/incus-remote.nix | 61 | 192.168.1.130 | lan reservation bioskop-nixos
+| modules/home-manager/ssh-tailnet-hosts.nix | 96 | 192.168.1.34 | lan reservation nikopol-nixos
+| modules/home-manager/ssh-tailnet-hosts.nix | 97 | 172.16.16.1 | nikopol gateway
+| modules/nixos/dns-authoritative.nix | 12 | 192.168.1.130 | lan reservation bioskop-nixos
+| modules/nixos/headscale-gateway.nix | 46 | 192.168.1.0 | home segment
+| modules/nixos/headscale-gateway.nix | 47 | 10.0.0.0 | home segment
+| modules/nixos/baremetal-segment.nix | 321 | 100.100.100.100 | tailnet DNS
+| modules/nixos/baremetal-segment.nix | 493 | 10.0.0.0 | home segment
+| modules/nixos/baremetal-segment.nix | 559 | 100.64.0.0 | tailnet cidr
+| modules/nixos/tailnet-client.nix | 98 | 172.16.16.0 | baremetal advertiseCidr
+| modules/nixos/attic-cache.nix | 306 | 172.16.0.120 | attic bioskop host
+| modules/darwin/networking.nix | 26 | 100.100.100.100 | tailnet DNS
+| modules/darwin/static-routes.nix | 59 | 192.168.1.130 | lan reservation bioskop-nixos
+| modules/darwin/baremetal-resolvers.nix | 13 | 100.100.100.100 | tailnet DNS
+| modules/nixos/baremetal-segment.d/tests/screens-check.nix | 13 | 100.73.0.1 | rdp-bioskop VIP
+| modules/nixos/baremetal-segment.d/tests/screens-check.nix | 18 | 100.77.0.2 | rdp-nikopol VIP
+|===
+
+=== Priority 2 — Unmanaged IPs (not in catalog)
+
+[cols="1,1,1,2",options="header"]
+|===
+| File | Line | IP | Action
+
+| modules/.common.d/bringup-observe.nix | 48 | 192.168.5.2 | Add to catalog or document exception
+| modules/nixos/host-nixos-base.nix | 108 | 192.168.5.2 | Same
+| modules/.common.d/manage-tailnet.d/default.nix | 167 | 172.16.1.3 | Document (source address)
+| modules/.common.d/manage-tailnet.d/default.nix | 302 | 172.16.6.0 | Document (frozen range)
+| modules/darwin/network-bond.nix | 61 | 192.168.5.0 | Document (bootstrap)
+| modules/darwin/linux-builder.nix | 164,169,179 | 10.0.2.2 | Named constant (QEMU SLIRP)
+| modules/nixos/bringup-observe.nix | 5 | 10.0.2.2 | Named constant (QEMU SLIRP)
+|===
+
+=== Priority 3 — rke2lab blueprint IPs (managed by rke2lab, not ndh catalog files)
+
+[cols="1,1,1",options="header"]
+|===
+| File | Line | IP
+
+| modules/.common.d/manage-tailnet.d/default.nix | 355 | 10.80.16.0
+| modules/.common.d/manage-tailnet.d/default.nix | 409 | 10.80.23.10
+| modules/nixos/cluster-vmnet.nix | 101 | 10.80.0.10
+| modules/nixos/tailnet-client.nix | 254 | 10.80.16.0
+| modules/darwin/static-routes.nix | 53 | 10.80.0.0
+|===
+
+These are rke2lab cluster spans delivered via `networkBlueprint`. They are
+managed by rke2lab, not ndh. Keep as-is but reference the blueprint.
+
+=== Priority 4 — Comments and examples (low priority)
+
+~23 occurrences in comments. Keep as examples with catalog source annotation.
+No code change needed unless the comment is misleading.
+
+== Remediation approach
+
+1. For each Priority 1 item, replace the literal with a reference to
+   `catalog.netplan` (e.g. `netplan.lan.reservations.bioskop-nixos.ip`).
+2. For Priority 2, either add the range to the catalog or document the
+   exception in the module header.
+3. For Priority 3, add a comment referencing the rke2lab blueprint.
+4. For Priority 4, annotate comments with catalog source.
+
+== Verification
+
+After remediation, re-run the team-mode audit scan (or
+`grep -rn` for private IPv4 in `modules/`) and confirm only comments,
+named constants, and blueprint references remain.
+
+== Remediation applied (2026-12-08)
+
+The following P1 items were remediated:
+
+* `modules/nixos/dns-authoritative.nix:12` — `listenAddress` now derived from
+  `ndh.context.catalog.netplan.lan.hosts.bioskop-nixos.ip`.
+* `modules/nixos/baremetal-segment.nix:321` — Tailscale DNS literal replaced by
+  named constant `tailscaleDns` (technical constant, justified).
+* `modules/nixos/baremetal-segment.nix:559` — `100.64.0.0/10` replaced by
+  `${netplan.tailnet.cidr}`.
+* `modules/nixos/baremetal-segment.nix:493` — nftables RFC ranges annotated with
+  catalog source (comment).
+* `modules/darwin/networking.nix:26` — Tailscale DNS literal replaced by named
+  constant `tailscaleDns`.
+* `modules/nixos/tailnet-client.nix:98` — example annotated with catalog source.
+* `modules/nixos/attic-cache.nix:306` — example annotated with catalog source.
+* `modules/darwin/static-routes.nix:59` — example annotated with catalog source.
+* `modules/darwin/baremetal-resolvers.nix:13` — comment annotated.
+* `modules/home-manager/incus-remote.nix:61` — comment annotated.
+* `modules/home-manager/ssh-tailnet-hosts.nix:96-97` — comments annotated.
+* `modules/nixos/baremetal-segment.d/tests/screens-check.nix:13,18` — test stubs
+  annotated with catalog source.
+
+Build verification: `nix eval` and `nix build --dry-run` passed for both
+`darwinConfigurations.bioskop` and `nixosConfigurations.bioskop-nixos`.
+
+== Related
+
+* `docs/network-catalog.adoc` — catalog model and consumption.
+* `AGENTS.md` — IP hardcoding rule.

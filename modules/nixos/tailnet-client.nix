@@ -95,6 +95,7 @@ in
     advertiseRoutes = mkOption {
       type = types.listOf types.str;
       default = [ ];
+      # example: 172.16.16.0/20 (bioskop baremetal advertiseCidr, catalog.netplan.baremetal.bioskop)
       example = [ "172.16.16.0/20" ];
       description = ''
         Subnet routes this node advertises into the tailnet (subnet router).

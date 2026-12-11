@@ -58,7 +58,7 @@ in
         ⚠️ It was the bare `<host>-nixos`, on the stated ground that MagicDNS answers it instantly.
         Measured 2026-10-01 with getaddrinfo — what the incus client actually calls — that is not what
         happens: a single-label name gets the search list applied, so `lan` answers FIRST and
-        `bioskop-nixos` resolves to 192.168.1.130. The remote then points at whatever the home LAN
+        `bioskop-nixos` resolves to 192.168.1.130 (catalog.netplan.lan reservation). The remote then points at whatever the home LAN
         calls that name, which is why the URL had to be repaired by hand with `incus remote set-urls`.
         `.local` is still rightly avoided (mDNS stalls ~5s on macOS); the fix is a name we own, not
         another name we do not.

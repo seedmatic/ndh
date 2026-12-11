@@ -7,6 +7,8 @@ let
       hostProfile.hostAlias
     else
       hostProfile.hostName;
+  # Tailscale MagicDNS resolver (technical constant, not a lab address).
+  tailscaleDns = "100.100.100.100";
 in
 {
   config = {
@@ -23,7 +25,7 @@ in
       localHostName = lib.mkDefault effectiveHostName;
 
       dns = [
-        "100.100.100.100"
+        tailscaleDns
         "8.8.8.8"
         "2001:4860:4860::8888"
         "1.1.1.1"

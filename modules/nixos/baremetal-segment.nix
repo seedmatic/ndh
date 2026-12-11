@@ -22,6 +22,8 @@
 let
   ndhContext = ndh.context;
   netplan = ndhContext.catalog.netplan or { };
+  # Tailscale MagicDNS resolver (technical constant, not a lab address).
+  tailscaleDns = "100.100.100.100";
   hostProfile = config.profile.host;
   effectiveHostName =
     if (hostProfile ? hostAlias && hostProfile.hostAlias != null && hostProfile.hostAlias != "") then
@@ -318,7 +320,7 @@ in
         # not is worse than one that cannot, and every client of this zone sits behind a tailnet
         # member either way.  If tailscaled is down the failure is scoped to this one domain — the
         # zone itself stays authoritative.
-        server = peerZoneServers ++ [ "/${tailnetZone}/100.100.100.100" ];
+        server = peerZoneServers ++ [ "/${tailnetZone}/${tailscaleDns}" ];
         # Register a DHCP client under the hostname IT sends, qualified into the zone — the property
         # Incus spelled `dns.mode = dynamic`, and the reason a consumer's collector/probe appear under
         # their real names rather than under an instance name.
@@ -490,6 +492,7 @@ in
       content = ''
         chain postrouting {
           type nat hook postrouting priority srcnat; policy accept;
+          # example IPs: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 (home/baremetal/home segments, catalog.netplan.segments)
           ip saddr ${bm.advertiseCidr} ip daddr != { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, ${netplan.tailnet.cidr} } masquerade
         }
       '';
@@ -556,7 +559,7 @@ in
         assertion =
           builtins.match "100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.[0-9]{1,3}\\.[0-9]{1,3}" o.vip
           != null;
-        message = "netplan.tailnet.services.${o.name}.vip = ${o.vip} is not inside the tailnet's 100.64.0.0/10";
+        message = "netplan.tailnet.services.${o.name}.vip = ${o.vip} is not inside the tailnet's ${netplan.tailnet.cidr}";
       }) offTailnetServiceOpenings
     );
 

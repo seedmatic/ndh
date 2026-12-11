@@ -56,6 +56,7 @@ in
 
             gateway = mkOption {
               type = types.str;
+              # example: 192.168.1.130 (bioskop-nixos, catalog.netplan.lan)
               example = "192.168.1.130";
               description = "Next-hop gateway IP address.";
             };
