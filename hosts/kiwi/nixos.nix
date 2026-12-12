@@ -16,7 +16,7 @@
   boot.initrd.availableKernelModules = [ "sky2" ];
   boot.initrd.kernelModules = [ "netconsole" "zfs" ];
 
-  boot.kernelParams = [ "tsc=unstable" "console=tty1" "netconsole=6666@192.168.1.10/ens5,6666@192.168.1.129/00:30:93:1d:0e:48" "debug" "nomodeset" "systemd.mask=display-manager.service" "plymouth.enable=0" "zfs.zfs_arc_max=536870912" ];
+  boot.kernelParams = [ "tsc=unstable" "console=tty1" "netconsole=6666@192.168.1.10/ens5,6666@192.168.1.129/00:30:93:1d:0e:48" "debug" "nomodeset" "systemd.mask=display-manager.service" "plymouth.enable=0" "zfs.zfs_arc_max=67108864" ];
 
   services.zfs.autoScrub.enable = true;
 
