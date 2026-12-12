@@ -1,19 +1,24 @@
-# Kiwi (iMac8,1) — standalone NixOS configuration
-# Buildable from bioskop via: nixos-rebuild build --flake .#kiwi
-# Or remotely: nixos-rebuild switch --flake .#kiwi --target-host root@192.168.1.10
-
 { config, pkgs, ... }:
 
 {
   imports = [ ./hardware-configuration.nix ];
 
+  boot.supportedFilesystems = [ "zfs" ];
+  boot.zfs.requestEncryptionCredentials = false;
+  networking.hostId = "a8c3b2d1";
+
+  # Kernel LTS (évite le bug ext4 GPF)
+  boot.kernelPackages = pkgs.linuxPackages_6_12;
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
   boot.initrd.availableKernelModules = [ "sky2" ];
-  boot.initrd.kernelModules = [ "netconsole" ];
+  boot.initrd.kernelModules = [ "netconsole" "zfs" ];
 
   boot.kernelParams = [ "tsc=unstable" "console=tty1" "netconsole=6666@192.168.1.10/ens5,6666@192.168.1.129/00:30:93:1d:0e:48" "debug" "nomodeset" "systemd.mask=display-manager.service" "plymouth.enable=0" "zfs.zfs_arc_max=536870912" ];
+
+  services.zfs.autoScrub.enable = true;
 
   networking.hostName = "kiwi";
   networking.networkmanager.enable = true;
