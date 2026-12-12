@@ -1301,6 +1301,10 @@ rec {
     in
     merged
     // {
+      kiwi = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ ../hosts/kiwi/nixos.nix ];
+      };
       nerd-nixos = merged."${anyMainName}-bringup";
       # The same placeholder host in FULL mode — the fleet-generic runtime
       # whose closure is the stack's middle EROFS layer.  Exposed so it can be
