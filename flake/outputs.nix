@@ -63,6 +63,41 @@ let
     _: c: c.config.ndh.atticCache.enable or false
   ) self.nixosConfigurations;
   darwinSeatConfig = seat: self.darwinConfigurations.${seat}.config;
+  # The private NetBoot link (catalog.netplan.segments, name "kiwi-netboot"): bioskop serves,
+  # kiwi is the one reserved client. Consumers read the addresses here, never restate them.
+  mkNetbootLink =
+    catalog:
+    let
+      segment = nixpkgs.lib.findFirst (
+        s: s.name == "kiwi-netboot"
+      ) (throw "segment kiwi-netboot is missing from the catalog") catalog.netplan.segments;
+      byName =
+        name:
+        nixpkgs.lib.findFirst (
+          h: h.name == name
+        ) (throw "host ${name} is missing from segment kiwi-netboot") segment.hosts;
+    in
+    {
+      serverIp = segment.gateway;
+      subnetPrefix = nixpkgs.lib.concatStringsSep "." (
+        nixpkgs.lib.take 3 (nixpkgs.lib.splitString "." segment.gateway)
+      );
+      kiwi = byName "kiwi-netboot";
+    };
+
+  # kiwi's installed system streams its kernel log to bioskop over the home LAN (both are
+  # catalog reservations), the same way the NetBoot UKI does over the private link.
+  kiwiNetconsole = {
+    ndh.netconsole = {
+      enable = true;
+      builtin = true;
+      serverIp = catalogData.netplan.lan.hosts.bioskop.ip;
+      clientIp = catalogData.netplan.lan.hosts.kiwi.ip;
+      device = "eth0";
+      nicModules = [ "sky2" ];
+    };
+  };
+
   catalogData = import ../catalog/default.nix {
     inherit cacheTrust networkBlueprint dataplan;
     hostForms = builtins.mapAttrs (_: entry: entry.hostProfile.form or null) hostCatalog;
@@ -1115,6 +1150,7 @@ rec {
   # fabric-plan input), so this is also the easiest way to diff the live underlay
   # against the blueprint / bbox reservations.
   catalog = catalogData;
+  netbootLink = mkNetbootLink catalogData;
   inventory = inventoryData;
 
   diskoConfigurations = {
@@ -1152,32 +1188,95 @@ rec {
       ${builtins.readFile ../modules/darwin/bringup-observe.d/nix-build-observe.sh}
     '';
 
-  packages = import ../flake/packages.nix {
-    inherit
-      self
-      hostCatalog
-      catalogData
-      inputs
-      mkNdhBootstrapRuntimePackage
-      mkNdhBringupRuntimeInstaller
-      mkNdhDiskoPinnedModule
-      mkNdhLogCapturePackage
-      mkNdhStoreApiFor
-      mkNdhVmTartBootstrapInstallerPackage
-      mkNixBuildObservePackage
-      mkBaremetalLinkPackages
-      incusClusterJoinPackages
-      hostMainNameForProfile
-      ndhBringupRuntimeAttr
-      pkgsFor
-      ndhNixBashTrampolineDarwin
-      ndhNixBashTrampolineLinux
-      nixpkgs
-      ceremonyVm
-      darwinConfigurations
-      hostOutputs
-      ;
-  };
+  packages =
+    (import ../flake/packages.nix {
+      inherit
+        self
+        hostCatalog
+        catalogData
+        inputs
+        mkNdhBootstrapRuntimePackage
+        mkNdhBringupRuntimeInstaller
+        mkNdhDiskoPinnedModule
+        mkNdhLogCapturePackage
+        mkNdhStoreApiFor
+        mkNdhVmTartBootstrapInstallerPackage
+        mkNixBuildObservePackage
+        mkBaremetalLinkPackages
+        incusClusterJoinPackages
+        hostMainNameForProfile
+        ndhBringupRuntimeAttr
+        pkgsFor
+        ndhNixBashTrampolineDarwin
+        ndhNixBashTrampolineLinux
+        nixpkgs
+        ceremonyVm
+        darwinConfigurations
+        hostOutputs
+        ;
+    })
+    // {
+      aarch64-linux =
+        (import ../flake/packages.nix {
+          inherit
+            self
+            hostCatalog
+            catalogData
+            inputs
+            mkNdhBootstrapRuntimePackage
+            mkNdhBringupRuntimeInstaller
+            mkNdhDiskoPinnedModule
+            mkNdhLogCapturePackage
+            mkNdhStoreApiFor
+            mkNdhVmTartBootstrapInstallerPackage
+            mkNixBuildObservePackage
+            mkBaremetalLinkPackages
+            incusClusterJoinPackages
+            hostMainNameForProfile
+            ndhBringupRuntimeAttr
+            pkgsFor
+            ndhNixBashTrampolineDarwin
+            ndhNixBashTrampolineLinux
+            nixpkgs
+            ceremonyVm
+            darwinConfigurations
+            hostOutputs
+            ;
+        }).aarch64-linux
+        // {
+          kiwi-disk-image =
+            (import ../modules/nixos/kiwi-disk-image.nix {
+              lib = nixpkgs.lib;
+              hostPkgs = pkgsFor { system = "aarch64-linux"; };
+              guestPkgs = pkgsFor { system = "x86_64-linux"; };
+              sopsNix = inputs.sops-nix;
+              nixBashTrampoline = ndhNixBashTrampolineLinux;
+              poolName = "kiwi";
+              espLabel = "kiwi-ESP-ext";
+            }).diskImages;
+          # aarch64 equivalent rescue disk: bringup UKI of the host (bioskop-bringup),
+          # not the generic nerd config. EROFS layers live on the target disk.
+          bioskop-rescue-disk-content =
+            let
+              pkgsLinux = pkgsFor { system = "aarch64-linux"; };
+            in
+            (import ../pkgs/nerd-rescue-disk.d {
+              pkgs = pkgsLinux;
+              inherit pkgsLinux;
+              uki = self.nixosConfigurations.bioskop-bringup.config.system.build.uki;
+            }).content;
+        };
+      # The rescue disk's file tree, buildable on the target itself (kiwi) from a pushed revision.
+      x86_64-linux.kiwi-rescue-disk-content =
+        let
+          pkgsLinux = pkgsFor { system = "x86_64-linux"; };
+        in
+        (import ../pkgs/nerd-rescue-disk.d {
+          pkgs = pkgsLinux;
+          inherit pkgsLinux;
+          uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
+        }).content;
+    };
 
   apps = import ../flake/apps.nix {
     inherit
@@ -1282,9 +1381,20 @@ rec {
   # Each machine's own names, the principals of its ONE host certificate (keys-reconcile signs it from these).
   fleetHostNamesByMachine = fleetHostCertificates.names;
 
-  darwinConfigurations = builtins.foldl' (
-    acc: hostOutput: acc // hostOutput.darwinConfigurations
-  ) { } (builtins.attrValues hostOutputs);
+  # <host>-rescue: the host plus the NetBoot server (ndh-switch --rescue <host> <rev>); off in the plain host.
+  darwinConfigurations =
+    let
+      merged = builtins.foldl' (acc: hostOutput: acc // hostOutput.darwinConfigurations) { } (
+        builtins.attrValues hostOutputs
+      );
+    in
+    merged
+    // nixpkgs.lib.mapAttrs' (
+      name: c:
+      nixpkgs.lib.nameValuePair "${name}-rescue" (
+        c.extendModules { modules = [ ../modules/darwin/rescue-mode.nix ]; }
+      )
+    ) merged;
 
   # Per-host nixosConfigurations expose `${name}-bringup` (per-host bringup
   # binding), `${name}-tart` (canonical runtime), and `${name}-nixos`
@@ -1301,7 +1411,61 @@ rec {
     in
     merged
     // {
-      nerd-nixos = merged."${anyMainName}-bringup";
+      kiwi = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [
+          inputs.sops-nix.nixosModules.sops
+          ../hosts/kiwi/nixos.nix
+          ../hosts/kiwi/hardware-configuration.nix
+          {
+            config.kiwi.poolName = "tank";
+            config.kiwi.espLabel = "kiwi-ESP";
+          }
+          kiwiNetconsole
+        ];
+      };
+      # Netboot installer for kiwi: system.build.uki is the single EFI binary
+      # served by the darwin netboot server (services.netbootServer.ukiImage).
+      kiwi-netboot = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [
+          ../modules/nixos/nerd-netboot.nix
+          ../hosts/kiwi/netboot.nix
+          (
+            let
+              link = mkNetbootLink catalogData;
+            in
+            {
+              ndh.netconsole = {
+                enable = true;
+                builtin = true;
+                serverIp = link.serverIp;
+                clientIp = link.kiwi.ip;
+              };
+            }
+          )
+        ];
+      };
+      # Bringup configuration for the external disk (pool "kiwi", ESP
+      # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
+      # update the system without a pool-name mismatch against the internal
+      # "tank" pool.
+      kiwi-bringup = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [
+          inputs.sops-nix.nixosModules.sops
+          ../hosts/kiwi/nixos.nix
+          ../hosts/kiwi/hardware-configuration.nix
+          {
+            config.kiwi.poolName = "kiwi";
+            config.kiwi.espLabel = "kiwi-ESP-ext";
+          }
+          kiwiNetconsole
+        ];
+      };
       # The same placeholder host in FULL mode — the fleet-generic runtime
       # whose closure is the stack's middle EROFS layer.  Exposed so it can be
       # built and inspected on its own; the image build gets it from

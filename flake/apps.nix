@@ -396,36 +396,75 @@ forAllSystems (
   // baremetalLinkApps
   // incusClusterJoinApps
   # An operator seat tool, darwin only: the one definition is bioskop's ndh.incusClusterCert.package.
-  // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
-    # The armed delegation's runner: its tools are the very packages of their own apps, by store path.
-    ndh-ops = {
-      type = "app";
-      program = "${self.darwinConfigurations.bioskop.config.ndh.ndhSwitch.ndhOps}/bin/ndh-ops";
-      meta.description = "Run one of the operator's secret-reading tools on the delegation the operator armed (arm --hours N --tools a,b, operator only; status; disarm), every run logged — src: modules/.common.d/ndh-ops.d/";
-    };
-    incus-cluster-cert-renew = {
-      type = "app";
-      program = "${self.darwinConfigurations.bioskop.config.ndh.incusClusterCert.package}/bin/incus-cluster-cert-renew";
-      meta.description = "Renew the Incus cluster certificate on the cluster's own key (a CSR signed on the operator seat), install it on every member, re-pin the operator seat client, verify — run from the seat, built by revision — src: modules/.common.d/incus-cluster-cert.d/";
-    };
-    ndh-canary-proven = {
-      type = "app";
-      program = "${
-        import ../modules/nixos/secret-material-guard.d/canary-proven.d/package.nix {
-          pkgs = pkgsForDarwin;
-        }
-      }/bin/ndh-canary-proven";
-      meta.description = "Prove the in-guest secret-material canary at the checkout's revision and, only on a green build that refused the planted key, record its derivation (the record a bringup image is gated on) — run from a clean ndh checkout — src: modules/nixos/secret-material-guard.d/canary-proven.d/";
-    };
-    ndh-switch = {
-      type = "app";
-      program = "${self.darwinConfigurations.bioskop.config.ndh.ndhSwitch.package}/bin/ndh-switch";
-      meta.description = "Switch ONE machine to a pushed revision merged into develop or main (github:seedmatic/ndh/<sha>), the sessions' only switch verb; refuses anything else and logs what it ran — run from darwin.bioskop — src: modules/.common.d/ndh-switch.d/";
-    };
-    fleet-switch = {
-      type = "app";
-      program = "${self.darwinConfigurations.bioskop.config.ndh.ndhSwitch.fleetSwitch}/bin/fleet-switch";
-      meta.description = "Switch the fleet to ONE merged revision through ndh-switch, one machine at a time (NixOS guests, remote darwin hosts, the operator seat last and only with --with-seat), stopping at the first failure with the recovery; refuses to activate the seat when its activation would sign — run from darwin.bioskop — src: modules/.common.d/fleet-switch.d/";
-    };
-  }
+  // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") (
+    # Per-host rescue disk: the UKI is now the target host's bringup (not a
+    # generic nerd config), so the writer must be given the host it targets.
+    # kiwi (x86_64) keeps its own rescue disk, separate from the aarch64 hosts.
+    {
+      "kiwi-rescue-disk" = {
+        type = "app";
+        program = "${
+          (import ../pkgs/nerd-rescue-disk.d {
+            pkgs = pkgsForDarwin;
+            pkgsLinux = pkgsFor { system = "x86_64-linux"; };
+            uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
+          }).writer
+        }/bin/nerd-rescue-disk";
+        meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/nerd-rescue-disk.d/";
+      };
+    }
+    // builtins.foldl' (
+      acc: hostName:
+      let
+        hostSpec = hostCatalog.${hostName};
+        mainName = hostMainNameForProfile hostSpec.hostProfile;
+        targetArch = if hostName == "kiwi" then "x86_64" else "aarch64";
+      in
+      acc
+      // {
+        "${mainName}-rescue-disk" = {
+          type = "app";
+          program = "${
+            (import ../pkgs/nerd-rescue-disk.d {
+              pkgs = pkgsForDarwin;
+              pkgsLinux = pkgsFor { system = "${targetArch}-linux"; };
+              uki = self.nixosConfigurations."${mainName}-bringup".config.system.build.uki;
+            }).writer
+          }/bin/nerd-rescue-disk";
+          meta.description = "Write ${mainName}'s USB rescue disk (EFI shell + ${mainName}-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/nerd-rescue-disk.d/";
+        };
+      }
+    ) { } (builtins.attrNames hostCatalog)
+    // {
+      ndh-ops = {
+        type = "app";
+        program = "${self.darwinConfigurations.bioskop.config.ndh.ndhSwitch.ndhOps}/bin/ndh-ops";
+        meta.description = "Run one of the operator's secret-reading tools on the delegation the operator armed (arm --hours N --tools a,b, operator only; status; disarm), every run logged — src: modules/.common.d/ndh-ops.d/";
+      };
+      incus-cluster-cert-renew = {
+        type = "app";
+        program = "${self.darwinConfigurations.bioskop.config.ndh.incusClusterCert.package}/bin/incus-cluster-cert-renew";
+        meta.description = "Renew the Incus cluster certificate on the cluster's own key (a CSR signed on the operator seat), install it on every member, re-pin the operator seat client, verify — run from the seat, built by revision — src: modules/.common.d/incus-cluster-cert.d/";
+      };
+      ndh-canary-proven = {
+        type = "app";
+        program = "${
+          import ../modules/nixos/secret-material-guard.d/canary-proven.d/package.nix {
+            pkgs = pkgsForDarwin;
+          }
+        }/bin/ndh-canary-proven";
+        meta.description = "Prove the in-guest secret-material canary at the checkout's revision and, only on a green build that refused the planted key, record its derivation (the record a bringup image is gated on) — run from a clean ndh checkout — src: modules/nixos/secret-material-guard.d/canary-proven.d/";
+      };
+      ndh-switch = {
+        type = "app";
+        program = "${self.darwinConfigurations.bioskop.config.ndh.ndhSwitch.package}/bin/ndh-switch";
+        meta.description = "Switch ONE machine to a pushed revision merged into develop or main (github:seedmatic/ndh/<sha>), the sessions' only switch verb; refuses anything else and logs what it ran — run from darwin.bioskop — src: modules/.common.d/ndh-switch.d/";
+      };
+      fleet-switch = {
+        type = "app";
+        program = "${self.darwinConfigurations.bioskop.config.ndh.ndhSwitch.fleetSwitch}/bin/fleet-switch";
+        meta.description = "Switch the fleet to ONE merged revision through ndh-switch, one machine at a time (NixOS guests, remote darwin hosts, the operator seat last and only with --with-seat), stopping at the first failure with the recovery; refuses to activate the seat when its activation would sign — run from darwin.bioskop — src: modules/.common.d/fleet-switch.d/";
+      };
+    }
+  )
 )

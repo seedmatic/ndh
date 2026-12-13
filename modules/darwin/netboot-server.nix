@@ -18,7 +18,16 @@ let
     serverName = cfg.serverName;
     serverNameLen = toString (builtins.stringLength cfg.serverName);
     kiwiMac = lib.replaceStrings [ ":" ] [ "" ] cfg.kiwiMac;
+    staticLeases = builtins.toJSON (
+      lib.mapAttrs' (mac: ip: lib.nameValuePair (lib.toLower mac) ip) cfg.staticLeases
+    );
   };
+  # The Apple EFI firmware (N key) runs a single EFI binary fetched over TFTP, so the
+  # whole installer (kernel + initrd + cmdline) is one UKI served as the boot file.
+  tftpPayload = pkgs.runCommand "netboot-tftp-root" { } ''
+    mkdir -p $out
+    cp ${cfg.ukiImage}/*.efi $out/${cfg.bootfile}
+  '';
 in
 {
   options.services.netbootServer = {
@@ -42,10 +51,34 @@ in
       description = "MAC address of the kiwi machine (iMac8,1) to serve";
     };
 
+    staticLeases = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = {
+        "00:22:41:2d:98:66" = "172.32.0.10";
+      };
+      description = ''
+        Fixed MAC -> address reservations, served before the pool so that a client
+        keeps its address across restarts and activations.
+      '';
+    };
+
     bootfile = lib.mkOption {
       type = lib.types.str;
-      default = "pxelinux.0";
-      description = "Boot file to serve via TFTP";
+      default = "nixos-netboot.efi";
+      description = ''
+        Boot file served to the Apple firmware. Must be an EFI binary: Apple's
+        NetBoot cannot run a BIOS loader such as pxelinux.0.
+      '';
+    };
+
+    ukiImage = lib.mkOption {
+      type = lib.types.package;
+      description = ''
+        Unified kernel image (system.build.uki of an x86_64 netboot installer
+        configuration): a directory holding one .efi that bundles kernel,
+        initrd and kernel command line.
+      '';
     };
 
     tftpRoot = lib.mkOption {
@@ -80,12 +113,27 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    system.activationScripts.preActivation.text = lib.mkBefore ''
+      /bin/launchctl disable system/com.apple.tftpd
+      if /bin/launchctl print system/com.apple.tftpd >/dev/null 2>&1; then
+        /bin/launchctl bootout system/com.apple.tftpd
+      fi
+    '';
+
+    # Sync the boot payload into the TFTP root (tftpd cannot follow the store path)
+    system.activationScripts.postActivation.text = ''
+      mkdir -p ${cfg.tftpRoot}
+      ${pkgs.rsync}/bin/rsync -rL --chmod=a+rX ${tftpPayload}/ ${cfg.tftpRoot}/
+    '';
+
     # TFTP server (macOS native)
     launchd.daemons.tftpd = {
       serviceConfig = {
         ProgramArguments = [
           "/usr/libexec/tftpd"
-          "-i"
+          "-d"
+          "15"
+          "-l"
           cfg.tftpRoot
         ];
         Sockets = {

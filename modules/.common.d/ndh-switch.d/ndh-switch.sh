@@ -14,7 +14,7 @@ set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/ndh-switch"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/ndh-switch/ndh.git"
-machine="" rev="" dry=0
+machine="" rev="" dry=0 rescue=0
 
 log() { # $1 = outcome
   mkdir -p "$state"
@@ -29,11 +29,14 @@ refuse() {
 }
 
 usage() {
-  echo "usage: ndh-switch [--dry-run] <machine> <rev>   (machines: $(yq -r '[.[].name] | join(" ")' "$machines"))" >&2
+  echo "usage: ndh-switch [--dry-run] [--rescue] <machine> <rev>   (machines: $(yq -r '[.[].name] | join(" ")' "$machines"))" >&2
   exit 2
 }
 
-[[ ${1:-} == --dry-run ]] && dry=1 && shift
+while [[ ${1:-} == --dry-run || ${1:-} == --rescue ]]; do
+  [[ $1 == --dry-run ]] && dry=1 || rescue=1
+  shift
+done
 (($# == 2)) || usage
 machine=$1 rev=$2
 
@@ -58,6 +61,11 @@ done
 
 flake="github:seedmatic/ndh/$rev"
 kind=$(yq -r .kind <<<"$entry")
+# Rescue mode is a variant generation (flake output <machine>-rescue) of a darwin host; the next plain switch, or a
+# return to an earlier generation, drops it.
+((!rescue)) || [[ $kind == darwin ]] || refuse "--rescue is for darwin hosts, not $machine ($kind)"
+target=$machine
+((!rescue)) || target=$machine-rescue
 ssh_name=$(yq -r .ssh <<<"$entry")
 mapfile -t ssh_opts < <(yq -r '.ssh_opts[]' <<<"$entry")
 
@@ -65,7 +73,7 @@ case $kind in
   nixos) cmd=(nixos-rebuild switch --flake "$flake#$machine" --target-host "root@$ssh_name") ;;
   darwin)
     # macOS's own setuid sudo, and nix-darwin does not restart the daemon when only nix.conf changes.
-    remote_cmd="/usr/bin/sudo /run/current-system/sw/bin/darwin-rebuild switch --flake '$flake#$machine' && /usr/bin/sudo launchctl kickstart -k system/org.nixos.nix-daemon"
+    remote_cmd="/usr/bin/sudo /run/current-system/sw/bin/darwin-rebuild switch --flake '$flake#$target' && /usr/bin/sudo launchctl kickstart -k system/org.nixos.nix-daemon"
     if [[ -z $ssh_name ]]; then
       cmd=(bash -c "$remote_cmd")
     else
@@ -97,7 +105,7 @@ revision() { # the ndh revision the running generation was built from (system.co
   esac
 }
 
-echo "ndh-switch: $machine -> $flake (on $on)"
+echo "ndh-switch: $machine -> $flake#$target (on $on)"
 echo "+ ${cmd[*]}"
 if ((dry)); then
   log "dry-run ($on)"

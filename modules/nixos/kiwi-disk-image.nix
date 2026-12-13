@@ -1,0 +1,279 @@
+# Kiwi (iMac8,1, x86_64) bringup disk image.
+#
+# Produces a single raw disk image containing a bootable NixOS (kiwi) system on
+# ZFS (single disk, systemd-boot, ESP + pool `tank`), built on an aarch64 host
+# (bioskop) by running the install in a guest VM booted with qemu-system-x86_64
+# under TCG.  No EROFS store layers, no fleet runtime, no cluster mode.
+#
+# Cross-arch: the guest runs natively as x86_64 (qemu-system-x86_64, TCG);
+# the kernel/initrd come from the x86_64 package set, while qemu/virtiofsd and
+# the disk-image plumbing come from the aarch64 host package set.
+{
+  lib,
+  hostPkgs,
+  guestPkgs,
+  sopsNix,
+  # Path to nix-bash-trampoline.sh, forwarded to the erofs packer.
+  nixBashTrampoline,
+  # ZFS pool + ESP label for the EXTERNAL bringup disk.
+  # Distinct from the internal disk (pool "tank", ESP "kiwi-ESP") so the
+  # external pool can be imported alongside / recreated later without a name
+  # collision.
+  poolName ? "kiwi",
+  espLabel ? "kiwi-ESP-ext",
+  diskSizeMiB ? 8192,
+  memSize ? 4096,
+  vmCpuCores ? 4,
+  name ? "kiwi-disk-image",
+  hostLabel ? "kiwi",
+  pauseAfterInstall ? false,
+}:
+let
+  # Guest system configuration for the external bringup disk.
+  guestConfig = lib.nixosSystem {
+    system = "x86_64-linux";
+    pkgs = guestPkgs;
+    modules = [
+      sopsNix.nixosModules.sops
+      ../../hosts/kiwi/nixos.nix
+      ../../hosts/kiwi/hardware-configuration.nix
+      {
+        config.kiwi.poolName = poolName;
+        config.kiwi.espLabel = espLabel;
+      }
+    ];
+  };
+  installSystemPath = guestConfig.config.system.build.toplevel;
+
+  # EROFS layer image: pack the kiwi closure into a single read-only EROFS
+  # image on the host (aarch64), so it can be placed in the ZFS pool and
+  # mounted via loopback at boot (kiwi has one physical disk).
+  kiwiClosureInfo = hostPkgs.closureInfo { rootPaths = [ installSystemPath ]; };
+  kiwiErofsImage = import ./erofs-store-image.nix {
+    pkgs = hostPkgs;
+    lib = lib;
+    inherit nixBashTrampoline;
+    closureInfo = kiwiClosureInfo;
+    label = "nix-store";
+    name = "io.seedmatic.ndh-nix-store-erofs-kiwi";
+  };
+
+  # Guest disko configuration (single disk, external pool + ESP).
+  kiwiDiskoCfg = import ../../hosts/kiwi/disko.nix {
+    lib = lib;
+    disk = "/dev/vda";
+    inherit poolName espLabel;
+  };
+  diskoConfiguration = kiwiDiskoCfg.disko.devices;
+
+  diskoConfigFile = guestPkgs.writeText "kiwi-disko.nix" (
+    "{ lib, ... }:\n" + lib.generators.toPretty { } { disko.devices = diskoConfiguration; }
+  );
+
+  diskoFormatScript = guestPkgs.callPackage "${guestPkgs.disko}/share/disko/cli.nix" {
+    inherit lib;
+    mode = "format";
+    diskoFile = diskoConfigFile;
+    rootMountPoint = "/mnt";
+    noDeps = true;
+  };
+  diskoMountScript = guestPkgs.callPackage "${guestPkgs.disko}/share/disko/cli.nix" {
+    inherit lib;
+    mode = "mount";
+    diskoFile = diskoConfigFile;
+    rootMountPoint = "/mnt";
+    noDeps = true;
+  };
+  diskoUnmountScript = guestPkgs.callPackage "${guestPkgs.disko}/share/disko/cli.nix" {
+    inherit lib;
+    mode = "unmount";
+    diskoFile = diskoConfigFile;
+    rootMountPoint = "/mnt";
+    noDeps = true;
+  };
+
+  diskoFormatExe = lib.getExe diskoFormatScript;
+  diskoMountExe = lib.getExe diskoMountScript;
+  diskoUnmountExe = lib.getExe diskoUnmountScript;
+
+  # Guest tools available in the build VM.
+  toolsPackages = with guestPkgs; [
+    coreutils
+    disko
+    nix
+    parted
+    gptfdisk
+    dosfstools
+    zfs
+    kmod
+    systemd
+    util-linux
+  ];
+  tools = lib.makeBinPath (toolsPackages ++ [ guestConfig.config.system.build.nixos-install ]);
+  nixosInstallExe = "${guestConfig.config.system.build.nixos-install}/bin/nixos-install";
+
+  # aarch64 host qemu running x86_64 guest under TCG (no KVM).
+  hostQemuWrapper = hostPkgs.writeShellScript "qemu-system-x86_64-tcg" ''
+    exec ${hostPkgs.qemu}/bin/qemu-system-x86_64 "$@"
+  '';
+
+  virtiofsdWrapper = hostPkgs.writeShellScriptBin "virtiofsd" ''
+    exec ${hostPkgs.virtiofsd}/bin/virtiofsd "$@"
+  '';
+
+  # Guest kernel + zfs module.
+  kernelZfsModulePackage = builtins.getAttr guestPkgs.zfs.kernelModuleAttribute guestConfig.config.boot.kernelPackages;
+  modulesTree = guestPkgs.aggregateModules (
+    with guestConfig.config.boot;
+    [
+      (lib.getOutput "modules" kernelPackages.kernel)
+      kernelZfsModulePackage
+    ]
+  );
+
+  vmToolsBase = guestPkgs.vmTools.override {
+    customQemu = "${hostQemuWrapper}";
+    virtiofsd = virtiofsdWrapper;
+    kernel = guestConfig.config.boot.kernelPackages.kernel;
+    kernelModules = modulesTree;
+    rootModules = [
+      "zfs"
+      "fuse"
+      "9p"
+      "9pnet_virtio"
+      "virtio_blk"
+      "virtio_pci"
+      "virtio_console"
+      "virtiofs"
+      "ext4"
+      "vfat"
+      "loop"
+    ];
+  };
+
+  buildCommandScript = guestPkgs.writeShellApplication {
+    name = "kiwi-disk-buildcommand";
+    runtimeInputs = toolsPackages;
+    text = ''
+      set -euxo pipefail
+      export PATH="${tools}:$PATH"
+      pause_after_install=${if pauseAfterInstall then "true" else "false"}
+
+      # disko scripts use /usr/bin/env as interpreter; the minimal VM has none.
+      mkdir -p /usr/bin
+      ln -sf ${guestPkgs.coreutils}/bin/env /usr/bin/env
+
+      # Mount the host-shared xchg dir (debug shell / pause lock).
+      mkdir -p /tmp/xchg
+      mount -t 9p -o trans=virtio xchg /tmp/xchg 2>/dev/null || true
+
+      # Debug shell on /dev/hvc0 (connect: socat UNIX-CONNECT:.../shell.sock).
+      if [ -c /dev/hvc0 ]; then
+        setsid ${guestPkgs.bashInteractive}/bin/bash -c 'exec bash <> /dev/hvc0 >&0 2>&1' &
+      fi
+
+      # udev: disko resolves partitions via /dev/disk/by-partlabel.
+      mkdir -p /etc/udev /dev/.mdadm
+      ${guestPkgs.systemd}/lib/systemd/systemd-udevd --daemon
+      # ZFS kernel module.
+      modprobe zfs || ${guestPkgs.kmod}/bin/modprobe zfs || true
+      udevadm trigger --action=add || true
+      udevadm settle --timeout=120 || true
+
+      mkdir -p /mnt
+
+      # Format the single disk (creates pool + datasets).
+      ${diskoFormatExe}
+
+      # Mount datasets (legacy mountpoints) manually.
+      mkdir -p /mnt
+      mount -t zfs ${poolName}/root /mnt
+      mkdir -p /mnt/home /mnt/nix /mnt/boot
+      mount -t zfs ${poolName}/home /mnt/home
+      mount -t zfs ${poolName}/nix /mnt/nix
+      mount /dev/disk/by-partlabel/${espLabel} /mnt/boot
+
+      # EROFS layer (single image) stored as a ZFS volume (zvol) in the pool.
+      # dd the pre-built image into the zvol, then mount it by zvol device.
+      dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M status=progress conv=fsync
+      mkdir -p /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
+      mount -t erofs /dev/zvol/${poolName}/nix-store /mnt/nix/.ro-store -o ro
+      mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
+
+      # Register the closure in the target Nix database.
+      nix-store --option build-users-group "" --load-db < ${closureInfo}/registration
+
+      # Install the kiwi system.
+      ${nixosInstallExe} \
+        --root /mnt \
+        --system ${installSystemPath} \
+        --no-root-password \
+        --substituters "" \
+        --no-channel-copy
+
+      # Optional inspection pause (debug shell still attached via hvc0).
+      if [ "$pause_after_install" = "true" ]; then
+        touch /tmp/xchg/pause.lock
+        echo "[kiwi] PAUSED for inspection; connect via shell.sock; resume: rm /tmp/xchg/pause.lock"
+        while [ -f /tmp/xchg/pause.lock ]; do sleep 2; done
+        echo "[kiwi] resumed"
+      fi
+
+      umount /mnt/nix/store || true
+      umount /mnt/nix/.ro-store || true
+      umount /mnt/boot || true
+      umount /mnt/nix || true
+      umount /mnt/home || true
+      umount /mnt || true
+    '';
+  };
+  buildCommand = lib.getExe buildCommandScript;
+
+  # Closure registration for target store DB.
+  closureInfo = guestPkgs.closureInfo { rootPaths = [ installSystemPath ]; };
+
+  builtDiskImages = (
+    vmToolsBase.runInLinuxVM (
+      guestPkgs.runCommand name
+        {
+          QEMU_OPTS = "-drive file=$out/disk.raw,if=virtio,format=raw,cache=unsafe,aio=io_uring,werror=report,file.locking=off";
+          NIX_BUILD_CORES = toString vmCpuCores;
+          inherit memSize;
+          requiredSystemFeatures = [ ];
+          preVM = ''
+            mkdir -p "$PWD/xchg"
+            mkdir -p "$out"
+            truncate -s ${toString diskSizeMiB}M "$out/disk.raw"
+            QEMU_OPTS+=" -device virtio-serial"
+            QEMU_OPTS+=" -chardev socket,id=shell-sock,path=$PWD/shell.sock,server=on,wait=off"
+            QEMU_OPTS+=" -device virtconsole,chardev=shell-sock,name=shell"
+            QEMU_OPTS+=" -fsdev local,id=fsdev-xchg,path=$PWD/xchg,security_model=none"
+            QEMU_OPTS+=" -device virtio-9p-pci,fsdev=fsdev-xchg,mount_tag=xchg"
+            # EROFS layer image as a second virtio drive (raw). In the guest it
+            # appears as /dev/vdb; the install script copies it into the pool.
+            QEMU_OPTS+=" -drive file=${kiwiErofsImage},if=virtio,format=raw,readonly=on"
+          '';
+          postVM = ''
+            echo "postVM done; disk exists:"
+            ls -la "$out/disk.raw"
+          '';
+        }
+        ''
+          source ${buildCommand}
+        ''
+    )
+  );
+in
+{
+  # Detach references (image is raw bytes).
+  diskImages =
+    guestPkgs.runCommand "${name}-detached"
+      {
+        __structuredAttrs = true;
+        unsafeDiscardReferences.out = true;
+      }
+      ''
+        mkdir -p "$out"
+        cp -r --sparse=always ${builtDiskImages}/. "$out"/
+      '';
+}

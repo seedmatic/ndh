@@ -36,6 +36,7 @@ in
   # enrichment pipeline and need their own targeted cleanup.
 
   imports = [
+    ./sudo.nix
     # NixOS installer scaffolding
     (modulesPath + "/installer/scan/not-detected.nix")
     (modulesPath + "/profiles/qemu-guest.nix")

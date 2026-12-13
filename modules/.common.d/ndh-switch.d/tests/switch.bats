@@ -69,6 +69,17 @@ sw() { bash "$T/ndh-switch" "$@"; }
   [ ! -e "$T/calls" ]
   grep -q "bioskop $MERGED dry-run (develop)" "$T/state/ndh-switch/log"
 }
+@test "--rescue switches a darwin host to its <machine>-rescue variant" {
+  run sw --dry-run --rescue bioskop "$MERGED"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"switch --flake 'github:seedmatic/ndh/$MERGED#bioskop-rescue'"* ]]
+}
+@test "refused: --rescue on a NixOS guest" {
+  run sw --rescue nikopol-nixos "$MERGED"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"--rescue is for darwin hosts"* ]]
+  [ ! -e "$T/calls" ]
+}
 @test "a revision merged into main only is accepted" {
   git -C "$T/work" switch -q main
   git -C "$T/work" commit -q --allow-empty -m hotfix

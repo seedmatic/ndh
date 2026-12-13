@@ -9,6 +9,11 @@
   config = {
     ndh.hostDarwinBase.enable = true;
 
+    # The nixos.bioskop guest has binfmt emulation for x86_64-linux
+    # (boot.binfmt.emulatedSystems), so it can build kiwi (x86_64-linux).
+    # Declare it here so the Darwin host sends those builds to the guest.
+    ndh.hostBuilderEmulatedSystems = [ "x86_64-linux" ];
+
     # Developer tools (BrowserOS neo + omo) for this host.
     hm.imports = [
       ../../modules/home-manager/developer-tools.nix
@@ -77,8 +82,6 @@
     # bioskop holds the keyring (ndh-keyring).
     ndh.keyring.enable = true;
 
-    # NetBoot server for kiwi (iMac8,1) — BSDP + DHCP + TFTP on private network
-    services.netbootServer.enable = true;
     # keyhole's bare lives here: the git sops filters derive its age identity from keyring@keyhole's ssh key.
     home-manager.users.${config.profile.user.name}.ndh.gitSops.ageSshKeyFile =
       "/Volumes/git-bare-store/nxmatic/keyhole.git/.ssh/id_ed25519";

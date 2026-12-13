@@ -8,6 +8,7 @@ IMAGE_ID = 0x81000001
 IMAGE_NAME = "NetBoot"
 IP_POOL_START = @ipPoolStart@
 IP_POOL_END = @ipPoolEnd@
+STATIC_LEASES = @staticLeases@
 leases = {}
 
 def ip_str(n):
@@ -18,18 +19,19 @@ def build_bsdp_list():
     version = bytes([2, 2, 0x01, 0x01])
     ip = socket.inet_aton(SERVER_IP)
     server_id = bytes([3, 4]) + ip
+    priority = bytes([4, 2]) + struct.pack("!H", 32768)
     default_img = bytes([7, 4]) + struct.pack("!I", IMAGE_ID)
     name = IMAGE_NAME.encode("ascii")
-    img_list = bytes([8, 4 + 1 + len(name)]) + struct.pack("!I", IMAGE_ID) + bytes([len(name)]) + name
-    return msg_type + version + server_id + default_img + img_list
+    img_list = bytes([9, 4 + 1 + len(name)]) + struct.pack("!I", IMAGE_ID) + bytes([len(name)]) + name
+    return msg_type + version + server_id + priority + default_img + img_list
 
 def build_bsdp_select_ack():
-    msg_type = bytes([1, 1, 3])
+    msg_type = bytes([1, 1, 2])
     version = bytes([2, 2, 0x01, 0x01])
     ip = socket.inet_aton(SERVER_IP)
     server_id = bytes([3, 4]) + ip
-    default_img = bytes([7, 4]) + struct.pack("!I", IMAGE_ID)
-    return msg_type + version + server_id + default_img
+    selected_img = bytes([8, 4]) + struct.pack("!I", IMAGE_ID)
+    return msg_type + version + server_id + selected_img
 
 def parse_options(data, offset):
     opts = {}
@@ -68,8 +70,13 @@ def get_bsdp_msg_type(opt43):
     return None
 
 def allocate_ip(mac):
+    if mac in STATIC_LEASES:
+        leases[STATIC_LEASES[mac]] = mac
+        return STATIC_LEASES[mac]
     for n in range(IP_POOL_START, IP_POOL_END + 1):
         ip = "@subnetPrefix@." + str(n)
+        if ip in STATIC_LEASES.values():
+            continue
         if ip not in leases or leases[ip] == mac:
             leases[ip] = mac
             return ip
@@ -144,6 +151,16 @@ def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type):
         pkt += b'\x00' * (300 - len(pkt))
     return pkt
 
+def send_reply(sock, packet, destination):
+    # Keep UDP 67 while selecting the private address on this multihomed Mac.
+    pktinfo = struct.pack("=I4s4s", 0, socket.inet_aton(SERVER_IP), b"\x00" * 4)
+    sock.sendmsg(
+        [packet],
+        [(socket.IPPROTO_IP, socket.IP_PKTINFO, pktinfo)],
+        0,
+        (destination, 68),
+    )
+
 def main():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -182,12 +199,7 @@ def main():
                     print("  -> No IP available", flush=True)
                     continue
                 resp = build_offer(xid, 0, chaddr, ip)
-                s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                s2.bind(("@serverIp@", 0))
-                s2.sendto(resp, ("255.255.255.255", 68))
-                s2.close()
+                send_reply(sock, resp, "255.255.255.255")
                 print(f"  -> OFFER (IP={ip}, BSDP LIST) to broadcast:68", flush=True)
             elif msg_type == 3:
                 ip = None
@@ -201,16 +213,11 @@ def main():
                     print("  -> No IP available", flush=True)
                     continue
                 resp = build_ack(xid, 0, chaddr, ip, 1)
-                s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                s2.bind(("@serverIp@", 0))
-                s2.sendto(resp, ("255.255.255.255", 68))
-                s2.close()
+                send_reply(sock, resp, "255.255.255.255")
                 print(f"  -> ACK (IP={ip}) to broadcast:68", flush=True)
             elif msg_type == 8:
                 if bsdp_mt == 2:
-                    bsdp_resp = 3
+                    bsdp_resp = 2
                 else:
                     bsdp_resp = 1
                 ip = ciaddr_str if ciaddr != 0 else allocate_ip(mac)
@@ -219,24 +226,15 @@ def main():
                     continue
                 resp = build_ack(xid, ciaddr, chaddr, ip, bsdp_resp)
                 if ciaddr != 0:
-                    s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                    s2.bind(("@serverIp@", 0))
-                    s2.sendto(resp, (ciaddr_str, 68))
-                    s2.close()
+                    send_reply(sock, resp, ciaddr_str)
                     print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to {ciaddr_str}:68", flush=True)
                 else:
-                    s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                    s2.bind(("@serverIp@", 0))
-                    s2.sendto(resp, ("255.255.255.255", 68))
-                    s2.close()
+                    send_reply(sock, resp, "255.255.255.255")
                     print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to broadcast:68", flush=True)
             else:
                 continue
         except Exception as e:
             print(f"Error: {e}", flush=True)
 
-    if __name__ == "__main__":
-        main()
+if __name__ == '__main__':
+    main()

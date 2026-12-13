@@ -1,5 +1,9 @@
 # Netboot Kiwi — Réseau privé (172.32.0.0/24)
 
+> Flow complet (C4/UML) : voir [netboot-bringup.adoc](netboot-bringup.adoc).
+> Le serveur netboot est uniquement `bioskop` (macOS). L'ancien module NixOS
+> (dnsmasq proxyDHCP + `/srv/tftp`) a été supprimé (déprécié).
+
 ## Architecture
 
 ```
@@ -12,7 +16,7 @@
 │  Services sur macOS:                                         │
 │  ├── BSDP+DHCP server (Python, port 67) — DHCP + BSDP       │
 │  ├── tftpd (macOS, /private/tftpboot) — TFTP                │
-│  └── Boot files (bzImage, initrd, pxelinux.0, etc.)         │
+│  └── Boot file (nixos-netboot.efi, UKI)                      │
 │                                                              │
 │  en9 (Thunderbolt) ──► LAN (bbox) — accès internet           │
 └──────────────────────────────────────────────────────────────┘
@@ -21,7 +25,7 @@
 ## Services
 
 ### BSDP+DHCP server
-- **Fichier** : `/tmp/bsdp_server.py` (à provisionner via Nix)
+- **Fichier** : `modules/darwin/netboot-server.d/bsdp-server.py` (packagé par `netboot-server.nix`)
 - **Langage** : Python 3
 - **Port** : UDP 67
 - **Bind** : 0.0.0.0:67 (filtre MAC kiwi: 00:22:41:2d:98:66)
@@ -32,29 +36,28 @@
 ### TFTP server
 - **Service** : macOS tftpd (`/usr/libexec/tftpd`)
 - **Root** : `/private/tftpboot`
-- **LaunchDaemon** : `/System/Library/LaunchDaemons/tftp.plist` (désactivé par défaut, à activer)
+- **LaunchDaemon** : `/Library/LaunchDaemons/org.nixos.tftpd.plist` (géré par Nix)
+- **Instance Apple** : `com.apple.tftpd` désactivée et déchargée à l'activation pour éviter deux listeners UDP 69
+- **Debug** : `-d 15 -l` (paquets, opérations simples, options et accès) ; consultation avec `sudo /usr/bin/log show --last 5m --info --debug --predicate 'process == "tftpd"'`
 
-### Boot files
-- `/private/tftpboot/bzImage` (14MB) — kernel NixOS
-- `/private/tftpboot/initrd` (516MB) — initrd NixOS
-- `/private/tftpboot/pxelinux.0` (46KB) — bootloader PXE
-- `/private/tftpboot/ldlinux.c32` (120KB) — PXELINUX module
-- `/private/tftpboot/libutil.c32` (24KB) — PXELINUX module
-- `/private/tftpboot/pxelinux.cfg/default` — PXE config
+### Boot file (UKI EFI, voir netboot-bringup.adoc)
+- `/private/tftpboot/nixos-netboot.efi` — UKI unique (noyau + initrd + cmdline), x86_64 EFI
+- Produit par `nixosConfigurations.kiwi-netboot` (`modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix`) et synchronisé
+  depuis le store Nix à l'activation (`netboot-server.nix`, option `ukiImage`). Plus de `pxelinux.0` (BIOS).
 
 ### Réseau
 - **en0** : 172.32.0.1/24 (statique)
 - **Subnet** : 172.32.0.0/24 (hors des ranges alloués: 192.168.x, 10.x, 172.16-31.x)
 - **Firewall** : actif (exception Python ajoutée)
 
-## Provisioning Nix (à faire)
+## Provisioning Nix
 
-### Module darwin à créer
+### Module darwin (`services.netbootServer`, déjà créé)
 - `modules/darwin/netboot-server.nix` — BSDP server + tftpd + en0 config
 - Service launchd pour le BSDP server
 - Activation de tftpd
 - Configuration réseau en0 (IP statique)
-- Fetch des boot files via Nix (ou depuis un cache)
+- Boot file : UKI (dérivation Nix) synchronisé dans `/private/tftpboot`
 
 ### Points d'attention
 - Le script Python doit être packagé en dérivation Nix
@@ -71,7 +74,7 @@
 ## Prochain test
 - Boot kiwi en mode netboot (touche N) sur le réseau privé
 - Vérifier le state machine BSDP complet (LIST → SELECT → ACK)
-- Vérifier le TFTP download de pxelinux.0
+- Vérifier le TFTP download de nixos-netboot.efi
 
 ## Vérification matériel iMac 27" (nouveau)
 
@@ -93,7 +96,7 @@
 ### Netboot sur le nouveau iMac
 1. Configurer l'interface dédiée (Ethernet) avec une IP statique
 2. Activer le serveur BSDP (module darwin netboot-server)
-3. Copier les boot files dans /private/tftpboot
+3. Boot files : synchronisés par l'activation darwin
 4. Booter l'iMac (touche N)
 5. Vérifier les logs BSDP et TFTP
 
@@ -102,7 +105,7 @@ Le module `modules/darwin/netboot-server.nix` est paramétrable :
 - `serverIp` : IP du serveur sur le réseau privé
 - `subnetPrefix` : préfixe du subnet (ex: "172.32.0")
 - `kiwiMac` : MAC de la machine à booter
-- `bootfile` : fichier de boot (pxelinux.0, boot.efi, etc.)
+- `bootfile` : fichier de boot (nixos-netboot.efi par défaut, EFI uniquement)
 - `tftpRoot` : répertoire TFTP
 - `ipPoolStart` / `ipPoolEnd` : pool DHCP
 - `serverName` : nom du serveur
