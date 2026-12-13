@@ -4,10 +4,14 @@
     ../../modules/nixos/mcp-browser-forward.nix
     ../../modules/nixos/host-nixos-base.nix
     ../../modules/nixos/senpi.nix
+    ../../modules/nixos/netboot-kiwi.nix
   ];
 
   config = {
     ndh.hostNixosBase.enable = true;
+
+    # Enable x86_64-linux emulation for building kiwi (iMac8,1, Intel Core 2 Duo)
+    boot.binfmt.emulatedSystems = [ "x86_64-linux" ];
 
     # Cache signing (private deploy + trusted-public-keys + /etc/nix/*.pub)
     # is wired fleet-wide in modules/.common.d/nix-signing.nix — nothing

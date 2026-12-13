@@ -1,0 +1,302 @@
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+
+{
+  options.kiwi.poolName = lib.mkOption {
+    type = lib.types.str;
+    default = "tank";
+    description = "ZFS pool name for this host";
+  };
+
+  options.kiwi.espLabel = lib.mkOption {
+    type = lib.types.str;
+    default = "kiwi-ESP";
+    description = "FAT label of the ESP partition for this host";
+  };
+
+  imports = [ ./hardware-configuration.nix ];
+
+  config =
+    let
+      poolName = config.kiwi.poolName;
+      espLabel = config.kiwi.espLabel;
+    in
+    {
+
+      system.stateVersion = "26.11";
+
+      boot = {
+
+        # Kernel LTS (évite le bug ext4 GPF)
+        kernelPackages = pkgs.linuxPackages_6_12;
+
+        # Bootloader
+        loader.systemd-boot.enable = true;
+        loader.efi.canTouchEfiVariables = true;
+
+        # Console VGA uniquement (pas de port série sur l'iMac8,1).
+        # efifb fournit un framebuffer précoce pour voir les messages kernel/initrd.
+        # netconsole pourra servir plus tard pour le debug réseau.
+        kernelParams = [
+          "tsc=unstable"
+          "console=tty0"
+          "earlyprintk=efi"
+          "zfs.zfs_arc_max=67108864"
+          "memmap=16K$0x7b160000"
+          "nokaslr"
+          "rd.shell"
+          "rd.debug"
+          "rd.systemd.debug_shell"
+        ];
+
+        # ZFS
+        supportedFilesystems = [ "zfs" ];
+
+        zfs = {
+          forceImportRoot = true;
+          forceImportAll = true;
+          extraPools = [ ];
+          devNodes = "/dev";
+          requestEncryptionCredentials = false;
+        };
+
+        # Modules initrd
+        initrd = {
+          kernelModules = [
+            "sky2"
+            "zfs"
+            # efifb is built-in (CONFIG_FB_EFI=y), no module to load.
+            "netconsole"
+          ];
+          supportedFilesystems = [ "zfs" ];
+
+          # Réseau dans l'initrd (pour SSH au stage1)
+          network = {
+            enable = true;
+            ssh = {
+              enable = true;
+              port = 22;
+              ignoreEmptyHostKeys = true;
+              extraConfig = "HostKey /home/nxmatic/initrd-keys/ssh_host_ed25519_key";
+              authorizedKeys = [
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
+              ];
+            };
+          };
+        };
+
+      };
+
+      # Users
+      users.users.nxmatic = {
+        isNormalUser = true;
+        extraGroups = [
+          "wheel"
+          "networkmanager"
+          "bluetooth"
+        ];
+        initialPassword = "kiwi";
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
+        ];
+      };
+
+      users.users.zab = {
+        isNormalUser = true;
+        extraGroups = [
+          "wheel"
+          "networkmanager"
+          "bluetooth"
+        ];
+        initialPassword = "kiwi";
+      };
+
+      users.users.root.openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4toLpOEFkjFTRTXMA8v6WuagNmdKly3jttU/zRjkp1 nix-store@mammoth-skate"
+      ];
+
+      # SOPS: kiwi decrypts with its own SSH host key (converted to age).
+      # The host public key is a recipient in .sops.yaml for .secrets.
+      sops = {
+        defaultSopsFile = ../../.secrets;
+        age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+        secrets."wifi/zygonet-plus/password" = { };
+        templates."nm-wifi-env" = {
+          content = ''
+            ZYGOPLUS_PSK=${config.sops.placeholder."wifi/zygonet-plus/password"}
+          '';
+          path = "/run/secrets/nm-wifi-env";
+        };
+      };
+
+      # Network
+      networking = {
+        hostName = "kiwi";
+        hostId = "5470428c";
+        networkmanager.enable = true;
+        firewall.enable = false;
+        networkmanager.dns = "systemd-resolved";
+
+        # Declarative Wi-Fi profile for zygonet-Plus (WPA2).  The PSK is
+        # injected at runtime via envsubst from the sops template above, so
+        # it never lands in the Nix store.
+        networkmanager.ensureProfiles = {
+          profiles = {
+            zygonet-Plus = {
+              connection = {
+                id = "zygonet-Plus";
+                type = "wifi";
+              };
+              wifi = {
+                mode = "infrastructure";
+                ssid = "zygonet-Plus";
+              };
+              wifi-security = {
+                auth-alg = "open";
+                key-mgmt = "wpa-psk";
+                psk = "$ZYGOPLUS_PSK";
+              };
+              ipv4 = {
+                method = "auto";
+              };
+              ipv6 = {
+                addr-gen-mode = "stable-privacy";
+                method = "auto";
+              };
+            };
+          };
+          environmentFiles = [ "/run/secrets/nm-wifi-env" ];
+        };
+      };
+
+      # Ensure the NetworkManager profile service runs after sops has
+      # installed the secret template.
+      systemd.services.NetworkManager-ensure-profiles = {
+        after = [ "sops-install-secrets.service" ];
+        requires = [ "sops-install-secrets.service" ];
+      };
+
+      # DNS / mDNS
+      services.resolved = {
+        enable = true;
+        settings.Resolve = {
+          DNSSEC = "allow-downgrade";
+          FallbackDNS = [
+            "1.1.1.1"
+            "8.8.8.8"
+          ];
+          MulticastDNS = "yes";
+          LLMNR = "yes";
+        };
+      };
+
+      # Firmware
+      hardware.enableRedistributableFirmware = true;
+      hardware.firmware = [ pkgs.b43Firmware_5_1_138 ];
+
+      # Bluetooth (Broadcom built-in)
+      hardware.bluetooth = {
+        enable = true;
+        powerOnBoot = true;
+        settings = {
+          General = {
+            # For newer Bluetooth capabilities.
+            Experimental = true;
+            # For quicker device reconnection.
+            FastConnectable = true;
+          };
+          Policy = {
+            # Power up all controllers.
+            AutoEnable = true;
+          };
+        };
+      };
+      services.blueman.enable = true;
+
+      # Autostart the blueman applet in the XFCE session (the blueman module
+      # only installs the package/dbus/systemd units; the tray applet must be
+      # launched per-session).
+      services.xserver.displayManager.sessionCommands = ''
+        ${pkgs.blueman}/bin/blueman-applet &
+        # Share the physical X display :0 over VNC (port 5900) for macOS Screen Sharing.
+        ${pkgs.x11vnc}/bin/x11vnc -display :0 -rfbport 5900 -forever -shared -noxdamage -bg -passwd kiwi -o /tmp/x11vnc.log
+      '';
+
+      # GUI : X11 + XFCE + Chrome
+      services.displayManager.autoLogin = {
+        enable = true;
+        user = "zab";
+      };
+
+      services.xserver = {
+        enable = true;
+        displayManager.lightdm.enable = true;
+        desktopManager.xfce.enable = true;
+        videoDrivers = [ "radeon" ];
+
+        xkb = {
+          layout = "fr";
+          variant = "azerty";
+        };
+
+      };
+
+      programs.chromium.enable = true;
+
+      # VNC server (x11vnc) sharing the existing X display :0, for macOS
+      # Screen Sharing (VNC client) on port 5900.  x11vnc attaches to the
+      # already-running XFCE session instead of spawning a new one.
+      # (x11vnc is added to environment.systemPackages below.)
+
+      # Polkit for privilege prompts in the XFCE session.
+      security.polkit.enable = true;
+
+      # Prevent the host from suspending while serving remote sessions.
+      systemd.targets.sleep.enable = false;
+      systemd.targets.suspend.enable = false;
+      systemd.targets.hibernate.enable = false;
+      systemd.targets.hybrid-sleep.enable = false;
+
+      services.printing.enable = true;
+
+      services.pipewire = {
+        enable = true;
+        alsa.enable = true;
+        pulse.enable = true;
+      };
+
+      environment.systemPackages = with pkgs; [
+        flox
+        chromium
+        bluez
+        blueman
+        x11vnc
+      ];
+
+      fonts.packages = with pkgs; [
+        noto-fonts
+        liberation_ttf
+      ];
+
+      services.openssh.enable = true;
+
+      services.zfs.autoScrub.enable = true;
+
+      systemd.services.fan-control = {
+        description = "Set HDD fan to manual speed";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "systemd-modules-load.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStartPre = "/run/current-system/sw/bin/sleep 3";
+          ExecStart = "/run/current-system/sw/bin/bash -c 'echo 1 > /sys/devices/platform/applesmc.768/fan2_manual && echo 2000 > /sys/devices/platform/applesmc.768/fan2_output'";
+        };
+      };
+
+    };
+}

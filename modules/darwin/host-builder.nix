@@ -24,7 +24,7 @@ let
   # sent while NESTED_VIRT=0 overrides it fails there instead of falling back to TCG.
   ownGuest = {
     hostName = "nix-store.${guest}";
-    systems = [ "aarch64-linux" ];
+    systems = [ "aarch64-linux" ] ++ config.ndh.hostBuilderEmulatedSystems;
     maxJobs = capacity.nixos.home;
     speedFactor = home;
     supportedFeatures = guestFeatures ++ lib.optional config.tart.configGenerator.vmRunNestedVirt "kvm";
@@ -127,6 +127,18 @@ in
       ndh-builders points at (<host>-nixos by default).
     '';
     example = "steady";
+  };
+
+  options.ndh.hostBuilderEmulatedSystems = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [ ];
+    description = ''
+      Additional systems the guest builder can build through binfmt emulation
+      (e.g. x86_64-linux when boot.binfmt.emulatedSystems is set on the guest).
+      Declared here so the Darwin host sends those builds to the guest instead
+      of failing with "no builder for system".
+    '';
+    example = [ "x86_64-linux" ];
   };
 
   config = lib.mkMerge [

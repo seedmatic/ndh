@@ -1152,32 +1152,72 @@ rec {
       ${builtins.readFile ../modules/darwin/bringup-observe.d/nix-build-observe.sh}
     '';
 
-  packages = import ../flake/packages.nix {
-    inherit
-      self
-      hostCatalog
-      catalogData
-      inputs
-      mkNdhBootstrapRuntimePackage
-      mkNdhBringupRuntimeInstaller
-      mkNdhDiskoPinnedModule
-      mkNdhLogCapturePackage
-      mkNdhStoreApiFor
-      mkNdhVmTartBootstrapInstallerPackage
-      mkNixBuildObservePackage
-      mkBaremetalLinkPackages
-      incusClusterJoinPackages
-      hostMainNameForProfile
-      ndhBringupRuntimeAttr
-      pkgsFor
-      ndhNixBashTrampolineDarwin
-      ndhNixBashTrampolineLinux
-      nixpkgs
-      ceremonyVm
-      darwinConfigurations
-      hostOutputs
-      ;
-  };
+  packages =
+    (import ../flake/packages.nix {
+      inherit
+        self
+        hostCatalog
+        catalogData
+        inputs
+        mkNdhBootstrapRuntimePackage
+        mkNdhBringupRuntimeInstaller
+        mkNdhDiskoPinnedModule
+        mkNdhLogCapturePackage
+        mkNdhStoreApiFor
+        mkNdhVmTartBootstrapInstallerPackage
+        mkNixBuildObservePackage
+        mkBaremetalLinkPackages
+        incusClusterJoinPackages
+        hostMainNameForProfile
+        ndhBringupRuntimeAttr
+        pkgsFor
+        ndhNixBashTrampolineDarwin
+        ndhNixBashTrampolineLinux
+        nixpkgs
+        ceremonyVm
+        darwinConfigurations
+        hostOutputs
+        ;
+    })
+    // {
+      aarch64-linux =
+        (import ../flake/packages.nix {
+          inherit
+            self
+            hostCatalog
+            catalogData
+            inputs
+            mkNdhBootstrapRuntimePackage
+            mkNdhBringupRuntimeInstaller
+            mkNdhDiskoPinnedModule
+            mkNdhLogCapturePackage
+            mkNdhStoreApiFor
+            mkNdhVmTartBootstrapInstallerPackage
+            mkNixBuildObservePackage
+            mkBaremetalLinkPackages
+            incusClusterJoinPackages
+            hostMainNameForProfile
+            ndhBringupRuntimeAttr
+            pkgsFor
+            ndhNixBashTrampolineDarwin
+            ndhNixBashTrampolineLinux
+            nixpkgs
+            ceremonyVm
+            darwinConfigurations
+            hostOutputs
+            ;
+        }).aarch64-linux
+        // {
+          kiwi-disk-image =
+            (import ../modules/nixos/kiwi-disk-image.nix {
+              lib = nixpkgs.lib;
+              hostPkgs = pkgsFor { system = "aarch64-linux"; };
+              guestPkgs = pkgsFor { system = "x86_64-linux"; };
+              poolName = "kiwi";
+              espLabel = "kiwi-ESP-ext";
+            }).diskImages;
+        };
+    };
 
   apps = import ../flake/apps.nix {
     inherit
@@ -1301,6 +1341,36 @@ rec {
     in
     merged
     // {
+      kiwi = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [
+          inputs.sops-nix.nixosModules.sops
+          ../hosts/kiwi/nixos.nix
+          ../hosts/kiwi/hardware-configuration.nix
+          {
+            config.kiwi.poolName = "tank";
+            config.kiwi.espLabel = "kiwi-ESP";
+          }
+        ];
+      };
+      # Bringup configuration for the external disk (pool "kiwi", ESP
+      # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
+      # update the system without a pool-name mismatch against the internal
+      # "tank" pool.
+      kiwi-bringup = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [
+          inputs.sops-nix.nixosModules.sops
+          ../hosts/kiwi/nixos.nix
+          ../hosts/kiwi/hardware-configuration.nix
+          {
+            config.kiwi.poolName = "kiwi";
+            config.kiwi.espLabel = "kiwi-ESP-ext";
+          }
+        ];
+      };
       nerd-nixos = merged."${anyMainName}-bringup";
       # The same placeholder host in FULL mode — the fleet-generic runtime
       # whose closure is the stack's middle EROFS layer.  Exposed so it can be
