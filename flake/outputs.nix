@@ -1394,7 +1394,8 @@ rec {
         system = "x86_64-linux";
         pkgs = pkgsFor { system = "x86_64-linux"; };
         modules = [
-          ../modules/nixos/netboot-installer.nix
+          ../modules/nixos/nerd-netboot.nix
+          ../hosts/kiwi/netboot.nix
           (
             let
               link = mkNetbootLink catalogData;

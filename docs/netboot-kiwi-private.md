@@ -42,7 +42,7 @@
 
 ### Boot file (UKI EFI, voir netboot-bringup.adoc)
 - `/private/tftpboot/nixos-netboot.efi` — UKI unique (noyau + initrd + cmdline), x86_64 EFI
-- Produit par `nixosConfigurations.kiwi-netboot` (`modules/nixos/netboot-installer.nix`) et synchronisé
+- Produit par `nixosConfigurations.kiwi-netboot` (`modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix`) et synchronisé
   depuis le store Nix à l'activation (`netboot-server.nix`, option `ukiImage`). Plus de `pxelinux.0` (BIOS).
 
 ### Réseau

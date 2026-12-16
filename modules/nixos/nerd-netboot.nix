@@ -1,4 +1,6 @@
-# Netboot installer for kiwi (iMac8,1, 64-bit EFI), shipped as a single UKI.
+# Generic nerd netboot installer for Apple N-boot machines, shipped as a single UKI.
+# Machine-specific parts (hostname, NIC driver, kernel workarounds) belong in a profile
+# layered on top, e.g. hosts/kiwi/netboot.nix.
 #
 # Apple's N-boot fetches one EFI binary over TFTP and cannot pass an initrd or a
 # command line, so kernel + netboot ramdisk + cmdline are bundled into one
@@ -17,19 +19,15 @@
     ./netconsole.nix
   ];
 
-  networking.hostName = "kiwi-netboot";
+  networking.hostName = lib.mkDefault "nerd-netboot";
   system.stateVersion = "26.11";
 
   boot = {
-    # Same kernel line and defective-RAM workaround as the installed kiwi system.
     kernelPackages = pkgs.linuxPackages_6_12;
     supportedFilesystems = [ "zfs" ];
     kernelParams = [
-      "tsc=unstable"
       "console=tty0"
       "earlyprintk=efi"
-      "memmap=16K$0x7b160000"
-      "nokaslr"
       "debug"
     ];
     # netboot.nix builds its own initrd (squashfs store appended); bundle that one.

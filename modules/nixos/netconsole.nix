@@ -1,5 +1,5 @@
-# Kernel log over UDP, for machines with no usable console (kiwi: Apple EFI, no serial).
-# sky2 and netconsole are modules, so they are loaded in stage 1; netconsole.netconsole= is
+# Kernel log over UDP, for machines with no usable console (e.g. Apple EFI, no serial).
+# The NIC driver and netconsole are modules, so they are loaded in stage 1; netconsole.netconsole= is
 # read by modprobe from the kernel command line. The target MAC is left empty, which sends
 # the stream as a broadcast.
 { config, lib, ... }:
@@ -22,6 +22,11 @@ in
       default = 6666;
       description = "UDP port, both source and target.";
     };
+    nicModules = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "NIC driver modules to load in stage 1, before netconsole.";
+    };
     device = lib.mkOption {
       type = lib.types.str;
       default = "eth0";
@@ -30,8 +35,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    boot.initrd.kernelModules = [
-      "sky2"
+    boot.initrd.kernelModules = cfg.nicModules ++ [
       "configfs"
       "netconsole"
     ];

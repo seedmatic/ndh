@@ -134,7 +134,7 @@ policy through `modules/darwin/security.nix`; its existing operator-specific rul
   loader, so `pxelinux.0` was wrong. The firmware runs one EFI binary and cannot pass an initrd or a
   command line, so the boot file is a *UKI* (Unified Kernel Image): kernel + netboot ramdisk +
   cmdline in a single `.efi` (systemd-stub). No iPXE, no second DHCP round.
-* *Where it comes from.* `modules/nixos/netboot-installer.nix` (flake output
+* *Where it comes from.* `modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix` (flake output
   `nixosConfigurations.kiwi-netboot`) imports nixpkgs' `netboot-minimal.nix` and bundles
   `system.build.netbootRamdisk` into `system.build.uki`. nixos-generators' `*-efi` formats are disk
   images with an ESP (local boot) and ship no network bootloader, so they do not apply.
