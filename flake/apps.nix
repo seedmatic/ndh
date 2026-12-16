@@ -398,6 +398,17 @@ forAllSystems (
   # An operator seat tool, darwin only: the one definition is bioskop's ndh.incusClusterCert.package.
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
     # The armed delegation's runner: its tools are the very packages of their own apps, by store path.
+    nerd-rescue-disk = {
+      type = "app";
+      program = "${
+        (import ../pkgs/nerd-rescue-disk.d {
+          pkgs = pkgsForDarwin;
+          pkgsLinux = pkgsFor { system = "x86_64-linux"; };
+          uki = self.nixosConfigurations.kiwi-netboot.config.system.build.uki;
+        }).writer
+      }/bin/nerd-rescue-disk";
+      meta.description = "Write the fleet's USB rescue disk (EFI shell + the NetBoot UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/nerd-rescue-disk.d/";
+    };
     ndh-ops = {
       type = "app";
       program = "${self.darwinConfigurations.bioskop.config.ndh.ndhSwitch.ndhOps}/bin/ndh-ops";
