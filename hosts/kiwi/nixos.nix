@@ -21,6 +21,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos/sudo.nix
+    ../../modules/nixos/netconsole.nix
   ];
 
   config =
@@ -43,7 +44,7 @@
 
         # Console VGA uniquement (pas de port série sur l'iMac8,1).
         # efifb fournit un framebuffer précoce pour voir les messages kernel/initrd.
-        # netconsole pourra servir plus tard pour le debug réseau.
+        # netconsole (ndh.netconsole, activé dans flake/outputs.nix) renvoie le journal noyau vers bioskop.
         kernelParams = [
           "tsc=unstable"
           "console=tty0"

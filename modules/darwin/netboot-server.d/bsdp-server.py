@@ -8,6 +8,7 @@ IMAGE_ID = 0x81000001
 IMAGE_NAME = "NetBoot"
 IP_POOL_START = @ipPoolStart@
 IP_POOL_END = @ipPoolEnd@
+STATIC_LEASES = @staticLeases@
 leases = {}
 
 def ip_str(n):
@@ -18,18 +19,19 @@ def build_bsdp_list():
     version = bytes([2, 2, 0x01, 0x01])
     ip = socket.inet_aton(SERVER_IP)
     server_id = bytes([3, 4]) + ip
+    priority = bytes([4, 2]) + struct.pack("!H", 32768)
     default_img = bytes([7, 4]) + struct.pack("!I", IMAGE_ID)
     name = IMAGE_NAME.encode("ascii")
-    img_list = bytes([8, 4 + 1 + len(name)]) + struct.pack("!I", IMAGE_ID) + bytes([len(name)]) + name
-    return msg_type + version + server_id + default_img + img_list
+    img_list = bytes([9, 4 + 1 + len(name)]) + struct.pack("!I", IMAGE_ID) + bytes([len(name)]) + name
+    return msg_type + version + server_id + priority + default_img + img_list
 
 def build_bsdp_select_ack():
-    msg_type = bytes([1, 1, 3])
+    msg_type = bytes([1, 1, 2])
     version = bytes([2, 2, 0x01, 0x01])
     ip = socket.inet_aton(SERVER_IP)
     server_id = bytes([3, 4]) + ip
-    default_img = bytes([7, 4]) + struct.pack("!I", IMAGE_ID)
-    return msg_type + version + server_id + default_img
+    selected_img = bytes([8, 4]) + struct.pack("!I", IMAGE_ID)
+    return msg_type + version + server_id + selected_img
 
 def parse_options(data, offset):
     opts = {}
@@ -68,8 +70,13 @@ def get_bsdp_msg_type(opt43):
     return None
 
 def allocate_ip(mac):
+    if mac in STATIC_LEASES:
+        leases[STATIC_LEASES[mac]] = mac
+        return STATIC_LEASES[mac]
     for n in range(IP_POOL_START, IP_POOL_END + 1):
         ip = "@subnetPrefix@." + str(n)
+        if ip in STATIC_LEASES.values():
+            continue
         if ip not in leases or leases[ip] == mac:
             leases[ip] = mac
             return ip
@@ -210,7 +217,7 @@ def main():
                 print(f"  -> ACK (IP={ip}) to broadcast:68", flush=True)
             elif msg_type == 8:
                 if bsdp_mt == 2:
-                    bsdp_resp = 3
+                    bsdp_resp = 2
                 else:
                     bsdp_resp = 1
                 ip = ciaddr_str if ciaddr != 0 else allocate_ip(mac)

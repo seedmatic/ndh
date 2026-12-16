@@ -36,7 +36,9 @@
 ### TFTP server
 - **Service** : macOS tftpd (`/usr/libexec/tftpd`)
 - **Root** : `/private/tftpboot`
-- **LaunchDaemon** : `/System/Library/LaunchDaemons/tftp.plist` (désactivé par défaut, à activer)
+- **LaunchDaemon** : `/Library/LaunchDaemons/org.nixos.tftpd.plist` (géré par Nix)
+- **Instance Apple** : `com.apple.tftpd` désactivée et déchargée à l'activation pour éviter deux listeners UDP 69
+- **Debug** : `-d 15 -l` (paquets, opérations simples, options et accès) ; consultation avec `sudo /usr/bin/log show --last 5m --info --debug --predicate 'process == "tftpd"'`
 
 ### Boot file (UKI EFI, voir netboot-bringup.adoc)
 - `/private/tftpboot/nixos-netboot.efi` — UKI unique (noyau + initrd + cmdline), x86_64 EFI

@@ -4,6 +4,9 @@
   self,
   ...
 }:
+let
+  link = self.netbootLink;
+in
 {
   imports = [ ../../modules/darwin/host-darwin-base.nix ];
 
@@ -86,6 +89,9 @@
     # NetBoot server for kiwi (iMac8,1) — BSDP + DHCP + TFTP on private network
     services.netbootServer = {
       enable = true;
+      inherit (link) serverIp subnetPrefix;
+      kiwiMac = link.kiwi.mac;
+      staticLeases.${link.kiwi.mac} = link.kiwi.ip;
       ukiImage = self.nixosConfigurations.kiwi-netboot.config.system.build.uki;
     };
     # keyhole's bare lives here: the git sops filters derive its age identity from keyring@keyhole's ssh key.

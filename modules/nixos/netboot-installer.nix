@@ -14,6 +14,7 @@
   imports = [
     "${modulesPath}/installer/netboot/netboot-minimal.nix"
     ./sudo.nix
+    ./netconsole.nix
   ];
 
   networking.hostName = "kiwi-netboot";
@@ -29,6 +30,7 @@
       "earlyprintk=efi"
       "memmap=16K$0x7b160000"
       "nokaslr"
+      "debug"
     ];
     # netboot.nix builds its own initrd (squashfs store appended); bundle that one.
     uki.settings.UKI.Initrd = "${config.system.build.netbootRamdisk}/initrd";

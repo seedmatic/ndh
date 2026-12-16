@@ -18,6 +18,9 @@ let
     serverName = cfg.serverName;
     serverNameLen = toString (builtins.stringLength cfg.serverName);
     kiwiMac = lib.replaceStrings [ ":" ] [ "" ] cfg.kiwiMac;
+    staticLeases = builtins.toJSON (
+      lib.mapAttrs' (mac: ip: lib.nameValuePair (lib.toLower mac) ip) cfg.staticLeases
+    );
   };
   # The Apple EFI firmware (N key) runs a single EFI binary fetched over TFTP, so the
   # whole installer (kernel + initrd + cmdline) is one UKI served as the boot file.
@@ -46,6 +49,18 @@ in
       type = lib.types.str;
       default = "00:22:41:2d:98:66";
       description = "MAC address of the kiwi machine (iMac8,1) to serve";
+    };
+
+    staticLeases = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = {
+        "00:22:41:2d:98:66" = "172.32.0.10";
+      };
+      description = ''
+        Fixed MAC -> address reservations, served before the pool so that a client
+        keeps its address across restarts and activations.
+      '';
     };
 
     bootfile = lib.mkOption {
@@ -98,6 +113,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    system.activationScripts.preActivation.text = lib.mkBefore ''
+      /bin/launchctl disable system/com.apple.tftpd
+      if /bin/launchctl print system/com.apple.tftpd >/dev/null 2>&1; then
+        /bin/launchctl bootout system/com.apple.tftpd
+      fi
+    '';
+
     # Sync the boot payload into the TFTP root (tftpd cannot follow the store path)
     system.activationScripts.postActivation.text = ''
       mkdir -p ${cfg.tftpRoot}
@@ -110,7 +132,7 @@ in
         ProgramArguments = [
           "/usr/libexec/tftpd"
           "-d"
-          "2"
+          "15"
           "-l"
           cfg.tftpRoot
         ];

@@ -63,6 +63,38 @@ let
     _: c: c.config.ndh.atticCache.enable or false
   ) self.nixosConfigurations;
   darwinSeatConfig = seat: self.darwinConfigurations.${seat}.config;
+  # The private NetBoot link (catalog.netplan.segments, name "kiwi-netboot"): bioskop serves,
+  # kiwi is the one reserved client. Consumers read the addresses here, never restate them.
+  mkNetbootLink =
+    catalog:
+    let
+      segment = nixpkgs.lib.findFirst (
+        s: s.name == "kiwi-netboot"
+      ) (throw "segment kiwi-netboot is missing from the catalog") catalog.netplan.segments;
+      byName =
+        name:
+        nixpkgs.lib.findFirst (
+          h: h.name == name
+        ) (throw "host ${name} is missing from segment kiwi-netboot") segment.hosts;
+    in
+    {
+      serverIp = segment.gateway;
+      subnetPrefix = nixpkgs.lib.concatStringsSep "." (
+        nixpkgs.lib.take 3 (nixpkgs.lib.splitString "." segment.gateway)
+      );
+      kiwi = byName "kiwi-netboot";
+    };
+
+  # kiwi's installed system streams its kernel log to bioskop over the home LAN (both are
+  # catalog reservations), the same way the NetBoot UKI does over the private link.
+  kiwiNetconsole = {
+    ndh.netconsole = {
+      enable = true;
+      serverIp = catalogData.netplan.lan.hosts.bioskop.ip;
+      clientIp = catalogData.netplan.lan.hosts.kiwi.ip;
+    };
+  };
+
   catalogData = import ../catalog/default.nix {
     inherit cacheTrust networkBlueprint dataplan;
     hostForms = builtins.mapAttrs (_: entry: entry.hostProfile.form or null) hostCatalog;
@@ -1115,6 +1147,7 @@ rec {
   # fabric-plan input), so this is also the easiest way to diff the live underlay
   # against the blueprint / bbox reservations.
   catalog = catalogData;
+  netbootLink = mkNetbootLink catalogData;
   inventory = inventoryData;
 
   diskoConfigurations = {
@@ -1352,6 +1385,7 @@ rec {
             config.kiwi.poolName = "tank";
             config.kiwi.espLabel = "kiwi-ESP";
           }
+          kiwiNetconsole
         ];
       };
       # Netboot installer for kiwi: system.build.uki is the single EFI binary
@@ -1359,7 +1393,21 @@ rec {
       kiwi-netboot = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         pkgs = pkgsFor { system = "x86_64-linux"; };
-        modules = [ ../modules/nixos/netboot-installer.nix ];
+        modules = [
+          ../modules/nixos/netboot-installer.nix
+          (
+            let
+              link = mkNetbootLink catalogData;
+            in
+            {
+              ndh.netconsole = {
+                enable = true;
+                serverIp = link.serverIp;
+                clientIp = link.kiwi.ip;
+              };
+            }
+          )
+        ];
       };
       # Bringup configuration for the external disk (pool "kiwi", ESP
       # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
@@ -1376,6 +1424,7 @@ rec {
             config.kiwi.poolName = "kiwi";
             config.kiwi.espLabel = "kiwi-ESP-ext";
           }
+          kiwiNetconsole
         ];
       };
       nerd-nixos = merged."${anyMainName}-bringup";

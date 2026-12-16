@@ -118,6 +118,12 @@ wildcard-bound replies followed the LAN broadcast route instead of the private E
 A controlled DHCP probe verified an OFFER from `172.32.0.1:67` on `en0`; this is not yet a
 successful firmware boot.
 
+BSDP LIST advertises the image descriptions in sub-option 9, with the default image ID in
+sub-option 7 and server priority in sub-option 4. Sub-option 8 is a selected image ID, not an
+image list. A successful SELECT acknowledgement has BSDP message type 2 and selected image ID
+in sub-option 8; message type 3 means failure. These wire values follow Apple's
+https://github.com/apple-oss-distributions/bootp/blob/main/bootplib/bsdp.h[BSDP definitions].
+
 The shared NixOS sudo policy (`modules/nixos/sudo.nix`) enables passwordless sudo for `wheel`
 in installed systems, bringup images and the netboot installer. Darwin applies the same group
 policy through `modules/darwin/security.nix`; its existing operator-specific rule is retained.
@@ -141,6 +147,14 @@ policy through `modules/darwin/security.nix`; its existing operator-specific rul
 * *Separate DHCP and BSDP.* A split into a BOOTP/DHCP server plus a BSDP proxy was considered and
   dropped: on macOS two daemons cannot both receive client broadcasts unless both bind
   `0.0.0.0:67` with `SO_REUSEPORT`, so the single Python daemon stays.
+
+== TFTP diagnostics
+
+The Darwin module disables and unloads Apple's `com.apple.tftpd` before loading the Nix-managed
+`org.nixos.tftpd`. Only the latter should own UDP 69. Its `-d 15 -l` enables all TFTP debug
+categories; inspect the unified log with `log show --info --debug --predicate 'process == "tftpd"'`.
+Packet-level debug is verbose. Disabling the netboot module does not automatically re-enable
+Apple's daemon; that requires an explicit `launchctl enable system/com.apple.tftpd`.
 
 == Not yet validated
 

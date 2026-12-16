@@ -12,7 +12,7 @@ class StopServer(BaseException):
 
 
 class ReplyPortTest(unittest.TestCase):
-    def test_replies_use_the_listening_port(self):
+    def setUp(self):
         source = Path(__file__).with_name("bsdp-server.py").read_text()
         substitutions = {
             "serverIp": "127.0.0.1",
@@ -24,12 +24,15 @@ class ReplyPortTest(unittest.TestCase):
             "serverName": "bioskop",
             "serverNameLen": "7",
             "kiwiMac": "0022412d9866",
+            "staticLeases": '{"00:22:41:2d:98:66": "127.0.0.15"}',
         }
         for name, value in substitutions.items():
             source = source.replace(f"@{name}@", value)
-        server = {"__name__": "bsdp_test"}
-        exec(compile(source, "bsdp-server.py", "exec"), server)
+        self.server = {"__name__": "bsdp_test"}
+        exec(compile(source, "bsdp-server.py", "exec"), self.server)
 
+    def test_replies_use_the_listening_port(self):
+        server = self.server
         real_socket = socket.socket
         cases = [(1, "0.0.0.0"), (3, "0.0.0.0"),
                  (8, "0.0.0.0"), (8, "127.0.0.10")]
@@ -86,6 +89,28 @@ class ReplyPortTest(unittest.TestCase):
                     self.assertEqual(sender[1], sockets[0].getsockname()[1])
                     self.assertEqual(sender[0], "127.0.0.1")
                     self.assertEqual(reply[4:8], request[4:8])
+
+    def test_list_advertises_images_in_the_boot_image_list_option(self):
+        reply = self.server["build_ack"](
+            1234, 0, bytes.fromhex("0022412d9866"), "0.0.0.0", 1
+        )
+        options = self.server["parse_options"](reply, 240)
+        bsdp = self.server["parse_options"](options[43], 0)
+        self.assertIn(9, bsdp)
+        self.assertEqual(bsdp[9], b"\x81\x00\x00\x01\x07NetBoot")
+        self.assertEqual(bsdp[7], b"\x81\x00\x00\x01")
+        self.assertNotIn(8, bsdp)
+        self.assertEqual(bsdp[4], b"\x80\x00")
+
+    def test_select_ack_confirms_selection_instead_of_reporting_failure(self):
+        bsdp = self.server["parse_options"](self.server["build_bsdp_select_ack"](), 0)
+        self.assertEqual(bsdp[1], b"\x02")
+        self.assertEqual(bsdp[8], b"\x81\x00\x00\x01")
+
+    def test_reserved_mac_keeps_its_address_whatever_the_pool_holds(self):
+        server = self.server
+        server["leases"]["127.0.0.10"] = "aa:bb:cc:dd:ee:ff"
+        self.assertEqual(server["allocate_ip"]("00:22:41:2d:98:66"), "127.0.0.15")
 
 
 if __name__ == "__main__":

@@ -478,6 +478,26 @@ rec {
                 name = "home";
                 asn = 65000;
               }
+              # The point-to-point NetBoot link between bioskop (BSDP/DHCP/TFTP server) and kiwi's
+              # Ethernet port. The addresses live here so the netboot server, the UKI's netconsole
+              # and the reservations never restate them.
+              {
+                cidr = "172.32.0.0/24";
+                name = "kiwi-netboot";
+                asn = 65000;
+                gateway = "172.32.0.1";
+                hosts = [
+                  {
+                    name = "bioskop-netboot";
+                    ip = "172.32.0.1";
+                  }
+                  {
+                    name = "kiwi-netboot";
+                    ip = "172.32.0.10";
+                    mac = "00:22:41:2d:98:66";
+                  }
+                ];
+              }
               {
                 cidr = "169.254.0.0/16";
                 name = "home";
