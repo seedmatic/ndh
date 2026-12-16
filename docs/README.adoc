@@ -22,6 +22,9 @@ Specs + C4/UML architecture + usage of the per-metalspace Incus segments adverti
 link:network-catalog.adoc[Network Catalog (model & contribution)]::
 The network catalog data model — the `{cidr,name,asn}` attribution triple + managed-network facts + `asns` dictionary — its consumers (nnh flow attribution, ndh provisioning), how to consume it (`nix eval --json …#catalog`), and how a domain (rke2lab, nnh) contributes spans via `lib.networkBlueprint` (the two-layer federation: data up at eval, infrastructure down at runtime).
 
+link:netboot-bringup.adoc[Netboot Bringup Flow]::
+C4/UML flow (context, containers, sequence) of the macOS netboot server (BSDP + TFTP on bioskop) bootstrapping previous-generation Intel Macs such as `kiwi` into the NixOS installer, plus the open risks.
+
 link:nikopol-minimal-host.adoc[Corp Bare-Metal Minimal Host (vzhost.nikopol)]::
 The minimal-host design for the JAMF-managed corp Mac and the Tart VMs it hosts (`nikopol`, `nikopol-nixos`/Incus).
 

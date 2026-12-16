@@ -1,0 +1,155 @@
+= Netboot Bringup Flow (BSDP → TFTP → NixOS installer)
+:toc: left
+:toclevels: 3
+:icons: font
+
+== Overview
+
+A previous-generation Intel Mac (first target: `kiwi`, iMac8,1) is bootstrapped over a private
+point-to-point Ethernet link to `bioskop` (macOS). `bioskop` is the *only* netboot server: the
+former NixOS-side dnsmasq/proxyDHCP module was removed (deprecated, duplicated the same role on a
+different root).
+
+[cols="1,3"]
+|===
+|Link |`bioskop` `en0` `172.32.0.1/24` ↔ `kiwi` `ens5`/firmware NIC (MAC `00:22:41:2d:98:66`)
+|Services |`bsdp-server` (Python, UDP 67) + `tftpd` (UDP 69, root `/private/tftpboot`)
+|Module |`modules/darwin/netboot-server.nix` (`services.netbootServer`), script `netboot-server.d/bsdp-server.py`
+|Logs |`/var/log/bsdp-server.log` (launchd `StandardOutPath`; plain `print`, not visible via `log show`)
+|===
+
+== C4 Level 1 — System Context
+
+[plantuml,netboot-context,svg]
+----
+@startuml
+skinparam rectangle {
+    BackgroundColor<<target>> MistyRose
+    BackgroundColor<<server>> LightGreen
+    BackgroundColor<<build>> LightBlue
+    BorderColor Black
+}
+actor "Operator" as OP
+rectangle "kiwi (iMac8,1)\nbootstrap target" <<target>> as KIWI
+rectangle "bioskop (macOS)\nnetboot server\n172.32.0.1" <<server>> as BIO
+rectangle "bioskop-nixos (VM)\nbuilder · binfmt x86_64\nflake ndh#kiwi" <<build>> as NIXOS
+
+OP   --> KIWI  : hold N at power-on
+KIWI --> BIO   : DHCP + BSDP, TFTP (private link)
+BIO  ..> NIXOS : hosts the builder VM
+OP   --> NIXOS : nix build / nix copy
+NIXOS --> KIWI : ssh + nix copy (after installer boots)
+@enduml
+----
+
+== C4 Level 2 — Containers on bioskop
+
+[plantuml,netboot-container,svg]
+----
+@startuml
+skinparam rectangle {
+    BackgroundColor<<launchd>> Wheat
+    BackgroundColor<<fs>> LightYellow
+    BorderColor Black
+}
+node "kiwi firmware (EFI x86_64 / Apple NetBoot)" as FW
+node "bioskop (macOS)" {
+  rectangle "bsdp-server.py\nlaunchd daemon\nUDP 67 · DHCP + BSDP\nfilter: kiwiMac\npool 172.32.0.10-20" <<launchd>> as BSDP
+  rectangle "/usr/libexec/tftpd\nlaunchd (inetd, wait)\nUDP 69" <<launchd>> as TFTP
+  database "/private/tftpboot\nnixos-netboot.efi (UKI)\n(synced from the Nix store on activation)" <<fs>> as ROOT
+}
+FW  --> BSDP : DISCOVER / INFORM (broadcast)
+BSDP --> FW  : OFFER / ACK (yiaddr, 43, 66, 67)
+FW  --> TFTP : RRQ nixos-netboot.efi
+TFTP --> ROOT : read
+@enduml
+----
+
+== Sequence — from power-on to installed NixOS
+
+[plantuml,netboot-sequence,svg]
+----
+@startuml
+autonumber
+actor Operator
+participant "kiwi\nfirmware EFI x86_64" as FW
+participant "bsdp-server.py" as BSDP
+participant "tftpd" as TFTP
+participant "kiwi\nNixOS installer (RAM)" as INST
+participant "bioskop-nixos\n(builder)" as B
+
+Operator -> FW : power on, hold N
+FW -> BSDP : DHCPDISCOVER\n(opt 60 AAPLBSDPC, opt 43 BSDP LIST)
+BSDP -> FW : DHCPOFFER yiaddr 172.32.0.x\nopt 43 {LIST, image 0x81000001 "NetBoot"}\nopt 66/67 = 172.32.0.1 / nixos-netboot.efi
+FW -> BSDP : DHCPINFORM (BSDP SELECT, image id)
+BSDP -> FW : DHCPACK (BSDP SELECT/ACK)
+FW -> TFTP : RRQ nixos-netboot.efi
+TFTP -> FW : UKI (~500 MB: kernel + initrd + cmdline)
+note over FW, TFTP
+  one file, one transfer: the firmware cannot pass an initrd or cmdline
+end note
+FW -> INST : run the UKI (systemd-stub starts the kernel with its embedded cmdline)
+INST -> INST : DHCP on the NIC, sshd up\n(authorized key from the installer image)
+Operator -> B : nix build ndh#nixosConfigurations.kiwi\n(or kiwi-disk-image)
+B -> INST : nix copy --to ssh://root@kiwi
+Operator -> INST : disko (hosts/kiwi/disko.nix) + nixos-install\n--flake ndh#kiwi
+INST -> INST : reboot from internal disk (ZFS + systemd-boot)
+@enduml
+----
+
+== BSDP state machine (as implemented)
+
+[cols="2,2,3"]
+|===
+|Client message |Server reply |Notes
+
+|DHCPDISCOVER |DHCPOFFER, broadcast `:68` |Allocates from the pool by MAC; carries BSDP LIST in option 43.
+|DHCPREQUEST (type 3) |DHCPACK, broadcast `:68` |Re-uses the MAC's lease.
+|DHCPINFORM, BSDP LIST |DHCPACK (LIST) |Unicast to `ciaddr:68` when set, else broadcast.
+|DHCPINFORM, BSDP SELECT |DHCPACK (SELECT/ACK) |Echoes the selected image id.
+|===
+
+Anything not from `kiwiMac` is ignored.
+
+All replies use the listening socket on UDP 67. Replies from ephemeral source ports caused
+the firmware to direct subsequent DHCP requests to ports where the server was not listening.
+On the multihomed Mac, `IP_PKTINFO` selects `serverIp` as the source address; otherwise
+wildcard-bound replies followed the LAN broadcast route instead of the private Ethernet link.
+A controlled DHCP probe verified an OFFER from `172.32.0.1:67` on `en0`; this is not yet a
+successful firmware boot.
+
+The shared NixOS sudo policy (`modules/nixos/sudo.nix`) enables passwordless sudo for `wheel`
+in installed systems, bringup images and the netboot installer. Darwin applies the same group
+policy through `modules/darwin/security.nix`; its existing operator-specific rule is retained.
+
+== Design notes
+
+* *EFI, not BIOS.* kiwi's firmware is 64-bit EFI (verified). Apple's N-boot cannot run a BIOS
+  loader, so `pxelinux.0` was wrong. The firmware runs one EFI binary and cannot pass an initrd or a
+  command line, so the boot file is a *UKI* (Unified Kernel Image): kernel + netboot ramdisk +
+  cmdline in a single `.efi` (systemd-stub). No iPXE, no second DHCP round.
+* *Where it comes from.* `modules/nixos/netboot-installer.nix` (flake output
+  `nixosConfigurations.kiwi-netboot`) imports nixpkgs' `netboot-minimal.nix` and bundles
+  `system.build.netbootRamdisk` into `system.build.uki`. nixos-generators' `*-efi` formats are disk
+  images with an ESP (local boot) and ship no network bootloader, so they do not apply.
+* *Kernel params.* Same kernel line and defective-RAM `memmap=16K$0x7b160000` as the installed kiwi;
+  the installer has sshd (operator key for root), ZFS support and `disko`.
+* *Delivery.* `hosts/bioskop/darwin.nix` sets `services.netbootServer.ukiImage` to that UKI;
+  `netboot-server.nix` rsyncs it into `tftpRoot` as `bootfile` (default `nixos-netboot.efi`) on
+  activation. The UKI is an x86_64-linux build, produced on bioskop-nixos (binfmt).
+* *Everything over TFTP.* kiwi's only route is the private link, with no NAT to the internet.
+* *Separate DHCP and BSDP.* A split into a BOOTP/DHCP server plus a BSDP proxy was considered and
+  dropped: on macOS two daemons cannot both receive client broadcasts unless both bind
+  `0.0.0.0:67` with `SO_REUSEPORT`, so the single Python daemon stays.
+
+== Not yet validated
+
+* The Darwin system and UKI have been built successfully, and the deployed TFTP file matches
+  the build hash. A complete boot on kiwi has not yet been validated.
+* Whether Apple's firmware accepts a ~500 MB EFI file over TFTP (size limit), and the transfer
+  time, are unproven. Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ.
+
+== See also
+
+* `docs/netboot-kiwi-private.md` — hands-on notes and validation log
+* `docs/kiwi-nixos.md` — install procedure once the target is reachable

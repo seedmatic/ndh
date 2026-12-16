@@ -193,6 +193,7 @@ in
     };
   };
   imports = [
+    ./sudo.nix
     ./initrd-emergency.nix
     ./console-serial.nix
     ./nix-settings.nix
@@ -465,11 +466,6 @@ in
           MaxLevelConsole = journaldConsoleLevel;
         };
       };
-    };
-
-    security.sudo = {
-      enable = true;
-      wheelNeedsPassword = false;
     };
 
     boot.growPartition = lib.mkIf bringupMode (lib.mkForce false);

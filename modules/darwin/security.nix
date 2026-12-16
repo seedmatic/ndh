@@ -10,6 +10,9 @@ in
 
 {
   config = {
+    security.sudo.extraConfig = ''
+      %wheel ALL=(ALL:ALL) NOPASSWD: ALL
+    '';
     environment.etc = {
       "sudoers.d/%admin".text = ''
         Defaults:%admin timestamp_timeout=240

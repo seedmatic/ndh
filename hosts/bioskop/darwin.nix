@@ -1,6 +1,7 @@
 { hardware }:
 {
   config,
+  self,
   ...
 }:
 {
@@ -83,7 +84,10 @@
     ndh.keyring.enable = true;
 
     # NetBoot server for kiwi (iMac8,1) — BSDP + DHCP + TFTP on private network
-    services.netbootServer.enable = true;
+    services.netbootServer = {
+      enable = true;
+      ukiImage = self.nixosConfigurations.kiwi-netboot.config.system.build.uki;
+    };
     # keyhole's bare lives here: the git sops filters derive its age identity from keyring@keyhole's ssh key.
     home-manager.users.${config.profile.user.name}.ndh.gitSops.ageSshKeyFile =
       "/Volumes/git-bare-store/nxmatic/keyhole.git/.ssh/id_ed25519";

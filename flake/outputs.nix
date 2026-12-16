@@ -1354,6 +1354,13 @@ rec {
           }
         ];
       };
+      # Netboot installer for kiwi: system.build.uki is the single EFI binary
+      # served by the darwin netboot server (services.netbootServer.ukiImage).
+      kiwi-netboot = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [ ../modules/nixos/netboot-installer.nix ];
+      };
       # Bringup configuration for the external disk (pool "kiwi", ESP
       # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
       # update the system without a pool-name mismatch against the internal

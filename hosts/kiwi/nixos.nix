@@ -18,7 +18,10 @@
     description = "FAT label of the ESP partition for this host";
   };
 
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ../../modules/nixos/sudo.nix
+  ];
 
   config =
     let

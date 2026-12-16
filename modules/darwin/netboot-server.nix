@@ -19,6 +19,12 @@ let
     serverNameLen = toString (builtins.stringLength cfg.serverName);
     kiwiMac = lib.replaceStrings [ ":" ] [ "" ] cfg.kiwiMac;
   };
+  # The Apple EFI firmware (N key) runs a single EFI binary fetched over TFTP, so the
+  # whole installer (kernel + initrd + cmdline) is one UKI served as the boot file.
+  tftpPayload = pkgs.runCommand "netboot-tftp-root" { } ''
+    mkdir -p $out
+    cp ${cfg.ukiImage}/*.efi $out/${cfg.bootfile}
+  '';
 in
 {
   options.services.netbootServer = {
@@ -44,8 +50,20 @@ in
 
     bootfile = lib.mkOption {
       type = lib.types.str;
-      default = "pxelinux.0";
-      description = "Boot file to serve via TFTP";
+      default = "nixos-netboot.efi";
+      description = ''
+        Boot file served to the Apple firmware. Must be an EFI binary: Apple's
+        NetBoot cannot run a BIOS loader such as pxelinux.0.
+      '';
+    };
+
+    ukiImage = lib.mkOption {
+      type = lib.types.package;
+      description = ''
+        Unified kernel image (system.build.uki of an x86_64 netboot installer
+        configuration): a directory holding one .efi that bundles kernel,
+        initrd and kernel command line.
+      '';
     };
 
     tftpRoot = lib.mkOption {
@@ -80,12 +98,20 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Sync the boot payload into the TFTP root (tftpd cannot follow the store path)
+    system.activationScripts.postActivation.text = ''
+      mkdir -p ${cfg.tftpRoot}
+      ${pkgs.rsync}/bin/rsync -rL --chmod=a+rX ${tftpPayload}/ ${cfg.tftpRoot}/
+    '';
+
     # TFTP server (macOS native)
     launchd.daemons.tftpd = {
       serviceConfig = {
         ProgramArguments = [
           "/usr/libexec/tftpd"
-          "-i"
+          "-d"
+          "2"
+          "-l"
           cfg.tftpRoot
         ];
         Sockets = {

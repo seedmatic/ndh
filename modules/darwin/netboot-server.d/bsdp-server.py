@@ -144,6 +144,16 @@ def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type):
         pkt += b'\x00' * (300 - len(pkt))
     return pkt
 
+def send_reply(sock, packet, destination):
+    # Keep UDP 67 while selecting the private address on this multihomed Mac.
+    pktinfo = struct.pack("=I4s4s", 0, socket.inet_aton(SERVER_IP), b"\x00" * 4)
+    sock.sendmsg(
+        [packet],
+        [(socket.IPPROTO_IP, socket.IP_PKTINFO, pktinfo)],
+        0,
+        (destination, 68),
+    )
+
 def main():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -182,12 +192,7 @@ def main():
                     print("  -> No IP available", flush=True)
                     continue
                 resp = build_offer(xid, 0, chaddr, ip)
-                s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                s2.bind(("@serverIp@", 0))
-                s2.sendto(resp, ("255.255.255.255", 68))
-                s2.close()
+                send_reply(sock, resp, "255.255.255.255")
                 print(f"  -> OFFER (IP={ip}, BSDP LIST) to broadcast:68", flush=True)
             elif msg_type == 3:
                 ip = None
@@ -201,12 +206,7 @@ def main():
                     print("  -> No IP available", flush=True)
                     continue
                 resp = build_ack(xid, 0, chaddr, ip, 1)
-                s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                s2.bind(("@serverIp@", 0))
-                s2.sendto(resp, ("255.255.255.255", 68))
-                s2.close()
+                send_reply(sock, resp, "255.255.255.255")
                 print(f"  -> ACK (IP={ip}) to broadcast:68", flush=True)
             elif msg_type == 8:
                 if bsdp_mt == 2:
@@ -219,24 +219,15 @@ def main():
                     continue
                 resp = build_ack(xid, ciaddr, chaddr, ip, bsdp_resp)
                 if ciaddr != 0:
-                    s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                    s2.bind(("@serverIp@", 0))
-                    s2.sendto(resp, (ciaddr_str, 68))
-                    s2.close()
+                    send_reply(sock, resp, ciaddr_str)
                     print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to {ciaddr_str}:68", flush=True)
                 else:
-                    s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                    s2.bind(("@serverIp@", 0))
-                    s2.sendto(resp, ("255.255.255.255", 68))
-                    s2.close()
+                    send_reply(sock, resp, "255.255.255.255")
                     print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to broadcast:68", flush=True)
             else:
                 continue
         except Exception as e:
             print(f"Error: {e}", flush=True)
 
-    if __name__ == "__main__":
-        main()
+if __name__ == '__main__':
+    main()
