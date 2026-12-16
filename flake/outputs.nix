@@ -1355,9 +1355,20 @@ rec {
   # Each machine's own names, the principals of its ONE host certificate (keys-reconcile signs it from these).
   fleetHostNamesByMachine = fleetHostCertificates.names;
 
-  darwinConfigurations = builtins.foldl' (
-    acc: hostOutput: acc // hostOutput.darwinConfigurations
-  ) { } (builtins.attrValues hostOutputs);
+  # <host>-rescue: the host plus the NetBoot server (ndh-switch --rescue <host> <rev>); off in the plain host.
+  darwinConfigurations =
+    let
+      merged = builtins.foldl' (acc: hostOutput: acc // hostOutput.darwinConfigurations) { } (
+        builtins.attrValues hostOutputs
+      );
+    in
+    merged
+    // nixpkgs.lib.mapAttrs' (
+      name: c:
+      nixpkgs.lib.nameValuePair "${name}-rescue" (
+        c.extendModules { modules = [ ../modules/darwin/rescue-mode.nix ]; }
+      )
+    ) merged;
 
   # Per-host nixosConfigurations expose `${name}-bringup` (per-host bringup
   # binding), `${name}-tart` (canonical runtime), and `${name}-nixos`
