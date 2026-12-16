@@ -471,9 +471,12 @@ Host module (`senpi-host.nix`) is imported by `hosts/{bioskop,nikopol}/nixos.nix
 plugin copy, tcp-bridge, gnome-keyring). Client module (`senpi-client.nix`) is imported by
 `hosts/{bioskop,nikopol}/darwin.nix` (CLI/TUI attach helper, no daemon, no plugin copy). It does four things:
 
-1. **Linux environment** (guarded by `pkgs.stdenv.isLinux`): sets
-   `LD_PRELOAD` to `libsecret`, installs `libsecret`/`gnome-keyring`/`glib`, enables
-   `services.gnome-keyring`.
+1. **Linux environment** (guarded by `pkgs.stdenv.isLinux`): installs
+   `libsecret`/`gnome-keyring`/`glib`, enables `services.gnome-keyring`. Does NOT set a
+   global `LD_PRELOAD`/`LD_LIBRARY_PATH` in the session; instead `omo` is wrapped
+   (`omoWrapped`, `writeShellApplication`) so `LD_LIBRARY_PATH` is scoped to the omo
+   process only, and the `senpi-tcp-bridge` / `omo-session-host` units set it in their
+   own `Environment`.
 2. **Plugin copy** (`home.activation.seedOmoPlugin`): copies the read-only Nix store plugin
 directory to the user-owned `~/.omo/agent/plugin/` (the daemon refuses a launch spec
 owned by root). Runs on both platforms.
@@ -489,7 +492,7 @@ owned by root). Runs on both platforms.
 | Concern | Darwin | NixOS
 
 | Runtime | Node.js 24 (brew/nix) | Node.js 24 (nix)
-| Credential storage | `omo-keychain` native binary (macOS Keychain) | Bun 1.4+ + `LD_PRELOAD` libsecret (Secret Service/gnome-keyring)
+| Credential storage | `omo-keychain` native binary (macOS Keychain) | Bun 1.4+ + `LD_LIBRARY_PATH` (scoped to omo) libsecret (Secret Service/gnome-keyring)
 | Plugin copy | `seedOmoPlugin` activation | `seedOmoPlugin` activation
 | Daemon | runs (pid per host) | runs (pid per host)
 | TCP bridge | client (`omo --attach host:port`) | host (extension loaded by daemon)
@@ -514,5 +517,5 @@ owned by root). Runs on both platforms.
 * **gdbus**: Not installed by default. Available via `nix-shell -p glib`. omo uses gdbus to check if the keyring is locked. However, omo's gdbus-based unlock is broken (doesn't create a session/provide password). The real fix is `LD_PRELOAD` + `Bun.secrets`.
 
 * **Device service**: Requires OmO account sign-in. With `LD_PRELOAD` + unlocked keyring, `omo account adopt < credential.json` works (imports credential from Darwin). `omo remote enable` enables cross-device relay. Both devices registered: bioskop (Darwin) and bioskop-nixos (NixOS).
-* **Home-manager integration**: The `omo.nix` module now includes `home.sessionVariables.LD_PRELOAD`, `home.packages` (libsecret, gnome-keyring, glib), `services.gnome-keyring.enable`, and a `seedOmoPlugin` activation that copies the plugin directory. This makes the setup declarative and persistent across rebuilds.
+* **Home-manager integration**: `senpi-host.nix` installs `home.packages` (libsecret, gnome-keyring, glib, wrapped `omo`), enables `services.gnome-keyring`, and runs a `seedOmoPlugin` activation that copies the plugin directory. No global `LD_PRELOAD` is set; libsecret is exposed to omo only (wrapped binary + service-unit `Environment`). This makes the setup declarative and persistent across rebuilds.
 ....

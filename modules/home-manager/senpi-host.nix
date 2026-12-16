@@ -9,6 +9,20 @@ let
   senpiPlugin = import ./senpi.d/package.nix { inherit pkgs; };
   ndhPrefix = import ../nixos/systemd/ndh-prefix.nix { inherit lib; };
   unitName = ndhPrefix.mkNdhUnitName "senpi-tcp-bridge";
+  # Wrap omo so Bun.secrets can dlopen libsecret without polluting the
+  # whole user session (LD_LIBRARY_PATH scoped to the omo process only).
+  # Guarded for non-Linux: omo uses the native keychain there.
+  omoWrapped =
+    if pkgs.stdenv.isLinux then
+      pkgs.writeShellApplication {
+        name = "omo";
+        text = ''
+          export LD_LIBRARY_PATH="${pkgs.libsecret}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          exec ${pkgs.omo-ai}/bin/omo "$@"
+        '';
+      }
+    else
+      pkgs.omo-ai;
 in
 {
   options.ndh.senpi = {
@@ -37,16 +51,15 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Linux-only: Bun.secrets needs libsecret in LD_PRELOAD because NixOS
-    # stores libraries in /nix/store (not in ldconfig cache).
-    home.sessionVariables = lib.mkIf pkgs.stdenv.isLinux {
-      LD_PRELOAD = "${pkgs.libsecret}/lib/libsecret-1.so.0";
-    };
-
+    # Linux-only: Bun.secrets needs libsecret available to omo. We do NOT
+    # set a global LD_PRELOAD/LD_LIBRARY_PATH in the session (that would touch
+    # every executable); instead omo is wrapped (omoWrapped) and the daemon
+    # units set LD_LIBRARY_PATH themselves.
     home.packages = lib.mkIf pkgs.stdenv.isLinux [
       pkgs.libsecret
       pkgs.gnome-keyring
       pkgs.glib
+      omoWrapped
     ];
 
     services.gnome-keyring.enable = lib.mkIf pkgs.stdenv.isLinux true;
@@ -73,14 +86,15 @@ in
         After = [ "default.target" ];
       };
       Service = {
-        ExecStart = "${pkgs.nodejs}/bin/node ${senpiPlugin}/extensions/tcp-bridge.js";
-        Restart = "on-failure";
-        RestartSec = 2;
         Environment = [
+          "LD_LIBRARY_PATH=${pkgs.libsecret}/lib"
           "SENPI_TCP_BRIDGE_PORT=${toString cfg.tcpBridge.port}"
           "SENPI_TCP_BRIDGE_HOST=${cfg.tcpBridge.host}"
           "SENPI_RPC_SOCKET=%h/.omo/agent/rpc/rpc.sock"
         ];
+        ExecStart = "${pkgs.nodejs}/bin/node ${senpiPlugin}/extensions/tcp-bridge.js";
+        Restart = "on-failure";
+        RestartSec = 2;
       };
       Install = {
         WantedBy = [ "default.target" ];
@@ -91,7 +105,7 @@ in
     # so the daemon loads the product plugin and tcp-bridge extension.
     systemd.user.services.omo-session-host = {
       Service = {
-        ExecStart = lib.mkForce "${pkgs.omo-ai}/bin/omo host ensure --launch-spec %h/.omo/agent/plugin/daemon-launch-spec.json";
+        ExecStart = lib.mkForce "${omoWrapped}/bin/omo host ensure --launch-spec %h/.omo/agent/plugin/daemon-launch-spec.json";
       };
     };
   };
