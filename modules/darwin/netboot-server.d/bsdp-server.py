@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+import socket
+import struct
+
+SERVER_IP = "@serverIp@"
+BOOTFILE = "@bootfile@"
+IMAGE_ID = 0x81000001
+IMAGE_NAME = "NetBoot"
+IP_POOL_START = @ipPoolStart@
+IP_POOL_END = @ipPoolEnd@
+leases = {}
+
+def ip_str(n):
+    return "@subnetPrefix@." + str(n)
+
+def build_bsdp_list():
+    msg_type = bytes([1, 1, 1])
+    version = bytes([2, 2, 0x01, 0x01])
+    ip = socket.inet_aton(SERVER_IP)
+    server_id = bytes([3, 4]) + ip
+    default_img = bytes([7, 4]) + struct.pack("!I", IMAGE_ID)
+    name = IMAGE_NAME.encode("ascii")
+    img_list = bytes([8, 4 + 1 + len(name)]) + struct.pack("!I", IMAGE_ID) + bytes([len(name)]) + name
+    return msg_type + version + server_id + default_img + img_list
+
+def build_bsdp_select_ack():
+    msg_type = bytes([1, 1, 3])
+    version = bytes([2, 2, 0x01, 0x01])
+    ip = socket.inet_aton(SERVER_IP)
+    server_id = bytes([3, 4]) + ip
+    default_img = bytes([7, 4]) + struct.pack("!I", IMAGE_ID)
+    return msg_type + version + server_id + default_img
+
+def parse_options(data, offset):
+    opts = {}
+    i = offset
+    while i < len(data):
+        t = data[i]
+        if t == 255:
+            break
+        if t == 0:
+            i += 1
+            continue
+        if i + 1 >= len(data):
+            break
+        ln = data[i + 1]
+        if i + 2 + ln > len(data):
+            break
+        val = data[i + 2:i + 2 + ln]
+        if t not in opts:
+            opts[t] = val
+        i += 2 + ln
+    return opts
+
+def get_bsdp_msg_type(opt43):
+    i = 0
+    while i < len(opt43):
+        if i + 1 >= len(opt43):
+            break
+        sub = opt43[i]
+        ln = opt43[i + 1]
+        if i + 2 + ln > len(opt43):
+            break
+        val = opt43[i + 2:i + 2 + ln]
+        if sub == 1 and val:
+            return val[0]
+        i += 2 + ln
+    return None
+
+def allocate_ip(mac):
+    for n in range(IP_POOL_START, IP_POOL_END + 1):
+        ip = "@subnetPrefix@." + str(n)
+        if ip not in leases or leases[ip] == mac:
+            leases[ip] = mac
+            return ip
+    return None
+
+def build_offer(xid, ciaddr, chaddr, yiaddr_ip):
+    op = 2; htype = 1; hlen = 6; hops = 0
+    secs = 0; flags = 0
+    yiaddr = struct.unpack("!I", socket.inet_aton(yiaddr_ip))[0]
+    siaddr = struct.unpack("!I", socket.inet_aton(SERVER_IP))[0]
+    giaddr = 0
+    chaddr_padded = chaddr + b'\x00' * (16 - len(chaddr))
+    sname = b"@serverName@" + b'\x00' * (64 - @serverNameLen@)
+    file_name = BOOTFILE.encode() + b'\x00' * (128 - len(BOOTFILE))
+    pkt = struct.pack("!BBBB IHHIIII 16s 64s 128s".replace(" ", ""),
+        op, htype, hlen, hops, xid, secs, flags,
+        ciaddr, yiaddr, siaddr, giaddr,
+        chaddr_padded, sname, file_name)
+    pkt += b'\x63\x82\x53\x63'
+    opts = bytearray()
+    opts += bytes([53, 1, 2])
+    opts += bytes([54, 4]) + socket.inet_aton(SERVER_IP)
+    opts += bytes([51, 4]) + struct.pack("!I", @leaseTime@)
+    opts += bytes([1, 4]) + socket.inet_aton("255.255.255.0")
+    opts += bytes([3, 4]) + socket.inet_aton(SERVER_IP)
+    opts += bytes([28, 4]) + socket.inet_aton("@subnetPrefix@.255")
+    bsdp = build_bsdp_list()
+    opts += bytes([43, len(bsdp)]) + bsdp
+    vc = b"AAPLBSDPC"
+    opts += bytes([60, len(vc)]) + vc
+    opts += bytes([66, len(SERVER_IP)]) + SERVER_IP.encode()
+    opts += bytes([67, len(BOOTFILE)]) + BOOTFILE.encode()
+    opts += bytes([255])
+    pkt += bytes(opts)
+    if len(pkt) < 300:
+        pkt += b'\x00' * (300 - len(pkt))
+    return pkt
+
+def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type):
+    op = 2; htype = 1; hlen = 6; hops = 0
+    secs = 0; flags = 0
+    yiaddr = struct.unpack("!I", socket.inet_aton(yiaddr_ip))[0]
+    siaddr = struct.unpack("!I", socket.inet_aton(SERVER_IP))[0]
+    giaddr = 0
+    chaddr_padded = chaddr + b'\x00' * (16 - len(chaddr))
+    sname = b"@serverName@" + b'\x00' * (64 - @serverNameLen@)
+    file_name = BOOTFILE.encode() + b'\x00' * (128 - len(BOOTFILE))
+    pkt = struct.pack("!BBBB IHHIIII 16s 64s 128s".replace(" ", ""),
+        op, htype, hlen, hops, xid, secs, flags,
+        ciaddr, yiaddr, siaddr, giaddr,
+        chaddr_padded, sname, file_name)
+    pkt += b'\x63\x82\x53\x63'
+    opts = bytearray()
+    opts += bytes([53, 1, 5])
+    opts += bytes([54, 4]) + socket.inet_aton(SERVER_IP)
+    opts += bytes([51, 4]) + struct.pack("!I", @leaseTime@)
+    opts += bytes([1, 4]) + socket.inet_aton("255.255.255.0")
+    opts += bytes([3, 4]) + socket.inet_aton(SERVER_IP)
+    opts += bytes([28, 4]) + socket.inet_aton("@subnetPrefix@.255")
+    if bsdp_type == 1:
+        bsdp = build_bsdp_list()
+    else:
+        bsdp = build_bsdp_select_ack()
+    opts += bytes([43, len(bsdp)]) + bsdp
+    vc = b"AAPLBSDPC"
+    opts += bytes([60, len(vc)]) + vc
+    opts += bytes([66, len(SERVER_IP)]) + SERVER_IP.encode()
+    opts += bytes([67, len(BOOTFILE)]) + BOOTFILE.encode()
+    opts += bytes([255])
+    pkt += bytes(opts)
+    if len(pkt) < 300:
+        pkt += b'\x00' * (300 - len(pkt))
+    return pkt
+
+def main():
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+    except Exception:
+        pass
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    sock.bind(("0.0.0.0", 67))
+    print("BSDP+DHCP server listening on UDP 67 (@subnetPrefix@.0/24)", flush=True)
+    while True:
+        try:
+            data, addr = sock.recvfrom(4096)
+            if len(data) < 240:
+                continue
+            op = data[0]
+            if op != 1:
+                continue
+            xid = struct.unpack("!I", data[4:8])[0]
+            ciaddr = struct.unpack("!I", data[12:16])[0]
+            chaddr = data[28:34]
+            magic = data[236:240]
+            if magic != b'\x63\x82\x53\x63':
+                continue
+            options = parse_options(data, 240)
+            msg_type = options.get(53, b'\x00')[0] if 53 in options else 0
+            mac = ":".join(f"{b:02x}" for b in chaddr)
+            if chaddr != bytes.fromhex("@kiwiMac@"):
+                continue
+            ciaddr_str = socket.inet_ntoa(struct.pack("!I", ciaddr)) if ciaddr != 0 else "0.0.0.0"
+            bsdp_mt = get_bsdp_msg_type(options.get(43, b''))
+            print(f"{'DISCOVER' if msg_type == 1 else 'INFORM' if msg_type == 8 else 'MSG' + str(msg_type)} from {mac} ({ciaddr_str}), BSDP mt={bsdp_mt}", flush=True)
+            if msg_type == 1:
+                ip = allocate_ip(mac)
+                if not ip:
+                    print("  -> No IP available", flush=True)
+                    continue
+                resp = build_offer(xid, 0, chaddr, ip)
+                s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+                s2.bind(("@serverIp@", 0))
+                s2.sendto(resp, ("255.255.255.255", 68))
+                s2.close()
+                print(f"  -> OFFER (IP={ip}, BSDP LIST) to broadcast:68", flush=True)
+            elif msg_type == 3:
+                ip = None
+                for k, v in leases.items():
+                    if v == mac:
+                        ip = k
+                        break
+                if not ip:
+                    ip = allocate_ip(mac)
+                if not ip:
+                    print("  -> No IP available", flush=True)
+                    continue
+                resp = build_ack(xid, 0, chaddr, ip, 1)
+                s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+                s2.bind(("@serverIp@", 0))
+                s2.sendto(resp, ("255.255.255.255", 68))
+                s2.close()
+                print(f"  -> ACK (IP={ip}) to broadcast:68", flush=True)
+            elif msg_type == 8:
+                if bsdp_mt == 2:
+                    bsdp_resp = 3
+                else:
+                    bsdp_resp = 1
+                ip = ciaddr_str if ciaddr != 0 else allocate_ip(mac)
+                if not ip:
+                    print("  -> No IP available", flush=True)
+                    continue
+                resp = build_ack(xid, ciaddr, chaddr, ip, bsdp_resp)
+                if ciaddr != 0:
+                    s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    s2.bind(("@serverIp@", 0))
+                    s2.sendto(resp, (ciaddr_str, 68))
+                    s2.close()
+                    print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to {ciaddr_str}:68", flush=True)
+                else:
+                    s2 = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    s2.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+                    s2.bind(("@serverIp@", 0))
+                    s2.sendto(resp, ("255.255.255.255", 68))
+                    s2.close()
+                    print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to broadcast:68", flush=True)
+            else:
+                continue
+        except Exception as e:
+            print(f"Error: {e}", flush=True)
+
+    if __name__ == "__main__":
+        main()

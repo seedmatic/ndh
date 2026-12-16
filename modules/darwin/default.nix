@@ -26,6 +26,7 @@
     ./tailnet-client-tools.nix
     ./ddns.nix
     ./lan-dns-resolver.nix
+    ./netboot-server.nix
     ./baremetal-resolvers.nix
     ./baremetal-link.nix
     ./tart-config.nix
