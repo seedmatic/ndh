@@ -1250,6 +1250,16 @@ rec {
               espLabel = "kiwi-ESP-ext";
             }).diskImages;
         };
+      # The rescue disk's file tree, buildable on the target itself (kiwi) from a pushed revision.
+      x86_64-linux.nerd-rescue-disk-content =
+        let
+          pkgsLinux = pkgsFor { system = "x86_64-linux"; };
+        in
+        (import ../pkgs/nerd-rescue-disk.d {
+          pkgs = pkgsLinux;
+          inherit pkgsLinux;
+          uki = self.nixosConfigurations.kiwi-netboot.config.system.build.uki;
+        }).content;
     };
 
   apps = import ../flake/apps.nix {
