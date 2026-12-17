@@ -22,6 +22,7 @@
     ./hardware-configuration.nix
     ../../modules/nixos/sudo.nix
     ../../modules/nixos/netconsole.nix
+    ../../modules/nixos/erofs-store-mount.nix
   ];
 
   config =
@@ -30,6 +31,9 @@
       espLabel = config.kiwi.espLabel;
     in
     {
+      # kiwi has a single physical disk: store the EROFS layer as a file in
+      # the ZFS pool and mount it via loopback (see erofs-store-mount.nix).
+      ndh.erofsStore.storageMode = "loop";
 
       system.stateVersion = "26.11";
 
@@ -41,6 +45,19 @@
         # Bootloader
         loader.systemd-boot.enable = true;
         loader.efi.canTouchEfiVariables = true;
+
+        # Netconsole built into the kernel so the stage-1 log stream starts
+        # with the very first kernel messages (before initrd module loading).
+        kernelPatches = [
+          {
+            name = "netconsole-builtin";
+            patch = null;
+            extraConfig = ''
+              NETCONSOLE y
+              SKY2 y
+            '';
+          }
+        ];
 
         # Console VGA uniquement (pas de port série sur l'iMac8,1).
         # efifb fournit un framebuffer précoce pour voir les messages kernel/initrd.

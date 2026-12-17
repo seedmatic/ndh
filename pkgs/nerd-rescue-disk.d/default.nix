@@ -11,6 +11,8 @@ let
     mkdir -p $out/EFI/BOOT
     cp ${pkgsLinux.edk2-uefi-shell}/shell.efi $out/EFI/BOOT/BOOTX64.EFI
     cp ${./startup.nsh} $out/startup.nsh
+    cp ${./boot.nsh} $out/boot.nsh
+    cp ${./debug.nsh} $out/debug.nsh
     cp ${uki}/*.efi $out/nixos-netboot.efi
   '';
 in

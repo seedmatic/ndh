@@ -9,6 +9,11 @@ in
 {
   options.ndh.netconsole = {
     enable = lib.mkEnableOption "kernel messages over UDP netconsole";
+    builtin = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "netconsole and NIC driver are built into the kernel (requires boot.kernelPatches); uses the built-in netconsole= param instead of the module form.";
+    };
     serverIp = lib.mkOption {
       type = lib.types.str;
       description = "Address of the host receiving the stream.";
@@ -42,6 +47,7 @@ in
     boot.kernelParams = [
       "ignore_loglevel"
       "loglevel=8"
+      "netconsole=${toString cfg.port}@${cfg.clientIp}/${cfg.device},${toString cfg.port}@${cfg.serverIp}/ff:ff:ff:ff:ff:ff"
       "netconsole.netconsole=${toString cfg.port}@${cfg.clientIp}/${cfg.device},${toString cfg.port}@${cfg.serverIp}/"
     ];
   };

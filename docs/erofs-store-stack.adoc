@@ -1,0 +1,85 @@
+= EROFS store stack — flux d'arrivée dans le système
+:toc: left
+:toclevels: 2
+
+== Vue d'ensemble
+
+Le store Nix du système bringup est packé en couches EROFS sur l'hôte de build,
+attaché comme disques virtio, puis monté en overlay au boot du target.
+
+[plantuml]
+----
+@startuml
+top to bottom direction
+skinparam rectangle {
+  BackgroundColor<<build>> #ddf4ff
+  BackgroundColor<<disk>> #fff8c5
+  BackgroundColor<<boot>> #dafbe1
+  BackgroundColor<<run>> #fbefff
+  BackgroundColor<<rescue>> #f6f8fa
+  BorderColor Black
+}
+
+rectangle "1. Build (hôte linux builder)" <<build>> {
+  [closureInfo\nstore-paths + registration] as CI
+  [erofs-store-layers.nix\nstore / store-002 / store-003] as ESL
+  [erofs-store-image.nix\nmkfs.erofs par couche] as ESI
+  CI --> ESI
+  ESL --> ESI
+}
+
+rectangle "2. Disque produit (bringup image)" <<disk>> {
+  [boot.img + pool disks + store images] as D
+  [layer store - base bringup closure (EROFS ro)] as L1
+  [layer store-002 - fleet runtime delta (EROFS ro)] as L2
+  [layer store-003 - host runtime delta (EROFS ro)] as L3
+  [ZFS pool - root/home/nix + overlay upper/work (rw)] as Z
+  D --> L1
+  D --> L2
+  D --> L3
+  D --> Z
+}
+
+rectangle "3. Boot target (initrd stage 1)" <<boot>> {
+  [erofs-store-mount.nix\nneededForBoot] as M
+  [overlay /nix/store\nlowerdir = store-003:store-002:store\nupperdir = ZFS upper\nworkdir = ZFS work] as O
+  M --> O
+}
+
+rectangle "4. Runtime" <<run>> {
+  [/nix/store = overlay] as S
+  [upstream-sigs.sh\nre-signature paths upstream] as U
+  [bringup-target-activate\nhandover système complet] as H
+  S --> U
+  S --> H
+}
+
+rectangle "Cas rescue (UKI)" <<rescue>> {
+  [UKI kernel+initrd léger (sans store)\nmonte les couches EROFS du disque cible\ndisque vierge -> emergency shell] as R
+}
+
+"1. Build (hôte linux builder)" -down-> "2. Disque produit (bringup image)"
+"2. Disque produit (bringup image)" -down-> "3. Boot target (initrd stage 1)"
+"3. Boot target (initrd stage 1)" -down-> "4. Runtime"
+"2. Disque produit (bringup image)" ..> "Cas rescue (UKI)" : UKI netboot / rescue disk
+@enduml
+----
+
+== Détail des couches
+
+[cols="1,2,2"]
+|===
+| Couche | Contenu | Pourquoi
+
+| store (base) | Closure bringup seule (installSystemPath) | Image légère, partagée par toute la flotte
+| store-002 | Delta fleet runtime (fleetRuntimeSystemPath) | Couche commune bioskop/nikopol
+| store-003 | Delta host runtime (runtimeSystemPath) | Résidu host-private (per-host)
+|===
+
+== Notes
+
+* Chaque couche est trouvée par *label* (`/dev/disk/by-label/store*`), pas par nœud de device : Tart décide du slot virtio.
+* `nix-store --load-db < registration` (union des 3 couches) est rejoué dans le target pour que les paths soient valides.
+* L'overlay monte les lowerdirs *nouveaux d'abord* (overlayfs cherche gauche → droite), pour qu'un path re-packé par une génération ultérieure gagne.
+* Les disques EROFS sont `readonly=on` côté QEMU ; l'écriture va dans l'upper ZFS.
+* Cas rescue : l'UKI (kernel + initrd, sans store) boote le disque cible et monte ses couches EROFS ; si le disque est vierge, on tombe en emergency shell (outils disko/zfs présents).

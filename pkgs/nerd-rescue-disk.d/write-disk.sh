@@ -13,6 +13,8 @@ install_files() {
   mkdir -p "$volume/EFI/BOOT"
   cp "$content/EFI/BOOT/BOOTX64.EFI" "$volume/EFI/BOOT/BOOTX64.EFI"
   cp "$content/startup.nsh" "$volume/startup.nsh"
+  cp "$content/boot.nsh" "$volume/boot.nsh"
+  cp "$content/debug.nsh" "$volume/debug.nsh"
   cp "$content/nixos-netboot.efi" "$volume/nixos-netboot.efi"
   # earlier layout kept the UKI next to the shell
   rm -f "$volume/EFI/BOOT/nixos-netboot.efi"

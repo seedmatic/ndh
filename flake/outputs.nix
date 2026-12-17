@@ -90,6 +90,7 @@ let
   kiwiNetconsole = {
     ndh.netconsole = {
       enable = true;
+      builtin = true;
       serverIp = catalogData.netplan.lan.hosts.bioskop.ip;
       clientIp = catalogData.netplan.lan.hosts.kiwi.ip;
     };
@@ -1246,9 +1247,22 @@ rec {
               lib = nixpkgs.lib;
               hostPkgs = pkgsFor { system = "aarch64-linux"; };
               guestPkgs = pkgsFor { system = "x86_64-linux"; };
+              sopsNix = inputs.sops-nix;
+              nixBashTrampoline = ndhNixBashTrampolineLinux;
               poolName = "kiwi";
               espLabel = "kiwi-ESP-ext";
             }).diskImages;
+          # aarch64 equivalent rescue disk: bringup UKI of the host (bioskop-bringup),
+          # not the generic nerd config. EROFS layers live on the target disk.
+          nerd-rescue-disk-content =
+            let
+              pkgsLinux = pkgsFor { system = "aarch64-linux"; };
+            in
+            (import ../pkgs/nerd-rescue-disk.d {
+              pkgs = pkgsLinux;
+              inherit pkgsLinux;
+              uki = self.nixosConfigurations.bioskop-bringup.config.system.build.uki;
+            }).content;
         };
       # The rescue disk's file tree, buildable on the target itself (kiwi) from a pushed revision.
       x86_64-linux.nerd-rescue-disk-content =
@@ -1258,7 +1272,7 @@ rec {
         (import ../pkgs/nerd-rescue-disk.d {
           pkgs = pkgsLinux;
           inherit pkgsLinux;
-          uki = self.nixosConfigurations.kiwi-netboot.config.system.build.uki;
+          uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
         }).content;
     };
 
@@ -1424,6 +1438,7 @@ rec {
             {
               ndh.netconsole = {
                 enable = true;
+                builtin = true;
                 serverIp = link.serverIp;
                 clientIp = link.kiwi.ip;
               };

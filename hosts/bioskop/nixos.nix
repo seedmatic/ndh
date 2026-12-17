@@ -3,11 +3,39 @@
   imports = [
     ../../modules/nixos/mcp-browser-forward.nix
     ../../modules/nixos/host-nixos-base.nix
+    ../../modules/nixos/netconsole.nix
     ../../modules/nixos/senpi.nix
   ];
 
   config = {
     ndh.hostNixosBase.enable = true;
+
+    # Netconsole: stream kernel log to the darwin peer (bioskop) over UDP.
+    # virtio_net (the Tart/VZ NIC) is built into the kernel so the stream
+    # starts with the very first kernel messages.
+    ndh.netconsole = {
+      enable = true;
+      builtin = true;
+      serverIp = "192.168.1.129";
+      clientIp = "192.168.1.130";
+      nicModules = [ "virtio_net" ];
+      device = "eth0";
+    };
+    boot.kernelParams = [ "net.ifnames=0" ];
+    boot.kernelPatches = [
+      {
+        name = "netconsole-builtin";
+        patch = null;
+        extraConfig = ''
+          NETCONSOLE y
+          VIRTIO_NET y
+        '';
+      }
+    ];
+    boot.initrd.kernelModules = [
+      "virtio_net"
+      "netconsole"
+    ];
 
     # Enable x86_64-linux emulation for building kiwi (iMac8,1, Intel Core 2 Duo)
     boot.binfmt.emulatedSystems = [ "x86_64-linux" ];

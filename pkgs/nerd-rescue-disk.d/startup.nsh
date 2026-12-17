@@ -1,15 +1,20 @@
 echo -off
-# Runs by itself when the EFI shell starts; no typing needed (the shell's keyboard is US).
-# The UKI carries its own command line: do NOT pass arguments to it, they would replace it.
-# Nothing is written here: the logs this script used to write never reached the disk.
-for %v in fs0 fs1 fs2 fs3 fs4 fs5 fs6 fs7
-  if exist %v:\nixos-netboot.efi then
-    %v:
-    echo "nerd rescue: starting nixos-netboot.efi"
-    nixos-netboot.efi
-    echo "nerd rescue: the image returned to the shell"
-    goto done
-  endif
-endfor
-echo "nerd rescue: nixos-netboot.efi not found on fs0..fs7"
+# nerd rescue disk: drop into the EFI shell so the operator can launch the UKI
+# manually with the diagnostic parameters they need.
+#
+# The UKI carries its own command line; arguments passed on the shell line
+# REPLACE it, so include the netconsole params to keep the UDP stream:
+#
+#   fs0:
+#   nixos-netboot.efi console=tty0 earlyprintk=efi debug rd.debug rd.systemd.debug_shell ignore_loglevel loglevel=8 netconsole=6666@172.32.0.10/eth0,6666@172.32.0.1/ff:ff:ff:ff:ff:ff
+#   (example IPs: kiwi + bioskop, catalog.netplan netbootLink segment)
+#
+# (without arguments the UKI uses its embedded command line, which already
+#  includes the built-in netconsole stream.)
+echo "nerd rescue: EFI shell ready."
+echo "Launch the UKI manually, e.g.:"
+echo "  fs0:"
+echo "  nixos-netboot.efi"
+echo "Or with debug params (replaces the embedded cmdline):"
+echo "  nixos-netboot.efi console=tty0 earlyprintk=efi debug rd.debug rd.systemd.debug_shell ignore_loglevel loglevel=8 netconsole=6666@172.32.0.10/eth0,6666@172.32.0.1/ff:ff:ff:ff:ff:ff"
 :done

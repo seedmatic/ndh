@@ -135,7 +135,10 @@ policy through `modules/darwin/security.nix`; its existing operator-specific rul
   command line, so the boot file is a *UKI* (Unified Kernel Image): kernel + netboot ramdisk +
   cmdline in a single `.efi` (systemd-stub). No iPXE, no second DHCP round.
 * *Where it comes from.* `modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix` (flake output
-  `nixosConfigurations.kiwi-netboot`) imports nixpkgs' `netboot-minimal.nix` and bundles
+  `nixosConfigurations.kiwi-bringup`) is now the UKI served over TFTP (bringup system; the
+  store lives on the target's EROFS layers, so the UKI stays light). The previous
+  `nixosConfigurations.kiwi-netboot` (netboot-minimal, ~500 MB squashfs UKI) is
+  retained for reference but no longer served.
   `system.build.netbootRamdisk` into `system.build.uki`. nixos-generators' `*-efi` formats are disk
   images with an ESP (local boot) and ship no network bootloader, so they do not apply.
 * *Kernel params.* Same kernel line and defective-RAM `memmap=16K$0x7b160000` as the installed kiwi;

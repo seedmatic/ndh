@@ -12,6 +12,7 @@ in
   imports = [
     ../../modules/nixos/mcp-browser-forward.nix
     ../../modules/nixos/host-nixos-base.nix
+    ../../modules/nixos/netconsole.nix
     ../../modules/nixos/senpi.nix
   ];
 
@@ -20,6 +21,33 @@ in
       enable = true;
       enableStoreFreeze = true;
     };
+
+    # Netconsole: stream kernel log to the darwin peer (nikopol) over UDP.
+    # virtio_net (the Tart/VZ NIC) is built into the kernel so the stream
+    # starts with the very first kernel messages.
+    ndh.netconsole = {
+      enable = true;
+      builtin = true;
+      serverIp = "192.168.1.33";
+      clientIp = "192.168.1.34";
+      nicModules = [ "virtio_net" ];
+      device = "eth0";
+    };
+    boot.kernelParams = [ "net.ifnames=0" ];
+    boot.kernelPatches = [
+      {
+        name = "netconsole-builtin";
+        patch = null;
+        extraConfig = ''
+          NETCONSOLE y
+          VIRTIO_NET y
+        '';
+      }
+    ];
+    boot.initrd.kernelModules = [
+      "virtio_net"
+      "netconsole"
+    ];
 
     # Fabric link for the darwin.nikopol VM: a /30 on the home-LAN L2 so the VM
     # gets its OWN fabric address (172.16.25.2), distinct from vzhost.nikopol

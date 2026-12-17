@@ -12,6 +12,9 @@
   lib,
   hostPkgs,
   guestPkgs,
+  sopsNix,
+  # Path to nix-bash-trampoline.sh, forwarded to the erofs packer.
+  nixBashTrampoline,
   # ZFS pool + ESP label for the EXTERNAL bringup disk.
   # Distinct from the internal disk (pool "tank", ESP "kiwi-ESP") so the
   # external pool can be imported alongside / recreated later without a name
@@ -31,6 +34,7 @@ let
     system = "x86_64-linux";
     pkgs = guestPkgs;
     modules = [
+      sopsNix.nixosModules.sops
       ../../hosts/kiwi/nixos.nix
       ../../hosts/kiwi/hardware-configuration.nix
       {
@@ -40,6 +44,19 @@ let
     ];
   };
   installSystemPath = guestConfig.config.system.build.toplevel;
+
+  # EROFS layer image: pack the kiwi closure into a single read-only EROFS
+  # image on the host (aarch64), so it can be placed in the ZFS pool and
+  # mounted via loopback at boot (kiwi has one physical disk).
+  kiwiClosureInfo = hostPkgs.closureInfo { rootPaths = [ installSystemPath ]; };
+  kiwiErofsImage = import ./erofs-store-image.nix {
+    pkgs = hostPkgs;
+    lib = lib;
+    inherit nixBashTrampoline;
+    closureInfo = kiwiClosureInfo;
+    label = "nix-store";
+    name = "io.seedmatic.ndh-nix-store-erofs-kiwi";
+  };
 
   # Guest disko configuration (single disk, external pool + ESP).
   kiwiDiskoCfg = import ../../hosts/kiwi/disko.nix {
@@ -130,6 +147,7 @@ let
       "virtiofs"
       "ext4"
       "vfat"
+      "loop"
     ];
   };
 
@@ -174,6 +192,20 @@ let
       mount -t zfs ${poolName}/home /mnt/home
       mount -t zfs ${poolName}/nix /mnt/nix
       mount /dev/disk/by-partlabel/${espLabel} /mnt/boot
+
+      # EROFS layer (single image) stored in the pool and mounted via loopback.
+      mkdir -p /mnt/nix/.store-layers /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
+      modprobe loop || true
+      losetup -f /dev/vdb
+      LOOPDEV=$(losetup -j /dev/vdb | head -1 | cut -d: -f1)
+      [ -n "$LOOPDEV" ] || LOOPDEV=/dev/loop0
+      losetup "$LOOPDEV" /dev/vdb 2>/dev/null || true
+      mount -t erofs "$LOOPDEV" /mnt/nix/.ro-store -o ro
+      mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
+
+      # Persist the EROFS image as a file in the pool for runtime loopback mount.
+      dd if=/dev/vdb of=/mnt/nix/.store-layers/store.img bs=4M status=progress conv=fsync
+
       # Register the closure in the target Nix database.
       nix-store --option build-users-group "" --load-db < ${closureInfo}/registration
 
@@ -193,6 +225,9 @@ let
         echo "[kiwi] resumed"
       fi
 
+      umount /mnt/nix/store || true
+      umount /mnt/nix/.ro-store || true
+      losetup -d /dev/loop0 2>/dev/null || true
       umount /mnt/boot || true
       umount /mnt/nix || true
       umount /mnt/home || true
@@ -221,6 +256,9 @@ let
             QEMU_OPTS+=" -device virtconsole,chardev=shell-sock,name=shell"
             QEMU_OPTS+=" -fsdev local,id=fsdev-xchg,path=$PWD/xchg,security_model=none"
             QEMU_OPTS+=" -device virtio-9p-pci,fsdev=fsdev-xchg,mount_tag=xchg"
+            # EROFS layer image as a second virtio drive (raw). In the guest it
+            # appears as /dev/vdb; the install script copies it into the pool.
+            QEMU_OPTS+=" -drive file=${kiwiErofsImage},if=virtio,format=raw,readonly=on"
           '';
           postVM = ''
             echo "postVM done; disk exists:"
