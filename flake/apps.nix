@@ -404,13 +404,14 @@ forAllSystems (
       "kiwi-rescue-disk" = {
         type = "app";
         program = "${
-          (import ../pkgs/nerd-rescue-disk.d {
+          (import ../pkgs/rescue-disk.d {
             pkgs = pkgsForDarwin;
             pkgsLinux = pkgsFor { system = "x86_64-linux"; };
             uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
+            hostName = "kiwi";
           }).writer
-        }/bin/nerd-rescue-disk";
-        meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/nerd-rescue-disk.d/";
+        }/bin/kiwi-rescue-disk";
+        meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk.d/";
       };
     }
     // builtins.foldl' (
@@ -425,13 +426,14 @@ forAllSystems (
         "${mainName}-rescue-disk" = {
           type = "app";
           program = "${
-            (import ../pkgs/nerd-rescue-disk.d {
+            (import ../pkgs/rescue-disk.d {
               pkgs = pkgsForDarwin;
               pkgsLinux = pkgsFor { system = "${targetArch}-linux"; };
               uki = self.nixosConfigurations."${mainName}-bringup".config.system.build.uki;
+              hostName = mainName;
             }).writer
-          }/bin/nerd-rescue-disk";
-          meta.description = "Write ${mainName}'s USB rescue disk (EFI shell + ${mainName}-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/nerd-rescue-disk.d/";
+          }/bin/${mainName}-rescue-disk";
+          meta.description = "Write ${mainName}'s USB rescue disk (EFI shell + ${mainName}-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk.d/";
         };
       }
     ) { } (builtins.attrNames hostCatalog)

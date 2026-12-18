@@ -1291,10 +1291,11 @@ rec {
             let
               pkgsLinux = pkgsFor { system = "aarch64-linux"; };
             in
-            (import ../pkgs/nerd-rescue-disk.d {
+            (import ../pkgs/rescue-disk.d {
               pkgs = pkgsLinux;
               inherit pkgsLinux;
               uki = self.nixosConfigurations.bioskop-bringup.config.system.build.uki;
+              hostName = "bioskop";
             }).content;
         };
       # The rescue disk's file tree, buildable on the target itself (kiwi) from a pushed revision.
@@ -1302,10 +1303,11 @@ rec {
         let
           pkgsLinux = pkgsFor { system = "x86_64-linux"; };
         in
-        (import ../pkgs/nerd-rescue-disk.d {
+        (import ../pkgs/rescue-disk.d {
           pkgs = pkgsLinux;
           inherit pkgsLinux;
           uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
+          hostName = "kiwi";
         }).content;
     };
 
