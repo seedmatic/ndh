@@ -22,7 +22,7 @@
     ./hardware-configuration.nix
     ../../modules/nixos/sudo.nix
     ../../modules/nixos/netconsole.nix
-    ../../modules/nixos/erofs-store-mount.nix
+    ../../modules/nixos/erofs-store-mount-single.nix
   ];
 
   config =
@@ -31,10 +31,6 @@
       espLabel = config.kiwi.espLabel;
     in
     {
-      # kiwi has a single physical disk: store the EROFS layer as a file in
-      # the ZFS pool and mount it via loopback (see erofs-store-mount.nix).
-      ndh.erofsStore.storageMode = "loop";
-
       system.stateVersion = "26.11";
 
       boot = {
@@ -48,16 +44,10 @@
 
         # Netconsole built into the kernel so the stage-1 log stream starts
         # with the very first kernel messages (before initrd module loading).
-        kernelPatches = [
-          {
-            name = "netconsole-builtin";
-            patch = null;
-            extraConfig = ''
-              NETCONSOLE y
-              SKY2 y
-            '';
-          }
-        ];
+        # Netconsole and the NIC driver (sky2) are loaded as modules in initrd.
+        # Builtin kernelPatches were removed: they triggered 'unused option:
+        # NETCONSOLE_DYNAMIC' in the kernel config validation (nixpkgs bug
+        # for kernel 6.12.121).
 
         # Console VGA uniquement (pas de port série sur l'iMac8,1).
         # efifb fournit un framebuffer précoce pour voir les messages kernel/initrd.
@@ -89,6 +79,7 @@
         initrd = {
           kernelModules = [
             "sky2"
+            "virtio_net"
             "zfs"
             # efifb is built-in (CONFIG_FB_EFI=y), no module to load.
             "netconsole"

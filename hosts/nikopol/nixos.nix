@@ -34,16 +34,9 @@ in
       device = "eth0";
     };
     boot.kernelParams = [ "net.ifnames=0" ];
-    boot.kernelPatches = [
-      {
-        name = "netconsole-builtin";
-        patch = null;
-        extraConfig = ''
-          NETCONSOLE y
-          VIRTIO_NET y
-        '';
-      }
-    ];
+    # virtio_net is loaded as a module in initrd (see netconsole.nix).
+    # (Builtin kernelPatches were removed to avoid kernel config validation
+    # issues; the driver loads in initrd instead.)
     boot.initrd.kernelModules = [
       "virtio_net"
       "netconsole"

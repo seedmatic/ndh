@@ -101,7 +101,6 @@ in
       notOwn = lib.filter (name: !(configOf name).ndh.hostKey.own) catalog;
       generic = [
         "nerd-runtime"
-        "nerd-nixos"
       ];
       baked =
         name:

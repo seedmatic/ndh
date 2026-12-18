@@ -35,6 +35,11 @@ in
                 ];
               };
             };
+            # Pre-built EROFS layer (single image, kiwi is standalone). Stored as
+            # a ZFS volume (zvol) in the pool so it lives alongside the data and
+            # appears as a block device (/dev/zvol/...), compatible with the
+            # store-freeze initrd (mount by label). The build script dd's the
+            # image into it.
             zfs = {
               size = "100%";
               content = {
@@ -75,6 +80,12 @@ in
               mountpoint = "legacy";
               compression = "zstd";
             };
+          };
+          "nix-store" = {
+            type = "zfs_volume";
+            size = "4G";
+            # Created empty by disko; the build script dd's the pre-built EROFS
+            # image into /dev/zvol/${poolName}/nix-store.
           };
         };
       };

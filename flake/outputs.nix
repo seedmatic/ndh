@@ -1254,7 +1254,7 @@ rec {
             }).diskImages;
           # aarch64 equivalent rescue disk: bringup UKI of the host (bioskop-bringup),
           # not the generic nerd config. EROFS layers live on the target disk.
-          nerd-rescue-disk-content =
+          bioskop-rescue-disk-content =
             let
               pkgsLinux = pkgsFor { system = "aarch64-linux"; };
             in
@@ -1265,7 +1265,7 @@ rec {
             }).content;
         };
       # The rescue disk's file tree, buildable on the target itself (kiwi) from a pushed revision.
-      x86_64-linux.nerd-rescue-disk-content =
+      x86_64-linux.kiwi-rescue-disk-content =
         let
           pkgsLinux = pkgsFor { system = "x86_64-linux"; };
         in
@@ -1464,7 +1464,6 @@ rec {
           kiwiNetconsole
         ];
       };
-      nerd-nixos = merged."${anyMainName}-bringup";
       # The same placeholder host in FULL mode — the fleet-generic runtime
       # whose closure is the stack's middle EROFS layer.  Exposed so it can be
       # built and inspected on its own; the image build gets it from

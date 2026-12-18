@@ -193,18 +193,12 @@ let
       mount -t zfs ${poolName}/nix /mnt/nix
       mount /dev/disk/by-partlabel/${espLabel} /mnt/boot
 
-      # EROFS layer (single image) stored in the pool and mounted via loopback.
-      mkdir -p /mnt/nix/.store-layers /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
-      modprobe loop || true
-      losetup -f /dev/vdb
-      LOOPDEV=$(losetup -j /dev/vdb | head -1 | cut -d: -f1)
-      [ -n "$LOOPDEV" ] || LOOPDEV=/dev/loop0
-      losetup "$LOOPDEV" /dev/vdb 2>/dev/null || true
-      mount -t erofs "$LOOPDEV" /mnt/nix/.ro-store -o ro
+      # EROFS layer (single image) stored as a ZFS volume (zvol) in the pool.
+      # dd the pre-built image into the zvol, then mount it by zvol device.
+      dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M status=progress conv=fsync
+      mkdir -p /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
+      mount -t erofs /dev/zvol/${poolName}/nix-store /mnt/nix/.ro-store -o ro
       mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
-
-      # Persist the EROFS image as a file in the pool for runtime loopback mount.
-      dd if=/dev/vdb of=/mnt/nix/.store-layers/store.img bs=4M status=progress conv=fsync
 
       # Register the closure in the target Nix database.
       nix-store --option build-users-group "" --load-db < ${closureInfo}/registration
@@ -227,7 +221,6 @@ let
 
       umount /mnt/nix/store || true
       umount /mnt/nix/.ro-store || true
-      losetup -d /dev/loop0 2>/dev/null || true
       umount /mnt/boot || true
       umount /mnt/nix || true
       umount /mnt/home || true
