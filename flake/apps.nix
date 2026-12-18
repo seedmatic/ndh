@@ -396,6 +396,18 @@ forAllSystems (
   // baremetalLinkApps
   // incusClusterJoinApps
   # An operator seat tool, darwin only: the one definition is bioskop's ndh.incusClusterCert.package.
+  // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin" || system == "aarch64-linux") (
+    let
+      pkgsHost = if system == "aarch64-darwin" then pkgsForDarwin else pkgsFor { system = system; };
+    in
+    {
+      "kiwi-qemu" = {
+        type = "app";
+        program = "${(import ../pkgs/kiwi-qemu.d { pkgs = pkgsHost; })}/bin/kiwi-qemu";
+        meta.description = "Run kiwi's bootstrap in qemu-system-x86_64 (TCG + OVMF) against a USB disk or raw image — <disk: /dev/diskN | image.raw>";
+      };
+    }
+  )
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") (
     # Per-host rescue disk: the UKI is now the target host's bringup (not a
     # generic nerd config), so the writer must be given the host it targets.
@@ -412,13 +424,6 @@ forAllSystems (
           }).writer
         }/bin/kiwi-rescue-disk";
         meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk.d/";
-      };
-    }
-    // {
-      "kiwi-qemu" = {
-        type = "app";
-        program = "${(import ../pkgs/kiwi-qemu.d { pkgs = pkgsForDarwin; })}/bin/kiwi-qemu";
-        meta.description = "Run kiwi's bootstrap in qemu-system-x86_64 (TCG + OVMF) against a USB disk or raw image — <disk: /dev/diskN | image.raw>";
       };
     }
     // builtins.foldl' (
