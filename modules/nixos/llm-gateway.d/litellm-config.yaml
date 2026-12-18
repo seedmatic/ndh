@@ -103,6 +103,7 @@ model_list:
       api_key: os.environ/OPENCODE_API_KEY
 
 @AIKEY_MODELS@
+@COPILOT_MODELS@
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   trusted_proxy_ranges: []
