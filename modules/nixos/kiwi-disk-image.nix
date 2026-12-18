@@ -21,6 +21,9 @@
   # collision.
   poolName ? "kiwi",
   espLabel ? "kiwi-ESP-ext",
+  # Extra NixOS modules appended to the guest system (e.g. netconsole,
+  # cross-kernel override).  Defaults to none.
+  extraModules ? [ ],
   diskSizeMiB ? 8192,
   memSize ? 4096,
   vmCpuCores ? 4,
@@ -41,7 +44,8 @@ let
         config.kiwi.poolName = poolName;
         config.kiwi.espLabel = espLabel;
       }
-    ];
+    ]
+    ++ extraModules;
   };
   installSystemPath = guestConfig.config.system.build.toplevel;
 
@@ -172,8 +176,11 @@ let
         setsid ${guestPkgs.bashInteractive}/bin/bash -c 'exec bash <> /dev/hvc0 >&0 2>&1' &
       fi
 
-      # udev: disko resolves partitions via /dev/disk/by-partlabel.
-      mkdir -p /etc/udev /dev/.mdadm
+      # udev: disko resolves partitions via /dev/disk/by-partlabel, and zvol_wait
+      # (called by disko during format) needs /dev/zvol/... symlinks, which are
+      # created by zfs's udev rules.  Install them before starting udevd.
+      mkdir -p /etc/udev /etc/udev/rules.d /dev/.mdadm
+      cp ${guestPkgs.zfs}/lib/udev/rules.d/*.rules /etc/udev/rules.d/ 2>/dev/null || true
       ${guestPkgs.systemd}/lib/systemd/systemd-udevd --daemon
       # ZFS kernel module.
       modprobe zfs || ${guestPkgs.kmod}/bin/modprobe zfs || true
