@@ -28,8 +28,8 @@ in
     ndh.netconsole = {
       enable = true;
       builtin = true;
-      serverIp = "192.168.1.33";
-      clientIp = "192.168.1.34";
+      serverIp = ndh.context.catalog.netplan.lan.hosts.nikopol.ip;
+      clientIp = ndh.context.catalog.netplan.lan.hosts.nikopol-nixos.ip;
       nicModules = [ "virtio_net" ];
       device = "eth0";
     };

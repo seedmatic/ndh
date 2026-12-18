@@ -93,6 +93,8 @@ let
       builtin = true;
       serverIp = catalogData.netplan.lan.hosts.bioskop.ip;
       clientIp = catalogData.netplan.lan.hosts.kiwi.ip;
+      device = "eth0";
+      nicModules = [ "sky2" ];
     };
   };
 

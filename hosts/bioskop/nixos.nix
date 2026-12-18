@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  ndh,
   ...
 }:
 {
@@ -21,8 +22,8 @@
     ndh.netconsole = {
       enable = true;
       builtin = true;
-      serverIp = "192.168.1.129";
-      clientIp = "192.168.1.130";
+      serverIp = ndh.context.catalog.netplan.lan.hosts.bioskop.ip;
+      clientIp = ndh.context.catalog.netplan.lan.hosts.bioskop-nixos.ip;
       nicModules = [ "virtio_net" ];
       device = "eth0";
     };

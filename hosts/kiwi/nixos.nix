@@ -54,6 +54,7 @@
         # netconsole (ndh.netconsole, activé dans flake/outputs.nix) renvoie le journal noyau vers bioskop.
         kernelParams = [
           "tsc=unstable"
+          "net.ifnames=0"
           "console=tty0"
           "earlyprintk=efi"
           "zfs.zfs_arc_max=67108864"
