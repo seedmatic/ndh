@@ -20,11 +20,8 @@ in
     "net.ifnames=0"
   ];
 
-  ndh.netconsole.nicModules = [ "sky2" ];
-
-  # sky2 is loaded as a module in initrd (see netconsole.nix nicModules).
-  # (Builtin kernelPatches were removed to avoid kernel config validation
-  # issues; the driver loads in initrd instead.)
+  # sky2 and netconsole are now built into the kernel (see netconsole.nix kernelPatches);
+  # no NIC modules to load in initrd.
 
   boot.initrd.network.enable = true;
   boot.initrd.network.ssh = {

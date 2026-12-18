@@ -38,8 +38,7 @@ in
     # (Builtin kernelPatches were removed to avoid kernel config validation
     # issues; the driver loads in initrd instead.)
     boot.initrd.kernelModules = [
-      "virtio_net"
-      "netconsole"
+      # virtio_net / netconsole are now built into the kernel.
     ];
 
     # Fabric link for the darwin.nikopol VM: a /30 on the home-LAN L2 so the VM

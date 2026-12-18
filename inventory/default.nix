@@ -24,7 +24,10 @@
           manager = "nix-darwin";
         };
         builder = {
-          systems = [ "aarch64-linux" ];
+          systems = [
+            "aarch64-linux"
+            "x86_64-linux"
+          ];
           maxJobs = 8;
           protocol = "ssh-ng";
           vmCpuCores = 8;

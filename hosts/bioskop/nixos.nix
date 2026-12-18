@@ -32,8 +32,7 @@
     # (Builtin kernelPatches were removed to avoid kernel config validation
     # issues; the driver loads in initrd instead.)
     boot.initrd.kernelModules = [
-      "virtio_net"
-      "netconsole"
+      # virtio_net / netconsole are now built into the kernel.
     ];
 
     # Enable x86_64-linux emulation for building kiwi (iMac8,1, Intel Core 2 Duo)

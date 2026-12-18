@@ -40,9 +40,22 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    boot.initrd.kernelModules = cfg.nicModules ++ [
+    # Link the NIC drivers and netconsole statically into the kernel so the
+    # stage-1 stream works without module loading (NETCONSOLE_DYNAMIC stays off).
+    boot.kernelPatches = [
+      {
+        name = "ndh-netconsole-builtin";
+        patch = null;
+        extraConfig = ''
+          NETCONSOLE y
+          VIRTIO_NET y
+          SKY2 y
+        '';
+      }
+    ];
+    # Only load helper modules in initrd when the drivers are NOT built in.
+    boot.initrd.kernelModules = lib.optionals (!cfg.builtin) (cfg.nicModules ++ [ "netconsole" ]) ++ [
       "configfs"
-      "netconsole"
     ];
     boot.kernelParams = [
       "ignore_loglevel"

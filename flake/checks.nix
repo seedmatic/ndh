@@ -1904,7 +1904,7 @@ in
       map (m: m.hostName) c.ndh.builderSets.metalspace == [ "nix-store.bioskop-nixos" ]
       &&
         c.environment.etc."nix/machines.metalspace".text
-        == "ssh-ng://nix-store.bioskop-nixos aarch64-linux - 6 10 big-parallel,nixos-test,kvm - -\n"
+        == "ssh-ng://nix-store.bioskop-nixos aarch64-linux,x86_64-linux - 6 10 big-parallel,nixos-test,kvm - -\n"
     ) "metalspace: the own guest only, for Linux";
     assert lib.assertMsg (
       !(lib.any (m: m.hostName == "nix-store.bioskop") entries) && !(aliasOf mac "bioskop")

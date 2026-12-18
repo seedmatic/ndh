@@ -79,11 +79,9 @@
         # Modules initrd
         initrd = {
           kernelModules = [
-            "sky2"
-            "virtio_net"
             "zfs"
             # efifb is built-in (CONFIG_FB_EFI=y), no module to load.
-            "netconsole"
+            # sky2 / virtio_net / netconsole are now built into the kernel.
           ];
           supportedFilesystems = [ "zfs" ];
 
