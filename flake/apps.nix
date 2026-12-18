@@ -414,6 +414,13 @@ forAllSystems (
         meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk.d/";
       };
     }
+    // {
+      "kiwi-qemu" = {
+        type = "app";
+        program = "${(import ../pkgs/kiwi-qemu.d { pkgs = pkgsForDarwin; })}/bin/kiwi-qemu";
+        meta.description = "Run kiwi's bootstrap in qemu-system-x86_64 (TCG + OVMF) against a USB disk or raw image — <disk: /dev/diskN | image.raw>";
+      };
+    }
     // builtins.foldl' (
       acc: hostName:
       let

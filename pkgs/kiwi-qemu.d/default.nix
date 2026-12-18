@@ -1,0 +1,37 @@
+# Operator-side tool: run kiwi's bootstrap in qemu-system-x86_64 (TCG) with OVMF,
+# against a USB rescue disk or a raw disk image.  Usage: kiwi-qemu /dev/diskN
+{
+  pkgs,
+}:
+pkgs.writeShellApplication {
+  name = "kiwi-qemu";
+  runtimeInputs = [ pkgs.qemu ];
+  text = ''
+    set -euo pipefail
+
+    OVMF="${pkgs.OVMF.fd}/FV"
+    disk="''${1:-}"
+
+    if [[ -z "$disk" ]]; then
+      echo "usage: kiwi-qemu /dev/diskN | <image.raw>" >&2
+      exit 2
+    fi
+
+    # Work on a copy of the VARS template so the firmware NVRAM persists across runs.
+    vars="$(mktemp -t kiwi-qemu-vars.XXXXXX.fd)"
+    trap 'rm -f "$vars"' EXIT
+    cp "${pkgs.OVMF.fd}/FV/QEMU_VARS.fd" "$vars"
+
+    exec qemu-system-x86_64 \
+      -machine q35,accel=tcg \
+      -cpu qemu64 \
+      -m 2048 \
+      -smp 2 \
+      -drive if=pflash,format=raw,readonly=on,file="$OVMF/QEMU_EFI.fd" \
+      -drive if=pflash,format=raw,file="$vars" \
+      -drive file="$disk",format=raw,if=virtio,cache=unsafe \
+      -vga std \
+      -display cocoa \
+      -netdev user,id=net0 -device virtio-net-pci,netdev=net0
+  '';
+}
