@@ -16,11 +16,13 @@
 47a5c862f71e0ac118c90d3a54319415a3bfd59f9c66b71e70fcdcd486a2f73a python3.13-pycryptodomex-3.23.0/lib/python3.13/site-packages/Cryptodome/SelfTest/Protocol/__pycache__/test_ecdh.cpython-313.pyc
 56c6fb97682d1ff6a5a7800f437b5d07c8f1e07a173bdb8425abbaeb92ca6d14 python3.13-pycryptodomex-3.23.0/lib/python3.13/site-packages/Cryptodome/SelfTest/PublicKey/test_import_RSA.py
 6a4477fb7fcf365800f4f575c019001090545d73c91e357ddea8ead32af31da7 gnutls-3.8.13-bin/bin/gnutls-cli
+b89aa47a7df1febde808341488ae7fcca9ba70922d46a3c71ffb4f811a96345a gnutls-3.8.14/lib/libgnutls.so.30.43.0
 73b4fd3ca1b32bb740fdb824c194a91e0d4d20766b1c1d93f97e740ebd0922c9 python3.13-pycryptodomex-3.23.0/lib/python3.13/site-packages/Cryptodome/SelfTest/Protocol/__pycache__/test_ecdh.cpython-313.opt-1.pyc
 76a427ac86e5f5eb35255b0fa4d8a32a2f74297ade810ec9c16d148cdcb8edbb python3.13-pycryptodomex-3.23.0/lib/python3.13/site-packages/Cryptodome/SelfTest/PublicKey/test_import_ECC.py
 7e3a07e9e8f370eb5e5b3198017118d05aaa5bc73ae09da3a417aa380ca1507c source/nixos/tests/common/acme/server/acme.test.key.pem
 814a73e184c15a70cf859070972c1ee07b00bf5e77d7e29d2e79790399474235 python3.13-python-ldap-3.4.5/lib/python3.13/site-packages/slapdtest/certs/client.key
 82cd0e4da357ba6cad7db9a6a459f1543f2f26be005240048365b51a982ffc6e tpm2-tss-4.2.0/lib/libtss2-fapi.so.1.0.0
+9c9f16593527f0a9d67d1465aaa1f8044de7d4a6db8c061b322f64f71f24b88b tpm2-tss-4.2.2/lib/libtss2-fapi.so.1.0.0
 89bc7b9447d4ff78e053d7d7d3b9c3144bd42395aabc053d358bbb4f011de45c source/pkgs/by-name/re/replace-secret/test/expected_long_output
 8cc68e14d0cfee6016f797688acf2e75efff54645b2ee177c9126a71ae9be6ca source/nixos/tests/common/acme/server/ca.key.pem
 9105ac4b8e0589c3cb0e518e3b70f4ccc623dcf0b34491d70d34c6df17ccb1b1 source/nixos/tests/rkvm/key.pem
@@ -50,3 +52,6 @@ f9a310cb9fd062c61d67e93b8d261a8fa5af135469ce1a2974879a221236ea7d python3.13-pycr
 b228745c7e100b5ac0360fdcb715718552d3886b644bad348a38b05acdad561f gnutls-3.8.13/lib/libgnutls.so.30.42.0
 5955e5c41731e21d3355684110ed23e95377bdff9ffea92a4af43b7cbfffc8f9 age-1.3.2/bin/age-keygen
 0f4cd5595957aa3af63b72f02de90b5edfe981bdbfc145c5068dbc194ba678e0 tpm2-tss-4.2.0/lib/libtss2-fapi.so.1.0.0
+1172c6d0b42fa0b00bfc5158431a83307763976317af7eb685959c4384b647dd source/nixos/tests/syncthing/test-nodes/c/key.pem
+c65f89f17dae4ee777a26ea937e9ec6419018112f9088fa3ae73e8f119b3d089 source/nixos/tests/syncthing/test-nodes/b/key.pem
+d85303411fd2dc50c38a048e8e20245ec311ed9a227cc099adc8a80ea54db3c6 source/nixos/tests/syncthing/test-nodes/a/key.pem

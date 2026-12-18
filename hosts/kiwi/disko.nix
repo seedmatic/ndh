@@ -83,7 +83,7 @@ in
           };
           "nix-store" = {
             type = "zfs_volume";
-            size = "4G";
+            size = "8G";
             # Created empty by disko; the build script dd's the pre-built EROFS
             # image into /dev/zvol/${poolName}/nix-store.
           };

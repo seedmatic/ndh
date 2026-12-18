@@ -131,6 +131,9 @@
         "pkg-group": "keyhole",
         "outputs": "all"
       },
+      "qemu": {
+        "pkg-path": "qemu"
+      },
       "remake": {
         "pkg-path": "remake"
       },
@@ -2942,6 +2945,100 @@
       "priority": 5
     },
     {
+      "attr_path": "qemu",
+      "broken": false,
+      "derivation": "/nix/store/0j4ir7d82r8qqhf0a2chn22qdzsn53f1-qemu-11.1.2.drv",
+      "description": "Generic and open source machine emulator and virtualizer",
+      "install_id": "qemu",
+      "license": "GPL-2.0-or-later",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
+      "name": "qemu-11.1.2",
+      "pname": "qemu",
+      "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
+      "rev_count": 1124497,
+      "rev_date": "2026-11-19T10:51:41Z",
+      "scrape_date": "2026-11-21T05:47:34.621437Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "11.1.2",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "doc": "/nix/store/8i1yvf4q0dd6mz0pax8g2cc9240hybsn-qemu-11.1.2-doc",
+        "out": "/nix/store/j1xwm3p5zr4sia2glsp8r2ilpvp4h5cd-qemu-11.1.2"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "qemu",
+      "broken": false,
+      "derivation": "/nix/store/5bjasgrrrm79qmy4kih6i4wr95hn02d8-qemu-11.1.2.drv",
+      "description": "Generic and open source machine emulator and virtualizer",
+      "install_id": "qemu",
+      "license": "GPL-2.0-or-later",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
+      "name": "qemu-11.1.2",
+      "pname": "qemu",
+      "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
+      "rev_count": 1124497,
+      "rev_date": "2026-11-19T10:51:41Z",
+      "scrape_date": "2026-11-21T06:14:30.599310Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "11.1.2",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/qmdpfnz3k8bg2jf5z2skv6ijif1048nw-qemu-11.1.2-debug",
+        "doc": "/nix/store/l0krk46b49zjc8w02gf22qyshnppkc99-qemu-11.1.2-doc",
+        "ga": "/nix/store/xbz1x7c7bb6gnq0vd65h522avsgmcpk2-qemu-11.1.2-ga",
+        "out": "/nix/store/3ws51731frkfavywnq9jl7aih99y8mzx-qemu-11.1.2"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "qemu",
+      "broken": false,
+      "derivation": "/nix/store/58bn0lfd6nbbh6qzzcgrqqxzlksviw6y-qemu-11.1.2.drv",
+      "description": "Generic and open source machine emulator and virtualizer",
+      "install_id": "qemu",
+      "license": "GPL-2.0-or-later",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
+      "name": "qemu-11.1.2",
+      "pname": "qemu",
+      "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
+      "rev_count": 1124497,
+      "rev_date": "2026-11-19T10:51:41Z",
+      "scrape_date": "2026-11-21T06:43:09.580049Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "11.1.2",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/0iq13clr3d69x8snbyjqmhzsw6qpfslm-qemu-11.1.2-debug",
+        "doc": "/nix/store/vcnqfapg4k2sxvvxy4ckyi1wr377qj0x-qemu-11.1.2-doc",
+        "ga": "/nix/store/iaqzvsfw1ym20phpq571s36yxz18x8i9-qemu-11.1.2-ga",
+        "out": "/nix/store/9ip8kp9szyl3anx280wwh43z8zjjczh5-qemu-11.1.2"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
       "attr_path": "remake",
       "broken": false,
       "derivation": "/nix/store/h4dh5h6dvpzg4m23h76q0jjjkpjz0dc5-remake-4.3+dbg-1.6.drv",
@@ -3910,6 +4007,9 @@
         },
         "nixos-rebuild-ng": {
           "pkg-path": "nixos-rebuild-ng"
+        },
+        "pudb": {
+          "pkg-path": "python314Packages.pudb"
         },
         "remake": {
           "pkg-path": "remake"

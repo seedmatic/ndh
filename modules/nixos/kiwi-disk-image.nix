@@ -21,12 +21,19 @@
   # collision.
   poolName ? "kiwi",
   espLabel ? "kiwi-ESP-ext",
-  diskSizeMiB ? 8192,
+  # Extra NixOS modules appended to the guest system (e.g. netconsole,
+  # cross-kernel override).  Defaults to none.
+  extraModules ? [ ],
+  # Disable sops secret installation during the build (the host key is not
+  # available in the build VM); secrets are installed at first boot.
+  disableSopsDuringBuild ? true,
+  diskSizeMiB ? 16384,
   memSize ? 4096,
   vmCpuCores ? 4,
   name ? "kiwi-disk-image",
   hostLabel ? "kiwi",
   pauseAfterInstall ? false,
+  shellBoot ? false,
 }:
 let
   # Guest system configuration for the external bringup disk.
@@ -41,7 +48,8 @@ let
         config.kiwi.poolName = poolName;
         config.kiwi.espLabel = espLabel;
       }
-    ];
+    ]
+    ++ extraModules;
   };
   installSystemPath = guestConfig.config.system.build.toplevel;
 
@@ -108,6 +116,15 @@ let
     kmod
     systemd
     util-linux
+    # Monitoring / debugging tools for the operator in the guest (socat on the
+    # host connects to shell.sock for the debug shell).
+    htop
+    iftop
+    iotop
+    nload
+    tcpdump
+    strace
+    lsof
   ];
   tools = lib.makeBinPath (toolsPackages ++ [ guestConfig.config.system.build.nixos-install ]);
   nixosInstallExe = "${guestConfig.config.system.build.nixos-install}/bin/nixos-install";
@@ -167,13 +184,18 @@ let
       mkdir -p /tmp/xchg
       mount -t 9p -o trans=virtio xchg /tmp/xchg 2>/dev/null || true
 
-      # Debug shell on /dev/hvc0 (connect: socat UNIX-CONNECT:.../shell.sock).
+      # Interactive debug shell on /dev/hvc0 (connect: socat UNIX-CONNECT:.../shell.sock).
+      # Force interactive mode (-i) and pass the tool PATH so readline/editing
+      # and the monitoring tools (htop, iftop, ...) are available.
       if [ -c /dev/hvc0 ]; then
-        setsid ${guestPkgs.bashInteractive}/bin/bash -c 'exec bash <> /dev/hvc0 >&0 2>&1' &
+        setsid env PATH="${tools}:$PATH" ${guestPkgs.bashInteractive}/bin/bash -i <> /dev/hvc0 >&0 2>&1 &
       fi
 
-      # udev: disko resolves partitions via /dev/disk/by-partlabel.
-      mkdir -p /etc/udev /dev/.mdadm
+      # udev: disko resolves partitions via /dev/disk/by-partlabel, and zvol_wait
+      # (called by disko during format) needs /dev/zvol/... symlinks, which are
+      # created by zfs's udev rules.  Install them before starting udevd.
+      mkdir -p /etc/udev /etc/udev/rules.d /dev/.mdadm
+      cp ${guestPkgs.zfs}/lib/udev/rules.d/*.rules /etc/udev/rules.d/ 2>/dev/null || true
       ${guestPkgs.systemd}/lib/systemd/systemd-udevd --daemon
       # ZFS kernel module.
       modprobe zfs || ${guestPkgs.kmod}/bin/modprobe zfs || true
@@ -195,8 +217,8 @@ let
 
       # EROFS layer (single image) stored as a ZFS volume (zvol) in the pool.
       # dd the pre-built image into the zvol, then mount it by zvol device.
-      dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M status=progress conv=fsync
-      mkdir -p /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
+      dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M conv=fsync,sparsestatus=progress
+      mkdir -p /mnt/nix/store /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
       mount -t erofs /dev/zvol/${poolName}/nix-store /mnt/nix/.ro-store -o ro
       mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
 
@@ -210,6 +232,24 @@ let
         --no-root-password \
         --substituters "" \
         --no-channel-copy
+
+      # Shell boot (debug): replace BOOTX64.EFI with edk2-uefi-shell so
+      # OVMF lands in the shell; systemd-boot is preserved as systemd-bootx64.efi.
+      ${
+        if shellBoot then
+          ''
+            if [ -f /mnt/boot/EFI/BOOT/BOOTX64.EFI ]; then
+              cp /mnt/boot/EFI/BOOT/BOOTX64.EFI /mnt/boot/EFI/BOOT/systemd-bootx64.efi
+            fi
+            mkdir -p /mnt/boot/EFI/BOOT
+            cp ${guestPkgs.edk2-uefi-shell}/shell.efi /mnt/boot/EFI/BOOT/BOOTX64.EFI
+            printf 'echo "kiwi debug: EFI shell ready. Type help for commands."\n' > /mnt/boot/startup.nsh
+            echo "[kiwi] Shell boot enabled: BOOTX64.EFI replaced with edk2-uefi-shell"
+          ''
+        else
+          ""
+      }
+
 
       # Optional inspection pause (debug shell still attached via hvc0).
       if [ "$pause_after_install" = "true" ]; then

@@ -90,12 +90,27 @@ let
   kiwiNetconsole = {
     ndh.netconsole = {
       enable = true;
-      builtin = true;
+      builtin = false;
       serverIp = catalogData.netplan.lan.hosts.bioskop.ip;
       clientIp = catalogData.netplan.lan.hosts.kiwi.ip;
       device = "eth0";
       nicModules = [ "sky2" ];
     };
+  };
+
+  # Cross-compiled kiwi kernel (aarch64 build platform, no TCG) reused by the
+  # kiwi NixOS configs below so UKI/rescue-disk-image/system builds don't recompile
+  # the kernel under QEMU TCG.
+  kiwiCrossKernel = self.packages.aarch64-linux.kiwi-kernel-cross;
+  kiwiCrossKernelModule = { pkgs, lib, ... }: {
+    boot.kernelPatches = lib.mkForce [ ];
+    boot.kernelPackages = lib.mkForce (
+      pkgs.linuxPackages_6_12.extend (
+        self: super: {
+          kernel = kiwiCrossKernel;
+        }
+      )
+    );
   };
 
   catalogData = import ../catalog/default.nix {
@@ -1253,28 +1268,78 @@ rec {
               nixBashTrampoline = ndhNixBashTrampolineLinux;
               poolName = "kiwi";
               espLabel = "kiwi-ESP-ext";
+              shellBoot = true;
+              extraModules = [
+                {
+                  system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
+                }
+                {
+                  kiwi.qemuDebug = true;
+                }
+              ];
             }).diskImages;
+          # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
+          # kiwi on its internal disk.  Same build machinery as the external
+          # image above, just a different pool/ESP.
+          kiwi-disk-image-internal =
+            (import ../modules/nixos/kiwi-disk-image.nix {
+              lib = nixpkgs.lib;
+              hostPkgs = pkgsFor { system = "aarch64-linux"; };
+              guestPkgs = pkgsFor { system = "x86_64-linux"; };
+              sopsNix = inputs.sops-nix;
+              nixBashTrampoline = ndhNixBashTrampolineLinux;
+              poolName = "tank";
+              espLabel = "kiwi-ESP";
+              name = "kiwi-disk-image-internal";
+              shellBoot = true;
+              extraModules = [
+                {
+                  system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
+                }
+                {
+                  kiwi.qemuDebug = true;
+                }
+              ];
+            }).diskImages;
+          # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
+          # aarch64-linux builder with pkgsCross.gnu64 — avoids QEMU TCG.
+          # Build: nix build .#kiwi-kernel-cross
+          kiwi-kernel-cross =
+            let
+              crossPkgs = (pkgsFor { system = "aarch64-linux"; }).pkgsCross.gnu64;
+            in
+            crossPkgs.linuxPackages_6_12.kernel.override (o: {
+              kernelPatches = (o.kernelPatches or [ ]) ++ [
+                {
+                  name = "ndh-netconsole-builtin";
+                  patch = null;
+                  extraConfig = "SKY2 y";
+                }
+              ];
+            });
           # aarch64 equivalent rescue disk: bringup UKI of the host (bioskop-bringup),
           # not the generic nerd config. EROFS layers live on the target disk.
-          bioskop-rescue-disk-content =
+          bioskop-rescue-disk-image-content =
             let
               pkgsLinux = pkgsFor { system = "aarch64-linux"; };
             in
-            (import ../pkgs/nerd-rescue-disk.d {
+            (import ../pkgs/rescue-disk-image.d {
               pkgs = pkgsLinux;
               inherit pkgsLinux;
               uki = self.nixosConfigurations.bioskop-bringup.config.system.build.uki;
+              hostName = "bioskop";
             }).content;
         };
       # The rescue disk's file tree, buildable on the target itself (kiwi) from a pushed revision.
-      x86_64-linux.kiwi-rescue-disk-content =
+      x86_64-linux.kiwi-rescue-disk-image =
         let
           pkgsLinux = pkgsFor { system = "x86_64-linux"; };
         in
-        (import ../pkgs/nerd-rescue-disk.d {
+        (import ../pkgs/rescue-disk-image.d {
           pkgs = pkgsLinux;
           inherit pkgsLinux;
           uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
+          hostName = "kiwi";
         }).content;
     };
 
@@ -1423,6 +1488,7 @@ rec {
             config.kiwi.espLabel = "kiwi-ESP";
           }
           kiwiNetconsole
+          kiwiCrossKernelModule
         ];
       };
       # Netboot installer for kiwi: system.build.uki is the single EFI binary
@@ -1440,12 +1506,13 @@ rec {
             {
               ndh.netconsole = {
                 enable = true;
-                builtin = true;
+                builtin = false;
                 serverIp = link.serverIp;
                 clientIp = link.kiwi.ip;
               };
             }
           )
+          kiwiCrossKernelModule
         ];
       };
       # Bringup configuration for the external disk (pool "kiwi", ESP
@@ -1464,6 +1531,7 @@ rec {
             config.kiwi.espLabel = "kiwi-ESP-ext";
           }
           kiwiNetconsole
+          kiwiCrossKernelModule
         ];
       };
       # The same placeholder host in FULL mode — the fleet-generic runtime

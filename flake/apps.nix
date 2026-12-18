@@ -396,21 +396,41 @@ forAllSystems (
   // baremetalLinkApps
   // incusClusterJoinApps
   # An operator seat tool, darwin only: the one definition is bioskop's ndh.incusClusterCert.package.
+  // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin" || system == "aarch64-linux") (
+    let
+      pkgsHost = if system == "aarch64-darwin" then pkgsForDarwin else pkgsFor { system = system; };
+    in
+    {
+      "kiwi-qemu" = {
+        type = "app";
+        program = "${(import ../pkgs/kiwi-qemu.d { pkgs = pkgsHost; })}/bin/kiwi-qemu";
+        meta.description = "Run kiwi's bootstrap in qemu-system-x86_64 (TCG + OVMF) against a USB disk or raw image — <disk: /dev/diskN | image.raw>";
+      };
+      "kiwi-disk-build-shell" = {
+        type = "app";
+        program = "${
+          (import ../pkgs/kiwi-disk-build-shell.d { pkgs = pkgsHost; })
+        }/bin/kiwi-disk-build-shell";
+        meta.description = "Attach to the debug shell of a running kiwi disk-build qemu guest via shell.sock";
+      };
+    }
+  )
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") (
     # Per-host rescue disk: the UKI is now the target host's bringup (not a
     # generic nerd config), so the writer must be given the host it targets.
     # kiwi (x86_64) keeps its own rescue disk, separate from the aarch64 hosts.
     {
-      "kiwi-rescue-disk" = {
+      "kiwi-rescue-disk-image" = {
         type = "app";
         program = "${
-          (import ../pkgs/nerd-rescue-disk.d {
+          (import ../pkgs/rescue-disk-image.d {
             pkgs = pkgsForDarwin;
             pkgsLinux = pkgsFor { system = "x86_64-linux"; };
             uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
+            hostName = "kiwi";
           }).writer
-        }/bin/nerd-rescue-disk";
-        meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/nerd-rescue-disk.d/";
+        }/bin/kiwi-rescue-disk-image";
+        meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk-image.d/";
       };
     }
     // builtins.foldl' (
@@ -422,16 +442,17 @@ forAllSystems (
       in
       acc
       // {
-        "${mainName}-rescue-disk" = {
+        "${mainName}-rescue-disk-image" = {
           type = "app";
           program = "${
-            (import ../pkgs/nerd-rescue-disk.d {
+            (import ../pkgs/rescue-disk-image.d {
               pkgs = pkgsForDarwin;
               pkgsLinux = pkgsFor { system = "${targetArch}-linux"; };
               uki = self.nixosConfigurations."${mainName}-bringup".config.system.build.uki;
+              hostName = mainName;
             }).writer
-          }/bin/nerd-rescue-disk";
-          meta.description = "Write ${mainName}'s USB rescue disk (EFI shell + ${mainName}-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/nerd-rescue-disk.d/";
+          }/bin/${mainName}-rescue-disk-image";
+          meta.description = "Write ${mainName}'s USB rescue disk (EFI shell + ${mainName}-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk-image.d/";
         };
       }
     ) { } (builtins.attrNames hostCatalog)

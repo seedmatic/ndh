@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Writes the nerd rescue disk: FAT32 on a GPT scheme, the EFI shell as the removable-media
-# fallback loader, the NetBoot UKI at the root and startup.nsh running it.
-# Usage: nerd-rescue-disk /dev/diskN      (erases the disk after you type its name)
-#        nerd-rescue-disk --update        (refreshes the files of the mounted disk, no erase)
+# Writes the @host@ rescue disk: FAT32 on a GPT scheme, the EFI shell as the removable-media
+# fallback loader, the NetBoot UKI at the root.
+# Usage: @host@-rescue-disk /dev/diskN      (erases the disk after you type its name)
+#        @host@-rescue-disk --update        (refreshes the files of the mounted disk, no erase)
 set -euo pipefail
 
 content="@content@"
-label="NERD RESCUE"
+label="@label@"
 volume="/Volumes/$label"
 
 install_files() {
@@ -24,12 +24,12 @@ install_files() {
 if [[ ${1:-} == --update ]]; then
   [[ -d $volume/EFI ]] || { echo "$volume is not mounted or not a rescue disk." >&2; exit 1; }
   install_files
-  echo "nerd rescue disk updated."
+  echo "@host@ rescue disk image updated."
   exit 0
 fi
 
 if [[ $# -ne 1 || ! $1 =~ ^/dev/disk[0-9]+$ ]]; then
-  echo "usage: nerd-rescue-disk /dev/diskN | --update   (see: diskutil list external physical)" >&2
+  echo "usage: @host@-rescue-disk /dev/diskN | --update   (see: diskutil list external physical)" >&2
   exit 2
 fi
 disk="$1"
@@ -49,4 +49,4 @@ read -r answer
 diskutil eraseDisk FAT32 "$label" GPT "$disk"
 install_files
 diskutil eject "$disk"
-echo "nerd rescue disk ready: boot kiwi holding Option and pick the EFI Boot entry."
+echo "@host@ rescue disk image ready."

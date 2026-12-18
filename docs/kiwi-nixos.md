@@ -61,6 +61,25 @@ nix copy --to ssh://root@192.168.1.10 /nix/store/<result-path>
 nixos-rebuild switch --flake /tmp/ndh/hosts/kiwi#kiwi
 ```
 
+### 4c. Cross-compiled kernel (fast, no QEMU TCG)
+
+The kiwi kernel (x86_64-linux) normally builds on bioskop (aarch64) under QEMU
+TCG, which takes hours.  A cross-compiled variant is exposed as an
+aarch64-linux package that builds natively on the bioskop builder with
+`pkgsCross.gnu64`, applying the same SKY2-builtin patch as the real system:
+
+```bash
+# On bioskop (SSH: nxmatic@172.16.8.1)
+cd ~/ndh-develop
+nix build .#packages.aarch64-linux.kiwi-kernel-cross
+# -> /nix/store/...-linux-x86_64-unknown-linux-gnu-6.12.121
+```
+
+This validates the kernel config/patches in minutes.  It does **not** replace the
+full system build (zfs module, initrd, closure) — those still go through the
+normal x86_64-linux path — but it removes the TCG bottleneck for the kernel
+itself.
+
 ### 4b. Disk-image bringup (recommended for external disk)
 
 Une image disque ZFS bootable est produite par le module `modules/nixos/kiwi-disk-image.nix`,

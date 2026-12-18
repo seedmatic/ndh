@@ -43,6 +43,12 @@ in
     "sr_mod"
     "firewire_ohci"
     "sky2"
+    # virtio: lets the same image boot in qemu (kiwi-qemu) for debugging;
+    # unused on bare metal (iMac8,1 has no virtio devices).
+    "virtio_pci"
+    "virtio_blk"
+    "virtio_net"
+    "virtio_console"
   ];
   boot.initrd.kernelModules = [ "zfs" ];
   boot.kernelModules = [ "kvm-intel" ];

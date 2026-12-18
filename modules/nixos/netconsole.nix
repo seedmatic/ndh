@@ -40,15 +40,15 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Link the NIC drivers and netconsole statically into the kernel so the
-    # stage-1 stream works without module loading (NETCONSOLE_DYNAMIC stays off).
+    # Build the NIC drivers into the kernel so the interface is ready before
+    # initrd module loading. NETCONSOLE itself stays a module: forcing it
+    # builtin makes NETCONSOLE_DYNAMIC an unused option on 6.12.121 (nixpkgs
+    # config validation), so netconsole is loaded in stage 1 instead.
     boot.kernelPatches = [
       {
         name = "ndh-netconsole-builtin";
         patch = null;
         extraConfig = ''
-          NETCONSOLE y
-          VIRTIO_NET y
           SKY2 y
         '';
       }
