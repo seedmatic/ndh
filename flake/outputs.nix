@@ -98,6 +98,21 @@ let
     };
   };
 
+  # Cross-compiled kiwi kernel (aarch64 build platform, no TCG) reused by the
+  # kiwi NixOS configs below so UKI/rescue-disk/system builds don't recompile
+  # the kernel under QEMU TCG.
+  kiwiCrossKernel = self.packages.aarch64-linux.kiwi-kernel-cross;
+  kiwiCrossKernelModule = { pkgs, lib, ... }: {
+    boot.kernelPatches = lib.mkForce [ ];
+    boot.kernelPackages = lib.mkForce (
+      pkgs.linuxPackages_6_12.extend (
+        self: super: {
+          kernel = kiwiCrossKernel;
+        }
+      )
+    );
+  };
+
   catalogData = import ../catalog/default.nix {
     inherit cacheTrust networkBlueprint dataplan;
     hostForms = builtins.mapAttrs (_: entry: entry.hostProfile.form or null) hostCatalog;
@@ -1439,6 +1454,7 @@ rec {
             config.kiwi.espLabel = "kiwi-ESP";
           }
           kiwiNetconsole
+          kiwiCrossKernelModule
         ];
       };
       # Netboot installer for kiwi: system.build.uki is the single EFI binary
@@ -1462,6 +1478,7 @@ rec {
               };
             }
           )
+          kiwiCrossKernelModule
         ];
       };
       # Bringup configuration for the external disk (pool "kiwi", ESP
@@ -1480,6 +1497,7 @@ rec {
             config.kiwi.espLabel = "kiwi-ESP-ext";
           }
           kiwiNetconsole
+          kiwiCrossKernelModule
         ];
       };
       # The same placeholder host in FULL mode — the fleet-generic runtime
