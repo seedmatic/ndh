@@ -72,6 +72,20 @@ in
     # talks to :4000 only (see omo.nix) and never sees the gap.
     services.llmGateway.aikeyGatewayUrl = "http://${bm.netGateway}:4001";
 
+    # The operator's Copilot Enterprise plan, mainly for reviewers from other model families than Claude.
+    services.llmGateway.githubCopilot = {
+      enable = true;
+      models = [
+        "gemini-4-neon"
+        "gemini-4-carbon"
+        "gemini-4-hydrogen"
+        "gpt-6.1-sol"
+        "gpt-6-sol"
+        "claude-opus-5.5"
+        "claude-sonnet-5.5"
+      ];
+    };
+
     # BrowserOS's MCP server answers loopback peers only, so each Mac's :9010 is reached through an ssh opened on
     # demand, by the split-DNS name `darwin.<host>`: nikopol on :9010 here, bioskop on :9020.
     ndh.mcpBrowserForward = {

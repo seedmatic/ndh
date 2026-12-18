@@ -23,12 +23,18 @@ let
   masterSecret = "litellm_master_key";
   goSecret = "opencode_go_api_key";
   aikeySecret = "aikey_api_key";
+  copilotSecret = "github_copilot_access_token";
 
   secretDir = "/run/secrets";
   swapSecretPath = "${secretDir}/${swapSecret}";
   masterSecretPath = "${secretDir}/${masterSecret}";
   goSecretPath = "${secretDir}/${goSecret}";
   aikeySecretPath = "${secretDir}/${aikeySecret}";
+  copilotSecretPath = "${secretDir}/${copilotSecret}";
+
+  # LiteLLM's shared GitHub Copilot sign-in reads `access-token` from this directory and caches
+  # its Copilot session next to it, so it must be writable by the service user.
+  copilotTokenDir = "${dataDir}/github-copilot";
 
   sopsFile = cfg.sopsEncryptedFile;
 
@@ -74,10 +80,23 @@ let
     else
       "";
 
+  # GitHub Copilot models served with the operator's own Copilot plan, exposed as copilot-<model>.
+  # reasoning_effort is not in LiteLLM's github_copilot param map, so it is allowed explicitly.
+  copilotModels = lib.optionalString cfg.githubCopilot.enable (
+    lib.concatMapStrings (model: ''
+      ${"  "}- model_name: copilot-${model}
+          litellm_params:
+            model: github_copilot/${model}
+            allowed_openai_params: [reasoning_effort]
+
+    '') cfg.githubCopilot.models
+  );
+
   # Config template externalised in llm-gateway.d/.
   litellmConfig = pkgs.replaceVars ./llm-gateway.d/litellm-config.yaml {
     SWAP_URL = swapUrl;
     AIKEY_MODELS = aikeyModels;
+    COPILOT_MODELS = copilotModels;
   };
 
   opencodeSessionHookDir = pkgs.writeTextDir "opencode_session_hook.py" (
@@ -101,6 +120,11 @@ let
     fi
     if [ -r "${aikeySecretPath}" ]; then
       export AIKEY_API_KEY="$(tr -d '[:space:]' < "${aikeySecretPath}")"
+    fi
+    if [ -r "${copilotSecretPath}" ]; then
+      install -m 0600 /dev/null "${copilotTokenDir}/access-token"
+      tr -d '[:space:]' < "${copilotSecretPath}" > "${copilotTokenDir}/access-token"
+      export GITHUB_COPILOT_TOKEN_DIR="${copilotTokenDir}"
     fi
     for i in $(seq 1 30); do
       if ${pkgs.curl}/bin/curl -fsS ${swapUrl}/health >/dev/null 2>&1; then break; fi
@@ -138,6 +162,17 @@ in
       type = types.nullOr types.str;
       default = null;
       description = "URL of the llama-swap instance to proxy (usually a Darwin peer).";
+    };
+
+    githubCopilot = {
+      enable = mkEnableOption "GitHub Copilot models, signed in with the token in llm/github_copilot_access_token";
+
+      models = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        example = [ "gemini-4-neon" ];
+        description = "Copilot model ids to expose, each as copilot-<id>.";
+      };
     };
   };
 
@@ -181,6 +216,13 @@ in
       mode = "0400";
     };
 
+    sops.secrets.${copilotSecret} = mkIf cfg.githubCopilot.enable {
+      sopsFile = cfg.sopsEncryptedFile;
+      key = "llm/github_copilot_access_token";
+      owner = svcUser;
+      mode = "0400";
+    };
+
     environment.etc."llm-gateway/litellm-config.yaml" = {
       source = litellmConfig;
       mode = "0644";
@@ -212,6 +254,7 @@ in
       "d ${dataDir} 0755 ${svcUser} ${svcUser} -"
       "d ${modelsDir} 0755 ${svcUser} ${svcUser} -"
       "d ${configDir} 0755 ${svcUser} ${svcUser} -"
+      "d ${copilotTokenDir} 0700 ${svcUser} ${svcUser} -"
     ];
 
     # Ensure /etc/llm-gateway/litellm-config.yaml exists (provided by environment.etc).

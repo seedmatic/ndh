@@ -90,6 +90,33 @@ let
           }
         ];
       };
+      # The operator's Copilot plan through the same gateway (services.llmGateway.githubCopilot in ../../nixos.nix).
+      "copilot-nikopol" = {
+        baseUrl = "http://127.0.0.1:4000/v1";
+        api = "openai-completions";
+        apiKey = "ehlo";
+        compat = {
+          supportsDeveloperRole = false;
+          supportsReasoningEffort = true;
+        };
+        models =
+          map
+            (m: {
+              inherit (m) id name contextWindow;
+              reasoning = true;
+              input = [ "text" ];
+              maxTokens = 32768;
+            })
+            [
+              { id = "copilot-gemini-4-neon"; name = "Gemini 4 Neon (Copilot)"; contextWindow = 265536; }
+              { id = "copilot-gemini-4-carbon"; name = "Gemini 4 Carbon (Copilot)"; contextWindow = 264000; }
+              { id = "copilot-gemini-4-hydrogen"; name = "Gemini 4 Hydrogen (Copilot)"; contextWindow = 1048576; }
+              { id = "copilot-gpt-6.1-sol"; name = "GPT-6.1 Sol (Copilot)"; contextWindow = 400000; }
+              { id = "copilot-gpt-6-sol"; name = "GPT-6 Sol (Copilot)"; contextWindow = 400000; }
+              { id = "copilot-claude-opus-5.5"; name = "Claude Opus 5.5 (Copilot)"; contextWindow = 328000; }
+              { id = "copilot-claude-sonnet-5.5"; name = "Claude Sonnet 5.5 (Copilot)"; contextWindow = 328000; }
+            ];
+      };
     };
   };
 
@@ -99,6 +126,7 @@ let
     enabledModels = [
       "nikopol/*"
       "aikey-nikopol/*"
+      "copilot-nikopol/*"
     ];
   };
 
