@@ -21,7 +21,7 @@
     # starts with the very first kernel messages.
     ndh.netconsole = {
       enable = true;
-      builtin = true;
+      builtin = false;
       serverIp = ndh.context.catalog.netplan.lan.hosts.bioskop.ip;
       clientIp = ndh.context.catalog.netplan.lan.hosts.bioskop-nixos.ip;
       nicModules = [ "virtio_net" ];
