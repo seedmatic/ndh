@@ -112,6 +112,15 @@ let
     kmod
     systemd
     util-linux
+    # Monitoring / debugging tools for the operator in the guest (socat on the
+    # host connects to shell.sock for the debug shell).
+    htop
+    iftop
+    iotop
+    nload
+    tcpdump
+    strace
+    lsof
   ];
   tools = lib.makeBinPath (toolsPackages ++ [ guestConfig.config.system.build.nixos-install ]);
   nixosInstallExe = "${guestConfig.config.system.build.nixos-install}/bin/nixos-install";
