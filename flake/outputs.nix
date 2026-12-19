@@ -1281,6 +1281,7 @@ rec {
               nixBashTrampoline = ndhNixBashTrampolineLinux;
               poolName = "tank";
               espLabel = "kiwi-ESP";
+              name = "kiwi-disk-image-internal";
             }).diskImages;
           # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
           # aarch64-linux builder with pkgsCross.gnu64 — avoids QEMU TCG.
