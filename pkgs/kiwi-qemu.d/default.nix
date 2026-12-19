@@ -33,7 +33,7 @@ pkgs.writeShellApplication {
       -drive if=pflash,format=raw,file="$vars" \
       -drive file="$disk",format=raw,if=virtio,cache=unsafe \
       -vga std \
-      -vnc ":$vnc_display,password=off" \
+      -vnc ":$vnc_display,password=off,sasl=off" \
       -netdev user,id=net0 -device virtio-net-pci,netdev=net0
   '';
 }
