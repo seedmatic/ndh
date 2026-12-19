@@ -12,9 +12,10 @@ pkgs.writeShellApplication {
     OVMF="${pkgs.OVMF.fd}/FV"
     disk="''${1:-}"
     vnc_display="''${2:-''${KIWI_QEMU_VNC_DISPLAY:-1}}"
+    vnc_password="''${3:-''${KIWI_QEMU_VNC_PASSWORD:-kiwi}}"
 
     if [[ -z "$disk" ]]; then
-      echo "usage: kiwi-qemu /dev/diskN | <image.raw> [vnc_display]  (default display 1 = port 5901)" >&2
+      echo "usage: kiwi-qemu /dev/diskN | <image.raw> [vnc_display] [vnc_password]  (defaults: display 1 = port 5901, password kiwi)" >&2
       exit 2
     fi
 
@@ -29,11 +30,12 @@ pkgs.writeShellApplication {
       -cpu qemu64 \
       -m 2048 \
       -smp 2 \
+      -object "secret,id=vncsec,data=$vnc_password,format=raw" \
       -drive if=pflash,format=raw,readonly=on,file="$OVMF/QEMU_EFI.fd" \
       -drive if=pflash,format=raw,file="$vars" \
       -drive file="$disk",format=raw,if=virtio,cache=unsafe \
       -vga std \
-      -vnc ":$vnc_display,password=off,sasl=off" \
+      -vnc ":$vnc_display,password-secret=vncsec" \
       -netdev user,id=net0 -device virtio-net-pci,netdev=net0
   '';
 }
