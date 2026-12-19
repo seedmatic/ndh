@@ -18,6 +18,15 @@
     description = "FAT label of the ESP partition for this host";
   };
 
+  # Debug aid for running kiwi in qemu: keep the EFI framebuffer console alive
+  # and mirror the kernel log to a (qemu-provided) serial port.  Off by default
+  # so real hardware (iMac8,1, no serial port) keeps `console=tty0` only.
+  options.kiwi.qemuDebug = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = "Enable qemu-friendly console (serial + keep earlyprintk)";
+  };
+
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos/sudo.nix
@@ -56,14 +65,27 @@
           "tsc=unstable"
           "net.ifnames=0"
           "console=tty0"
-          "earlyprintk=efi"
           "zfs.zfs_arc_max=67108864"
+          "zfs.zfs_arc_dnode_limit_percent=5"
+          "zfs.zfs_prefetch_disable=1"
+          "zfs.zfs_arc_meta_balance=200"
           "memmap=16K$0x7b160000"
           "nokaslr"
           "rd.shell"
           "rd.debug"
           "rd.systemd.debug_shell"
-        ];
+        ]
+        ++ (
+          if config.kiwi.qemuDebug then
+            [
+              "console=ttyS0,115200"
+              "earlyprintk=efi,keep"
+            ]
+          else
+            [
+              "earlyprintk=efi"
+            ]
+        );
 
         # ZFS
         supportedFilesystems = [ "zfs" ];

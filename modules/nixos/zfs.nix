@@ -829,19 +829,27 @@ in
       # host's loss; macOS already caches the same disk blocks (caching=cached).
       # The bringup image sets its own cap (zfs.d/bringup-zfs-disk-images-install.sh).
       extraModprobeConfig = lib.mkIf (config.zfsOverlays.enable && !bringupMode) ''
-        options zfs zfs_arc_max=2147483648
-        options zfs zfs_arc_min=536870912
+        options zfs zfs_arc_max=1073741824
+        options zfs zfs_arc_min=268435456
+        options zfs zfs_arc_dnode_limit_percent=5
+        options zfs zfs_prefetch_disable=1
+        options zfs zfs_arc_meta_balance=200
       '';
 
       # Durable ZFS ARC limits (mirrors the runtime reconfig so the values
-      # survive a reboot instead of being applied by hand).  Keep the cap at
-      # 2 GiB: the guest's disks are already cached by the host (caching=cached),
-      # so a larger ARC only duplicates blocks and drives arc_prune under the
-      # resulting memory pressure.  Do NOT raise vm.vfs_cache_pressure here: the
-      # aggressive reclaim it triggers is what makes arc_prune spin on ZFS.
+      # survive a reboot instead of being applied by hand).  Cap at 1 GiB:
+      # the guest's disks are already cached by the host (caching=cached), so a
+      # larger ARC only duplicates blocks and drives arc_prune under memory
+      # pressure.  Freed memory goes to builds.  dnode_limit_percent=5 and
+      # prefetch_disable=1 keep the metadata scan small.  Do NOT raise
+      # vm.vfs_cache_pressure here: the aggressive reclaim it triggers is what
+      # makes arc_prune spin on ZFS.
       kernelParams = lib.mkIf (config.zfsOverlays.enable && !bringupMode) [
-        "zfs.zfs_arc_max=2147483648"
-        "zfs.zfs_arc_min=536870912"
+        "zfs.zfs_arc_max=1073741824"
+        "zfs.zfs_arc_min=268435456"
+        "zfs.zfs_arc_dnode_limit_percent=5"
+        "zfs.zfs_prefetch_disable=1"
+        "zfs.zfs_arc_meta_balance=200"
       ];
 
       loader.systemd-boot.extraInstallCommands =
@@ -872,6 +880,40 @@ in
       pkgs.zfs
       zpoolInit
     ];
+
+    # Apply the store-dataset cache policy to already-provisioned pools.
+    # disko only sets these properties at creation time, so existing hosts
+    # would keep the old primarycache=all until reinstalled.  Run zfs set
+    # (guarded, non-fatal) so the change takes effect on the next rebuild.
+    system.activationScripts.zfsStoreDatasetTuning = {
+      text = ''
+        set +e
+        # Apply the store-dataset cache policy to already-provisioned pools.
+        if ${pkgs.zfs}/bin/zfs list tank/nerd/nix >/dev/null 2>&1; then
+          ${pkgs.zfs}/bin/zfs set primarycache=metadata tank/nerd/nix || true
+          ${pkgs.zfs}/bin/zfs set compression=off tank/nerd/nix || true
+        fi
+        if ${pkgs.zfs}/bin/zfs list tank/nerd/nix/rwstore >/dev/null 2>&1; then
+          ${pkgs.zfs}/bin/zfs set primarycache=metadata tank/nerd/nix/rwstore || true
+          ${pkgs.zfs}/bin/zfs set compression=off tank/nerd/nix/rwstore || true
+        fi
+
+        # Apply the ARC tuning to the running kernel where the parameters are
+        # dynamic, so existing hosts benefit without a reboot.
+        zfsparam() {
+          local name="$1" value="$2"
+          if [ -w "/sys/module/zfs/parameters/$name" ]; then
+            printf '%s' "$value" > "/sys/module/zfs/parameters/$name" 2>/dev/null || true
+          fi
+        }
+        zfsparam zfs_arc_max 1073741824
+        zfsparam zfs_arc_min 268435456
+        zfsparam zfs_arc_dnode_limit_percent 5
+        zfsparam zfs_prefetch_disable 1
+        zfsparam zfs_arc_meta_balance 200
+        exit 0
+      '';
+    };
 
     # Initrd store-paths: explicitly enumerate scripts + binaries we need in
     # the initrd slice of /nix/store.  NixOS does NOT scan shell scripts for

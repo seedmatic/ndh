@@ -94,21 +94,24 @@ in
         virtualisation.memorySize = lib.mkForce (selected.builder.vmMemoryMiB or 16384);
 
         # Cap ZFS ARC so the linux-builder's own metadata cache doesn't crowd out pages
-        # needed by the nested QEMU build VM. Formula: reserve half of vmMemoryMiB for
-        # the QEMU process; give ARC the other half (min 2 GiB, max 12 GiB).
-        # Example at 24 GiB: ARC max = 12 GiB, leaving 12 GiB for QEMU + OS overhead.
+        # needed by the nested QEMU build VM.  Favor build memory: quarter of
+        # vmMemoryMiB (min 1 GiB, max 6 GiB).  Example at 24 GiB: ARC max = 6 GiB.
         boot.extraModprobeConfig =
           let
             vmMem = selected.builder.vmMemoryMiB or 16384;
-            arcMaxMiB = lib.min 12288 (lib.max 2048 (vmMem / 2));
+            # Favor build memory over ZFS cache: quarter of VM RAM, capped at
+            # 6 GiB, floored at 1 GiB.  arc_prune cost is bounded separately
+            # via zfs_arc_dnode_limit_percent/prefetch/meta_balance below.
+            arcMaxMiB = lib.min 6144 (lib.max 1024 (vmMem / 4));
             arcMaxBytes = arcMaxMiB * 1024 * 1024;
-            # Floor: keep at least 1 GiB in ARC even under memory pressure so
-            # repeated store-path metadata lookups don't stall on cold-cache reads.
-            arcMinBytes = 1073741824; # 1 GiB
+            arcMinBytes = 536870912; # 512 MiB
           in
           ''
             options zfs zfs_arc_max=${toString arcMaxBytes}
             options zfs zfs_arc_min=${toString arcMinBytes}
+            options zfs zfs_arc_dnode_limit_percent=5
+            options zfs zfs_prefetch_disable=1
+            options zfs zfs_arc_meta_balance=200
           '';
 
         # Use the same binary caches and settings as the Darwin configuration
