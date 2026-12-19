@@ -1,5 +1,5 @@
 # Operator-side tool: run kiwi's bootstrap in qemu-system-x86_64 (TCG) with OVMF,
-# against a USB rescue disk or a raw disk image.  Usage: kiwi-qemu /dev/diskN
+# against a USB rescue disk or a raw disk image.  Usage: kiwi-qemu /dev/diskN [vnc_display]
 {
   pkgs,
 }:
@@ -11,9 +11,10 @@ pkgs.writeShellApplication {
 
     OVMF="${pkgs.OVMF.fd}/FV"
     disk="''${1:-}"
+    vnc_display="''${2:-''${KIWI_QEMU_VNC_DISPLAY:-1}}"
 
     if [[ -z "$disk" ]]; then
-      echo "usage: kiwi-qemu /dev/diskN | <image.raw>" >&2
+      echo "usage: kiwi-qemu /dev/diskN | <image.raw> [vnc_display]  (default display 1 = port 5901)" >&2
       exit 2
     fi
 
@@ -22,7 +23,7 @@ pkgs.writeShellApplication {
     trap 'rm -f "$vars"' EXIT
     cp "${pkgs.OVMF.fd}/FV/QEMU_VARS.fd" "$vars"
 
-    echo "kiwi-qemu: VNC display on localhost:5900 (connect with any VNC client)"
+    echo "kiwi-qemu: VNC display :$vnc_display (port 59$vnc_display) - connect with any VNC client; bioskop screen sharing uses :0/5900"
     exec qemu-system-x86_64 \
       -machine q35,accel=tcg \
       -cpu qemu64 \
@@ -32,7 +33,7 @@ pkgs.writeShellApplication {
       -drive if=pflash,format=raw,file="$vars" \
       -drive file="$disk",format=raw,if=virtio,cache=unsafe \
       -vga std \
-      -display vnc=:0 \
+      -display "vnc=:$vnc_display" \
       -netdev user,id=net0 -device virtio-net-pci,netdev=net0
   '';
 }
