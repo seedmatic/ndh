@@ -182,10 +182,11 @@ let
                 # The store payload lives on the EROFS lower layers, not on ZFS;
                 # this dataset only carries the overlay upper + work dirs and the
                 # /nix directory tree.  Caching data blocks here only feeds
-                # arc_prune, so keep metadata only and skip (re)compression of
-                # already-compressed binaries.
+                # arc_prune, so keep metadata only.  Compression stays at the
+                # pool default (zstd): store content is largely compressible
+                # (binaries, debug info) and zfs_compressed_arc_enabled caches
+                # compressed blocks, which reduces ARC memory pressure.
                 primarycache = "metadata";
-                compression = "off";
                 "nixos:mount-overlay" = "true";
               };
             };
@@ -205,10 +206,11 @@ let
                 # added after bringup land here, and they are rarely re-read.
                 # primarycache=metadata avoids feeding arc_prune with data blocks
                 # that the host macOS page cache already covers, while keeping
-                # directory metadata hot.  sync inherits from the pool (see above).
+                # directory metadata hot.  Compression stays at the pool default
+                # (zstd) for space efficiency; compressed ARC reduces memory.
+                # sync inherits from the pool (see above).
                 recordsize = "16K";
                 primarycache = "metadata";
-                compression = "off";
                 "nixos:mount-overlay" = "false";
               };
             };

@@ -891,11 +891,11 @@ in
         # Apply the store-dataset cache policy to already-provisioned pools.
         if ${pkgs.zfs}/bin/zfs list tank/nerd/nix >/dev/null 2>&1; then
           ${pkgs.zfs}/bin/zfs set primarycache=metadata tank/nerd/nix || true
-          ${pkgs.zfs}/bin/zfs set compression=off tank/nerd/nix || true
+          ${pkgs.zfs}/bin/zfs inherit compression tank/nerd/nix || true
         fi
         if ${pkgs.zfs}/bin/zfs list tank/nerd/nix/rwstore >/dev/null 2>&1; then
           ${pkgs.zfs}/bin/zfs set primarycache=metadata tank/nerd/nix/rwstore || true
-          ${pkgs.zfs}/bin/zfs set compression=off tank/nerd/nix/rwstore || true
+          ${pkgs.zfs}/bin/zfs inherit compression tank/nerd/nix/rwstore || true
         fi
 
         # Apply the ARC tuning to the running kernel where the parameters are
