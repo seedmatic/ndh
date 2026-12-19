@@ -24,7 +24,7 @@ install_files() {
 if [[ ${1:-} == --update ]]; then
   [[ -d $volume/EFI ]] || { echo "$volume is not mounted or not a rescue disk." >&2; exit 1; }
   install_files
-  echo "@host@ rescue disk updated."
+  echo "@host@ rescue disk image updated."
   exit 0
 fi
 
@@ -49,4 +49,4 @@ read -r answer
 diskutil eraseDisk FAT32 "$label" GPT "$disk"
 install_files
 diskutil eject "$disk"
-echo "@host@ rescue disk ready."
+echo "@host@ rescue disk image ready."

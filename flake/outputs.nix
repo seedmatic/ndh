@@ -99,7 +99,7 @@ let
   };
 
   # Cross-compiled kiwi kernel (aarch64 build platform, no TCG) reused by the
-  # kiwi NixOS configs below so UKI/rescue-disk/system builds don't recompile
+  # kiwi NixOS configs below so UKI/rescue-disk-image/system builds don't recompile
   # the kernel under QEMU TCG.
   kiwiCrossKernel = self.packages.aarch64-linux.kiwi-kernel-cross;
   kiwiCrossKernelModule = { pkgs, lib, ... }: {
@@ -1269,7 +1269,9 @@ rec {
               poolName = "kiwi";
               espLabel = "kiwi-ESP-ext";
               extraModules = [
-                { system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'"; }
+                {
+                  system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
+                }
               ];
             }).diskImages;
           # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
@@ -1286,7 +1288,9 @@ rec {
               espLabel = "kiwi-ESP";
               name = "kiwi-disk-image-internal";
               extraModules = [
-                { system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'"; }
+                {
+                  system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
+                }
               ];
             }).diskImages;
           # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
@@ -1307,11 +1311,11 @@ rec {
             });
           # aarch64 equivalent rescue disk: bringup UKI of the host (bioskop-bringup),
           # not the generic nerd config. EROFS layers live on the target disk.
-          bioskop-rescue-disk-content =
+          bioskop-rescue-disk-image-content =
             let
               pkgsLinux = pkgsFor { system = "aarch64-linux"; };
             in
-            (import ../pkgs/rescue-disk.d {
+            (import ../pkgs/rescue-disk-image.d {
               pkgs = pkgsLinux;
               inherit pkgsLinux;
               uki = self.nixosConfigurations.bioskop-bringup.config.system.build.uki;
@@ -1319,11 +1323,11 @@ rec {
             }).content;
         };
       # The rescue disk's file tree, buildable on the target itself (kiwi) from a pushed revision.
-      x86_64-linux.kiwi-rescue-disk-content =
+      x86_64-linux.kiwi-rescue-disk-image-content =
         let
           pkgsLinux = pkgsFor { system = "x86_64-linux"; };
         in
-        (import ../pkgs/rescue-disk.d {
+        (import ../pkgs/rescue-disk-image.d {
           pkgs = pkgsLinux;
           inherit pkgsLinux;
           uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;

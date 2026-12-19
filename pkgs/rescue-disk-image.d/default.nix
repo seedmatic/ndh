@@ -10,7 +10,7 @@
 }:
 let
   label = lib.substring 0 11 (lib.toUpper "${hostName} RESCUE");
-  content = pkgsLinux.runCommand "${hostName}-rescue-disk-content" { } ''
+  content = pkgsLinux.runCommand "${hostName}-rescue-disk-image-content" { } ''
     mkdir -p $out/EFI/BOOT
     cp ${pkgsLinux.edk2-uefi-shell}/shell.efi $out/EFI/BOOT/BOOTX64.EFI
     cp ${./startup.nsh} $out/startup.nsh
@@ -22,7 +22,7 @@ in
 {
   inherit content;
   writer = pkgs.writeShellApplication {
-    name = "${hostName}-rescue-disk";
+    name = "${hostName}-rescue-disk-image";
     text = builtins.replaceStrings [ "@content@" "@label@" "@host@" ] [ "${content}" label hostName ] (
       builtins.readFile ./write-disk.sh
     );

@@ -420,17 +420,17 @@ forAllSystems (
     # generic nerd config), so the writer must be given the host it targets.
     # kiwi (x86_64) keeps its own rescue disk, separate from the aarch64 hosts.
     {
-      "kiwi-rescue-disk" = {
+      "kiwi-rescue-disk-image" = {
         type = "app";
         program = "${
-          (import ../pkgs/rescue-disk.d {
+          (import ../pkgs/rescue-disk-image.d {
             pkgs = pkgsForDarwin;
             pkgsLinux = pkgsFor { system = "x86_64-linux"; };
             uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
             hostName = "kiwi";
           }).writer
-        }/bin/kiwi-rescue-disk";
-        meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk.d/";
+        }/bin/kiwi-rescue-disk-image";
+        meta.description = "Write kiwi's USB rescue disk (EFI shell + kiwi-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk-image.d/";
       };
     }
     // builtins.foldl' (
@@ -442,17 +442,17 @@ forAllSystems (
       in
       acc
       // {
-        "${mainName}-rescue-disk" = {
+        "${mainName}-rescue-disk-image" = {
           type = "app";
           program = "${
-            (import ../pkgs/rescue-disk.d {
+            (import ../pkgs/rescue-disk-image.d {
               pkgs = pkgsForDarwin;
               pkgsLinux = pkgsFor { system = "${targetArch}-linux"; };
               uki = self.nixosConfigurations."${mainName}-bringup".config.system.build.uki;
               hostName = mainName;
             }).writer
-          }/bin/${mainName}-rescue-disk";
-          meta.description = "Write ${mainName}'s USB rescue disk (EFI shell + ${mainName}-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk.d/";
+          }/bin/${mainName}-rescue-disk-image";
+          meta.description = "Write ${mainName}'s USB rescue disk (EFI shell + ${mainName}-bringup UKI + startup.nsh) to an external disk, after you type its name — <disk: /dev/diskN> — src: pkgs/rescue-disk-image.d/";
         };
       }
     ) { } (builtins.attrNames hostCatalog)
