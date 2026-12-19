@@ -406,6 +406,11 @@ forAllSystems (
         program = "${(import ../pkgs/kiwi-qemu.d { pkgs = pkgsHost; })}/bin/kiwi-qemu";
         meta.description = "Run kiwi's bootstrap in qemu-system-x86_64 (TCG + OVMF) against a USB disk or raw image — <disk: /dev/diskN | image.raw>";
       };
+      "kiwi-debug-shell" = {
+        type = "app";
+        program = "${(import ../pkgs/kiwi-debug-shell.d { pkgs = pkgsHost; })}/bin/kiwi-debug-shell";
+        meta.description = "Attach to the debug shell of a running kiwi qemu guest via shell.sock";
+      };
     }
   )
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") (
