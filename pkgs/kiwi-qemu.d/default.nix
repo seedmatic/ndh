@@ -31,7 +31,7 @@ pkgs.writeShellApplication {
       -drive if=pflash,format=raw,file="$vars" \
       -drive file="$disk",format=raw,if=virtio,cache=unsafe \
       -vga std \
-      -display cocoa \
+      -nographic \
       -netdev user,id=net0 -device virtio-net-pci,netdev=net0
   '';
 }
