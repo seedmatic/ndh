@@ -1269,7 +1269,7 @@ rec {
               poolName = "kiwi";
               espLabel = "kiwi-ESP-ext";
               extraModules = [
-                { system.activationScripts.setupSecrets.text = lib.mkForce "echo 'skipping sops during build'"; }
+                { system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'"; }
               ];
             }).diskImages;
           # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
@@ -1286,7 +1286,7 @@ rec {
               espLabel = "kiwi-ESP";
               name = "kiwi-disk-image-internal";
               extraModules = [
-                { system.activationScripts.setupSecrets.text = lib.mkForce "echo 'skipping sops during build'"; }
+                { system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'"; }
               ];
             }).diskImages;
           # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
