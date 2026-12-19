@@ -1269,6 +1269,19 @@ rec {
               poolName = "kiwi";
               espLabel = "kiwi-ESP-ext";
             }).diskImages;
+          # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
+          # kiwi on its internal disk.  Same build machinery as the external
+          # image above, just a different pool/ESP.
+          kiwi-disk-image-internal =
+            (import ../modules/nixos/kiwi-disk-image.nix {
+              lib = nixpkgs.lib;
+              hostPkgs = pkgsFor { system = "aarch64-linux"; };
+              guestPkgs = pkgsFor { system = "x86_64-linux"; };
+              sopsNix = inputs.sops-nix;
+              nixBashTrampoline = ndhNixBashTrampolineLinux;
+              poolName = "tank";
+              espLabel = "kiwi-ESP";
+            }).diskImages;
           # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
           # aarch64-linux builder with pkgsCross.gnu64 — avoids QEMU TCG.
           # Build: nix build .#kiwi-kernel-cross
