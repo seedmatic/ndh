@@ -22,6 +22,7 @@ pkgs.writeShellApplication {
     trap 'rm -f "$vars"' EXIT
     cp "${pkgs.OVMF.fd}/FV/QEMU_VARS.fd" "$vars"
 
+    echo "kiwi-qemu: VNC display on localhost:5900 (connect with any VNC client)"
     exec qemu-system-x86_64 \
       -machine q35,accel=tcg \
       -cpu qemu64 \
@@ -31,7 +32,7 @@ pkgs.writeShellApplication {
       -drive if=pflash,format=raw,file="$vars" \
       -drive file="$disk",format=raw,if=virtio,cache=unsafe \
       -vga std \
-      -nographic \
+      -display vnc=:0 \
       -netdev user,id=net0 -device virtio-net-pci,netdev=net0
   '';
 }

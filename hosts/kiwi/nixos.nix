@@ -56,7 +56,6 @@
           "tsc=unstable"
           "net.ifnames=0"
           "console=tty0"
-          "console=ttyS0,115200"
           "earlyprintk=efi"
           "zfs.zfs_arc_max=67108864"
           "memmap=16K$0x7b160000"
