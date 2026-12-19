@@ -24,7 +24,7 @@
   # Extra NixOS modules appended to the guest system (e.g. netconsole,
   # cross-kernel override).  Defaults to none.
   extraModules ? [ ],
-  diskSizeMiB ? 8192,
+  diskSizeMiB ? 10240,
   memSize ? 4096,
   vmCpuCores ? 4,
   name ? "kiwi-disk-image",
