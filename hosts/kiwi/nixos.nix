@@ -110,7 +110,7 @@
           "networkmanager"
           "bluetooth"
         ];
-        initialPassword = "kiwi";
+        initialPassword = config.networking.hostName;
         openssh.authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
         ];
@@ -123,13 +123,14 @@
           "networkmanager"
           "bluetooth"
         ];
-        initialPassword = "kiwi";
+        initialPassword = config.networking.hostName;
       };
 
       users.users.root.openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4toLpOEFkjFTRTXMA8v6WuagNmdKly3jttU/zRjkp1 nix-store@mammoth-skate"
       ];
+      users.users.root.initialPassword = config.networking.hostName;
 
       # SOPS: kiwi decrypts with its own SSH host key (converted to age).
       # The host public key is a recipient in .sops.yaml for .secrets.

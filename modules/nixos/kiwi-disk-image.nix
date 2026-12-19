@@ -24,6 +24,9 @@
   # Extra NixOS modules appended to the guest system (e.g. netconsole,
   # cross-kernel override).  Defaults to none.
   extraModules ? [ ],
+  # Disable sops secret installation during the build (the host key is not
+  # available in the build VM); secrets are installed at first boot.
+  disableSopsDuringBuild ? true,
   diskSizeMiB ? 16384,
   memSize ? 4096,
   vmCpuCores ? 4,
