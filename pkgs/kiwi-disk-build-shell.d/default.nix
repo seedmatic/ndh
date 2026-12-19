@@ -2,7 +2,7 @@
 # (exposed via virtio-serial on /dev/hvc0, backed by shell.sock).
 { pkgs }:
 pkgs.writeShellApplication {
-  name = "kiwi-debug-shell";
+  name = "kiwi-disk-build-shell";
   runtimeInputs = [
     pkgs.socat
     pkgs.procps
