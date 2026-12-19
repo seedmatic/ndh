@@ -180,9 +180,11 @@ let
       mkdir -p /tmp/xchg
       mount -t 9p -o trans=virtio xchg /tmp/xchg 2>/dev/null || true
 
-      # Debug shell on /dev/hvc0 (connect: socat UNIX-CONNECT:.../shell.sock).
+      # Interactive debug shell on /dev/hvc0 (connect: socat UNIX-CONNECT:.../shell.sock).
+      # Force interactive mode (-i) and pass the tool PATH so readline/editing
+      # and the monitoring tools (htop, iftop, ...) are available.
       if [ -c /dev/hvc0 ]; then
-        setsid ${guestPkgs.bashInteractive}/bin/bash -c 'exec bash <> /dev/hvc0 >&0 2>&1' &
+        setsid env PATH="${tools}:$PATH" ${guestPkgs.bashInteractive}/bin/bash -i <> /dev/hvc0 >&0 2>&1 &
       fi
 
       # udev: disko resolves partitions via /dev/disk/by-partlabel, and zvol_wait
