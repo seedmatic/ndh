@@ -203,7 +203,7 @@ let
       # EROFS layer (single image) stored as a ZFS volume (zvol) in the pool.
       # dd the pre-built image into the zvol, then mount it by zvol device.
       dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M status=progress conv=fsync
-      mkdir -p /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
+      mkdir -p /mnt/nix/store /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
       mount -t erofs /dev/zvol/${poolName}/nix-store /mnt/nix/.ro-store -o ro
       mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
 
