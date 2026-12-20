@@ -20,7 +20,6 @@ in
   config = {
     ndh.netconsole = {
       enable = true;
-      builtin = false;
       serverIp = catalog.netplan.lan.hosts.${peerName}.ip;
       clientIp = catalog.netplan.lan.hosts.${hostName}.ip;
       nicModules = [ "virtio_net" ];

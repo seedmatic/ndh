@@ -9,11 +9,6 @@ in
 {
   options.ndh.netconsole = {
     enable = lib.mkEnableOption "kernel messages over UDP netconsole";
-    builtin = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = "netconsole and NIC driver are built into the kernel (requires boot.kernelPatches); uses the built-in netconsole= param instead of the module form.";
-    };
     serverIp = lib.mkOption {
       type = lib.types.str;
       description = "Address of the host receiving the stream.";
@@ -40,11 +35,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Build the NIC drivers into the kernel so the interface is ready before
-    # initrd module loading. NETCONSOLE itself stays a module: forcing it
-    # builtin makes NETCONSOLE_DYNAMIC an unused option on 6.12.121 (nixpkgs
-    # config validation), so netconsole is loaded in stage 1 instead.
-    boot.kernelPatches = [
+    # Build the sky2 NIC driver into the kernel when used (kiwi), so the
+    # interface is ready before initrd module loading and netconsole can
+    # stream from the very first kernel messages.  virtio_net (bioskop /
+    # nikopol guests) is already builtin in the standard NixOS kernel.
+    boot.kernelPatches = lib.optionals (lib.elem "sky2" cfg.nicModules) [
       {
         name = "ndh-netconsole-builtin";
         patch = null;
@@ -53,13 +48,13 @@ in
         '';
       }
     ];
-    # Only load helper modules in initrd when the drivers are NOT built in.
-    boot.initrd.kernelModules = lib.optionals (!cfg.builtin) (cfg.nicModules ++ [ "netconsole" ]) ++ [
+    # netconsole and the NIC driver module are loaded in stage 1.
+    boot.initrd.kernelModules = cfg.nicModules ++ [
+      "netconsole"
       "configfs"
     ];
-    # ignore_loglevel is provided by the central boot-kernel-params module.
-    ndh.boot.kernelParams.ignoreLoglevel = true;
     boot.kernelParams = [
+      "ignore_loglevel"
       "netconsole=${toString cfg.port}@${cfg.clientIp}/${cfg.device},${toString cfg.port}@${cfg.serverIp}/ff:ff:ff:ff:ff:ff"
       "netconsole.netconsole=${toString cfg.port}@${cfg.clientIp}/${cfg.device},${toString cfg.port}@${cfg.serverIp}/"
     ];
