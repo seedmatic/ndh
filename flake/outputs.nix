@@ -1285,7 +1285,7 @@ rec {
               }).diskImages;
           in
           {
-            kiwi-disk-image = mkKiwiDiskImage {
+            kiwi-disk-image-usb-external = mkKiwiDiskImage {
               poolName = "kiwi";
               espLabel = "kiwi-ESP-ext";
             };

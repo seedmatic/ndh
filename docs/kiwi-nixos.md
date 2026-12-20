@@ -83,13 +83,13 @@ itself.
 ### 4b. Disk-image bringup (recommended for external disk)
 
 Une image disque ZFS bootable est produite par le module `modules/nixos/kiwi-disk-image.nix`,
-exposé comme `packages.aarch64-linux.kiwi-disk-image`. Elle est buildée sur bioskop avec
+exposé comme `packages.aarch64-linux.kiwi-disk-image-usb-external`. Elle est buildée sur bioskop avec
 un runner QEMU x86_64 en TCG (cross-arch aarch64 → x86_64).
 
 ```bash
 # Sur bioskop (SSH: nxmatic@172.16.8.1)
 cd ~/ndh-develop
-nix build .#kiwi-disk-image
+nix build .#kiwi-disk-image-usb-external
 # → /nix/store/...-kiwi-disk-image-detached/disk.raw (16 GiB sparse)
 ```
 
