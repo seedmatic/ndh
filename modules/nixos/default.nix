@@ -196,6 +196,7 @@ in
     ./sudo.nix
     ./initrd-emergency.nix
     ./console-serial.nix
+    ./boot-kernel-params.nix
     ./nix-settings.nix
     ./users.nix
     ./boot-loader.nix

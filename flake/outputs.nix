@@ -90,7 +90,7 @@ let
   kiwiNetconsole = {
     ndh.netconsole = {
       enable = true;
-      builtin = false;
+      builtin = true;
       serverIp = catalogData.netplan.lan.hosts.bioskop.ip;
       clientIp = catalogData.netplan.lan.hosts.kiwi.ip;
       device = "eth0";
@@ -1258,49 +1258,48 @@ rec {
             hostOutputs
             ;
         }).aarch64-linux
-        // {
-          kiwi-disk-image =
-            (import ../modules/nixos/kiwi-disk-image.nix {
-              lib = nixpkgs.lib;
-              hostPkgs = pkgsFor { system = "aarch64-linux"; };
-              guestPkgs = pkgsFor { system = "x86_64-linux"; };
-              sopsNix = inputs.sops-nix;
-              nixBashTrampoline = ndhNixBashTrampolineLinux;
+        // (
+          let
+            mkKiwiDiskImage =
+              {
+                poolName,
+                espLabel,
+                name ? "kiwi-disk-image",
+              }:
+              (import ../modules/nixos/kiwi-disk-image.nix {
+                lib = nixpkgs.lib;
+                hostPkgs = pkgsFor { system = "aarch64-linux"; };
+                guestPkgs = pkgsFor { system = "x86_64-linux"; };
+                sopsNix = inputs.sops-nix;
+                nixBashTrampoline = ndhNixBashTrampolineLinux;
+                inherit poolName espLabel name;
+                # shellBoot = true;
+                extraModules = [
+                  {
+                    system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
+                  }
+                  {
+                    kiwi.qemuDebug = true;
+                  }
+                ];
+              }).diskImages;
+          in
+          {
+            kiwi-disk-image = mkKiwiDiskImage {
               poolName = "kiwi";
               espLabel = "kiwi-ESP-ext";
-              shellBoot = true;
-              extraModules = [
-                {
-                  system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
-                }
-                {
-                  kiwi.qemuDebug = true;
-                }
-              ];
-            }).diskImages;
-          # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
-          # kiwi on its internal disk.  Same build machinery as the external
-          # image above, just a different pool/ESP.
-          kiwi-disk-image-internal =
-            (import ../modules/nixos/kiwi-disk-image.nix {
-              lib = nixpkgs.lib;
-              hostPkgs = pkgsFor { system = "aarch64-linux"; };
-              guestPkgs = pkgsFor { system = "x86_64-linux"; };
-              sopsNix = inputs.sops-nix;
-              nixBashTrampoline = ndhNixBashTrampolineLinux;
+            };
+            # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
+            # kiwi on its internal disk.  Same build machinery as the external
+            # image above, just a different pool/ESP.
+            kiwi-disk-image-internal = mkKiwiDiskImage {
               poolName = "tank";
               espLabel = "kiwi-ESP";
               name = "kiwi-disk-image-internal";
-              shellBoot = true;
-              extraModules = [
-                {
-                  system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
-                }
-                {
-                  kiwi.qemuDebug = true;
-                }
-              ];
-            }).diskImages;
+            };
+          }
+        )
+        // {
           # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
           # aarch64-linux builder with pkgsCross.gnu64 — avoids QEMU TCG.
           # Build: nix build .#kiwi-kernel-cross
@@ -1473,24 +1472,27 @@ rec {
       );
       anyHostName = builtins.head (builtins.attrNames hostCatalog);
       anyMainName = hostMainNameForProfile hostCatalog.${anyHostName}.hostProfile;
+      mkKiwiSystem =
+        poolName: espLabel:
+        nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          pkgs = pkgsFor { system = "x86_64-linux"; };
+          modules = [
+            inputs.sops-nix.nixosModules.sops
+            ../hosts/kiwi/nixos.nix
+            ../hosts/kiwi/hardware-configuration.nix
+            {
+              config.kiwi.poolName = poolName;
+              config.kiwi.espLabel = espLabel;
+            }
+            kiwiNetconsole
+            kiwiCrossKernelModule
+          ];
+        };
     in
     merged
     // {
-      kiwi = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        pkgs = pkgsFor { system = "x86_64-linux"; };
-        modules = [
-          inputs.sops-nix.nixosModules.sops
-          ../hosts/kiwi/nixos.nix
-          ../hosts/kiwi/hardware-configuration.nix
-          {
-            config.kiwi.poolName = "tank";
-            config.kiwi.espLabel = "kiwi-ESP";
-          }
-          kiwiNetconsole
-          kiwiCrossKernelModule
-        ];
-      };
+      kiwi = mkKiwiSystem "tank" "kiwi-ESP";
       # Netboot installer for kiwi: system.build.uki is the single EFI binary
       # served by the darwin netboot server (services.netbootServer.ukiImage).
       kiwi-netboot = nixpkgs.lib.nixosSystem {
@@ -1505,8 +1507,6 @@ rec {
             in
             {
               ndh.netconsole = {
-                enable = true;
-                builtin = false;
                 serverIp = link.serverIp;
                 clientIp = link.kiwi.ip;
               };
@@ -1519,21 +1519,7 @@ rec {
       # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
       # update the system without a pool-name mismatch against the internal
       # "tank" pool.
-      kiwi-bringup = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        pkgs = pkgsFor { system = "x86_64-linux"; };
-        modules = [
-          inputs.sops-nix.nixosModules.sops
-          ../hosts/kiwi/nixos.nix
-          ../hosts/kiwi/hardware-configuration.nix
-          {
-            config.kiwi.poolName = "kiwi";
-            config.kiwi.espLabel = "kiwi-ESP-ext";
-          }
-          kiwiNetconsole
-          kiwiCrossKernelModule
-        ];
-      };
+      kiwi-bringup = mkKiwiSystem "kiwi" "kiwi-ESP-ext";
       # The same placeholder host in FULL mode — the fleet-generic runtime
       # whose closure is the stack's middle EROFS layer.  Exposed so it can be
       # built and inspected on its own; the image build gets it from

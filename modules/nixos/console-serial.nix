@@ -5,15 +5,11 @@
 # as fallback. The last console= parameter wins as /dev/console default.
 #
 # Import this module in any NixOS config that needs serial console access.
-{ lib, ... }:
+{ config, lib, ... }:
 {
-  # Serial console kernel parameters
-  # hvc0 = first virtio-serial port (for QEMU/Tart VZ guests)
-  # tty0 = video console (fallback)
-  boot.kernelParams = [
-    "console=tty0"
-    "console=hvc0"
-  ];
+  # Serial console kernel parameters are now provided by the central
+  # boot-kernel-params module (console = tty0+hvc0).
+  ndh.boot.kernelParams.console = lib.mkDefault "tty0+hvc0";
 
   # Auto-login root on all gettys for emergency/bringup access
   services.getty.autologinUser = lib.mkDefault "root";

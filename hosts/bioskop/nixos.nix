@@ -9,25 +9,15 @@
   imports = [
     ../../modules/nixos/mcp-browser-forward.nix
     ../../modules/nixos/host-nixos-base.nix
-    ../../modules/nixos/netconsole.nix
+    ../../modules/nixos/netconsole-host.nix
     ../../modules/nixos/senpi.nix
   ];
 
   config = {
     ndh.hostNixosBase.enable = true;
 
-    # Netconsole: stream kernel log to the darwin peer (bioskop) over UDP.
-    # virtio_net (the Tart/VZ NIC) is built into the kernel so the stream
-    # starts with the very first kernel messages.
-    ndh.netconsole = {
-      enable = true;
-      builtin = false;
-      serverIp = ndh.context.catalog.netplan.lan.hosts.bioskop.ip;
-      clientIp = ndh.context.catalog.netplan.lan.hosts.bioskop-nixos.ip;
-      nicModules = [ "virtio_net" ];
-      device = "eth0";
-    };
-    boot.kernelParams = [ "net.ifnames=0" ];
+    # Netconsole is configured by modules/nixos/netconsole-host.nix (derived from the catalog).
+    # net.ifnames=0 is provided by the central boot-kernel-params module (default).
     # virtio_net is loaded as a module in initrd (see netconsole.nix).
     # (Builtin kernelPatches were removed to avoid kernel config validation
     # issues; the driver loads in initrd instead.)

@@ -18,6 +18,11 @@
 # principal — git does not tie it to the committer — so the committer must also match the principal
 # the key was found under (`%GS`): the operator's key may not sign as a bot, nor a bot key as the
 # operator.
+#
+# A Pitwall board clone (its local gpg.ssh.allowedSignersFile is <board>/.git/pitwall/allowed_signers,
+# next to <board>/.git/pitwall.conf) trusts agent keys under agent NAMES, not emails, and Pitwall
+# reads the sender from `%GS`. There every commit must be signed (`G`) under this machine's agent
+# name (NAME in pitwall.conf); the committer email is the person's and is not a principal.
 
 zero_sha="0000000000000000000000000000000000000000"
 
@@ -30,10 +35,20 @@ allowed_principals() {
   awk '!/^[[:space:]]*(#|$)/ {print $1}' "$file" | tr ',' '\n'
 }
 
+# The Pitwall agent name this clone signs as, or nothing when it is not a Pitwall board clone.
+pitwall_agent() {
+  local file conf
+  file="$(git config --local gpg.ssh.allowedSignersFile 2>/dev/null)" || return 0
+  case "$file" in */.git/pitwall/allowed_signers) ;; *) return 0 ;; esac
+  conf="${file%/pitwall/allowed_signers}/pitwall.conf"
+  [ -r "$conf" ] || return 0
+  sed -n "s/^NAME=['\"]\{0,1\}\([a-z][a-z0-9-]*\)['\"]\{0,1\}$/\1/p" "$conf" | head -1
+}
+
 # Echo one line per commit of the push that fails the rule: "<sha> <reason>".
 # $1 = the local sha being pushed, $2 = the remote's current sha for that ref (zeros for a new ref).
 unsigned_commits_in() {
-  local local_sha="$1" remote_sha="${2:-$zero_sha}" principals revs sha mark author committer signer
+  local local_sha="$1" remote_sha="${2:-$zero_sha}" principals revs sha mark author committer signer agent
   local -a published=(--remotes)
   [ "$local_sha" = "$zero_sha" ] && return 0
   # The remote's tip counts as published only if we hold it: an unknown object would make rev-list
@@ -45,10 +60,13 @@ unsigned_commits_in() {
   # Nothing new: stop here — `git log` given no revision would read HEAD instead.
   [ -n "$revs" ] || return 0
   principals="$(allowed_principals)"
+  agent="$(pitwall_agent)"
   while IFS='|' read -r sha mark author committer signer; do
     [ -n "$sha" ] || continue
     if [ "$mark" != "G" ]; then
       echo "$sha signature '${mark}' (G = good and trusted is required)"
+    elif [ -n "$agent" ]; then
+      [ "$signer" = "$agent" ] || echo "$sha signed as <${signer}>, not as this board's agent <${agent}>"
     elif ! principal_allowed "$committer" "$(tr ',' '\n' <<<"$signer")"; then
       echo "$sha committer <${committer}> does not match the signing key's principal <${signer}>"
     elif ! principal_allowed "$author" "$principals"; then

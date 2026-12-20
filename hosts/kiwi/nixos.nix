@@ -31,6 +31,7 @@
     ./hardware-configuration.nix
     ../../modules/nixos/sudo.nix
     ../../modules/nixos/netconsole.nix
+    ../../modules/nixos/boot-kernel-params.nix
     ../../modules/nixos/erofs-store-mount-single.nix
   ];
 
@@ -41,6 +42,19 @@
     in
     {
       system.stateVersion = "26.11";
+
+      ndh.boot.kernelParams = {
+        kiwiHardware = true;
+        initrdDebug = true;
+        earlyprintk = "efi,keep";
+        console = if config.kiwi.qemuDebug then "serial" else "tty0";
+        extra = [
+          "zfs.zfs_arc_max=67108864"
+          "zfs.zfs_arc_dnode_limit_percent=5"
+          "zfs.zfs_prefetch_disable=1"
+          "zfs.zfs_arc_meta_balance=200"
+        ];
+      };
 
       boot = {
 
@@ -61,31 +75,6 @@
         # Console VGA uniquement (pas de port série sur l'iMac8,1).
         # efifb fournit un framebuffer précoce pour voir les messages kernel/initrd.
         # netconsole (ndh.netconsole, activé dans flake/outputs.nix) renvoie le journal noyau vers bioskop.
-        kernelParams = [
-          "tsc=unstable"
-          "net.ifnames=0"
-          "console=tty0"
-          "zfs.zfs_arc_max=67108864"
-          "zfs.zfs_arc_dnode_limit_percent=5"
-          "zfs.zfs_prefetch_disable=1"
-          "zfs.zfs_arc_meta_balance=200"
-          "memmap=16K$0x7b160000"
-          "nokaslr"
-          "rd.shell"
-          "rd.debug"
-          "rd.systemd.debug_shell"
-        ]
-        ++ (
-          if config.kiwi.qemuDebug then
-            [
-              "console=ttyS0,115200"
-              "earlyprintk=efi,keep"
-            ]
-          else
-            [
-              "earlyprintk=efi"
-            ]
-        );
 
         # ZFS
         supportedFilesystems = [ "zfs" ];
@@ -229,27 +218,7 @@
         };
       };
 
-      # Firmware
-      hardware.enableRedistributableFirmware = true;
-      hardware.firmware = [ pkgs.b43Firmware_5_1_138 ];
-
-      # Bluetooth (Broadcom built-in)
-      hardware.bluetooth = {
-        enable = true;
-        powerOnBoot = true;
-        settings = {
-          General = {
-            # For newer Bluetooth capabilities.
-            Experimental = true;
-            # For quicker device reconnection.
-            FastConnectable = true;
-          };
-          Policy = {
-            # Power up all controllers.
-            AutoEnable = true;
-          };
-        };
-      };
+      # Enable Bluetooth management via Blueman
       services.blueman.enable = true;
 
       # Autostart the blueman applet in the XFCE session (the blueman module

@@ -7,18 +7,20 @@
 }:
 let
   initrdHostKey = pkgs.runCommand "kiwi-netboot-initrd-ssh-key" { } ''
+    mkdir -p $out
     ${pkgs.openssh}/bin/ssh-keygen -t ed25519 -N "" -f $out/ssh_host_ed25519_key >/dev/null
   '';
 in
 {
+  imports = [ ../../modules/nixos/boot-kernel-params.nix ];
+
   networking.hostName = "kiwi-netboot";
 
-  boot.kernelParams = [
-    "tsc=unstable"
-    "memmap=16K$0x7b160000"
-    "nokaslr"
-    "net.ifnames=0"
-  ];
+  ndh.boot.kernelParams = {
+    kiwiHardware = true;
+    console = "tty0";
+    earlyprintk = "efi";
+  };
 
   # sky2 and netconsole are now built into the kernel (see netconsole.nix kernelPatches);
   # no NIC modules to load in initrd.

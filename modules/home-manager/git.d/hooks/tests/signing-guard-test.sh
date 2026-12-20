@@ -149,5 +149,37 @@ printf 'c\n' >"$r/c" && git -C "$r" add c
 git -C "$r" -c "user.signingkey=$T/bot.pub" commit -q -m c
 pushes "$r" origin develop && bad "the bot key cannot sign as the operator" || ok "the bot key cannot sign as the operator"
 
+board() { # $1 = name, $2 = agent name in pitwall.conf; echoes a Pitwall board clone signing with the agent key
+  local r
+  r="$(fresh "$1")"
+  ssh-keygen -q -t ed25519 -N '' -C agent -f "$T/$1.key"
+  mkdir -p "$r/.git/pitwall"
+  printf 'agent-prs namespaces="git" %s\n' "$(cat "$T/$1.key.pub")" >"$r/.git/pitwall/allowed_signers"
+  printf "NAME='%s'\n" "$2" >"$r/.git/pitwall.conf"
+  git -C "$r" config user.signingkey "$T/$1.key"
+  git -C "$r" config gpg.ssh.allowedSignersFile "$r/.git/pitwall/allowed_signers"
+  printf '%s' "$r"
+}
+
+r="$(board pitwall agent-prs)"
+commit "$r" a
+pushes "$r" origin develop && ok "a Pitwall board commit signed as its agent is pushed" || bad "a Pitwall board commit signed as its agent is pushed"
+
+r="$(board pitwallother other-prs)"
+commit "$r" a
+pushes "$r" origin develop && bad "a board commit signed as another agent is refused" || ok "a board commit signed as another agent is refused"
+
+r="$(board pitwallunsigned agent-prs)"
+commit "$r" a --no-gpg-sign
+pushes "$r" origin develop && bad "an unsigned board commit is refused" || ok "an unsigned board commit is refused"
+
+r="$(fresh pitwallnoconf)"
+mkdir -p "$r/.git/pitwall"
+printf 'agent-prs namespaces="git" %s\n' "$(cat "$T/pitwall.key.pub")" >"$r/.git/pitwall/allowed_signers"
+git -C "$r" config user.signingkey "$T/pitwall.key"
+git -C "$r" config gpg.ssh.allowedSignersFile "$r/.git/pitwall/allowed_signers"
+commit "$r" a
+pushes "$r" origin develop && bad "without pitwall.conf the usual identity rule applies" || ok "without pitwall.conf the usual identity rule applies"
+
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

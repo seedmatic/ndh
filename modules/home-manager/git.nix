@@ -176,6 +176,18 @@ in
           path = "${config.xdg.configHome}/git/config.d/signing@hyland"
         [includeIf "gitdir/i:**/Alfresco/**"]
           path = "${config.xdg.configHome}/git/config.d/signing@hyland"
+        [includeIf "gitdir:${config.home.homeDirectory}/.pitwall/boards/**"]
+          path = "${config.xdg.configHome}/git/config.d/pitwall"
+      '';
+    };
+
+    # Pitwall board clones (team PR channel of the Hyland CCR infra team) commit as the person, at work; each clone signs
+    # with its own agent key, set locally by `pitwall init`, which the signing guard checks against the agent name.
+    "git/config.d/pitwall" = {
+      text = ''
+        [user]
+            name = Stephane Lacoin (aka nxmatic)
+            email = stephane.lacoin@hyland.com
       '';
     };
 

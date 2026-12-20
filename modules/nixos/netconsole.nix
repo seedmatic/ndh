@@ -57,9 +57,9 @@ in
     boot.initrd.kernelModules = lib.optionals (!cfg.builtin) (cfg.nicModules ++ [ "netconsole" ]) ++ [
       "configfs"
     ];
+    # ignore_loglevel is provided by the central boot-kernel-params module.
+    ndh.boot.kernelParams.ignoreLoglevel = true;
     boot.kernelParams = [
-      "ignore_loglevel"
-      "loglevel=8"
       "netconsole=${toString cfg.port}@${cfg.clientIp}/${cfg.device},${toString cfg.port}@${cfg.serverIp}/ff:ff:ff:ff:ff:ff"
       "netconsole.netconsole=${toString cfg.port}@${cfg.clientIp}/${cfg.device},${toString cfg.port}@${cfg.serverIp}/"
     ];

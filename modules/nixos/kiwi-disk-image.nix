@@ -217,7 +217,7 @@ let
 
       # EROFS layer (single image) stored as a ZFS volume (zvol) in the pool.
       # dd the pre-built image into the zvol, then mount it by zvol device.
-      dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M conv=fsync,sparsestatus=progress
+      dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M conv=fsync,sparse status=progress
       mkdir -p /mnt/nix/store /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
       mount -t erofs /dev/zvol/${poolName}/nix-store /mnt/nix/.ro-store -o ro
       mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
@@ -269,8 +269,8 @@ let
   };
   buildCommand = lib.getExe buildCommandScript;
 
-  # Closure registration for target store DB.
-  closureInfo = guestPkgs.closureInfo { rootPaths = [ installSystemPath ]; };
+  # Closure registration for target store DB (reuse the EROFS image's closureInfo).
+  closureInfo = kiwiClosureInfo;
 
   builtDiskImages = (
     vmToolsBase.runInLinuxVM (

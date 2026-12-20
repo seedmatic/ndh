@@ -17,19 +17,21 @@
     "${modulesPath}/installer/netboot/netboot-minimal.nix"
     ./sudo.nix
     ./netconsole.nix
+    ./boot-kernel-params.nix
   ];
 
   networking.hostName = lib.mkDefault "nerd-netboot";
   system.stateVersion = "26.11";
 
+  ndh.boot.kernelParams = {
+    console = "tty0";
+    earlyprintk = "efi";
+    extra = [ "debug" ];
+  };
+
   boot = {
     kernelPackages = pkgs.linuxPackages_6_12;
     supportedFilesystems = [ "zfs" ];
-    kernelParams = [
-      "console=tty0"
-      "earlyprintk=efi"
-      "debug"
-    ];
     # netboot.nix builds its own initrd (squashfs store appended); bundle that one.
     uki.settings.UKI.Initrd = "${config.system.build.netbootRamdisk}/initrd";
   };

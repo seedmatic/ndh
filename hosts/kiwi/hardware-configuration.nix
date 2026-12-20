@@ -17,20 +17,25 @@ in
   hardware.enableRedistributableFirmware = true;
   hardware.firmware = [ pkgs.b43Firmware_5_1_138 ];
 
-  # Bluetooth
-  # hardware.bluetooth = {
-  #   enable = true;
-  #   powerOnBoot = true;
-  #   settings = {
-  #     General = {
-  #       Enable = "Source,Sink,Media,Socket";
-  #       Experimental = true;
-  #     };
-  #     Policy = {
-  #       AutoEnable = true;
-  #     };
-  #   };
-  # };
+  # Bluetooth (Broadcom built-in)
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+    settings = {
+      General = {
+        # For newer Bluetooth capabilities.
+        Experimental = true;
+        # For quicker device reconnection.
+        FastConnectable = true;
+        # Enable various Bluetooth roles for the device.
+        Enable = "Source,Sink,Media,Socket";
+      };
+      Policy = {
+        # Power up all controllers.
+        AutoEnable = true;
+      };
+    };
+  };
 
   # services.blueman.enable = true;
 
