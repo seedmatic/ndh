@@ -1275,6 +1275,7 @@ rec {
                 inherit poolName espLabel name;
                 # shellBoot = true;
                 extraModules = [
+                  kiwiCrossKernelModule
                   {
                     system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
                   }
