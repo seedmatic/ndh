@@ -90,7 +90,7 @@ let
   kiwiNetconsole = {
     ndh.netconsole = {
       enable = true;
-      builtin = true;
+      builtin = false;
       serverIp = catalogData.netplan.lan.hosts.bioskop.ip;
       clientIp = catalogData.netplan.lan.hosts.kiwi.ip;
       device = "eth0";
@@ -1303,20 +1303,14 @@ rec {
         // {
           # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
           # aarch64-linux builder with pkgsCross.gnu64 — avoids QEMU TCG.
+          # No SKY2 builtin patch: netconsole uses the sky2 module loaded in
+          # initrd (builtin = false), so the kernel stays a standard build.
           # Build: nix build .#kiwi-kernel-cross
           kiwi-kernel-cross =
             let
               crossPkgs = (pkgsFor { system = "aarch64-linux"; }).pkgsCross.gnu64;
             in
-            crossPkgs.linuxPackages_6_12.kernel.override (o: {
-              kernelPatches = (o.kernelPatches or [ ]) ++ [
-                {
-                  name = "ndh-netconsole-builtin";
-                  patch = null;
-                  extraConfig = "SKY2 y";
-                }
-              ];
-            });
+            crossPkgs.linuxPackages_6_12.kernel;
           # aarch64 equivalent rescue disk: bringup UKI of the host (bioskop-bringup),
           # not the generic nerd config. EROFS layers live on the target disk.
           bioskop-rescue-disk-image-content =
