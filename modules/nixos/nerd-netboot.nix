@@ -26,6 +26,8 @@
   ndh.boot.kernelParams = {
     console = "tty0";
     earlyprintk = "efi";
+    earlycon = "efifb";
+    keepBootcon = true;
     extra = [ "debug" ];
   };
 

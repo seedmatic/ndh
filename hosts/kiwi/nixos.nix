@@ -47,6 +47,8 @@
         kiwiHardware = true;
         initrdDebug = true;
         earlyprintk = "efi,keep";
+        earlycon = "efifb";
+        keepBootcon = true;
         console = if config.kiwi.qemuDebug then "serial" else "tty0";
         extra = [
           "zfs.zfs_arc_max=67108864"
