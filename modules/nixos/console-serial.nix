@@ -7,6 +7,8 @@
 # Import this module in any NixOS config that needs serial console access.
 { config, lib, ... }:
 {
+  imports = [ ./boot-kernel-params.nix ];
+
   # Serial console kernel parameters are now provided by the central
   # boot-kernel-params module (console = tty0+hvc0).
   ndh.boot.kernelParams.console = lib.mkDefault "tty0+hvc0";
