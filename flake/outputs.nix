@@ -100,17 +100,7 @@ let
   # Cross-compiled kiwi kernel (aarch64 build platform, no TCG) reused by the
   # kiwi NixOS configs below so UKI/rescue-disk-image/system builds don't recompile
   # the kernel under QEMU TCG.
-  kiwiCrossKernel = self.packages.aarch64-linux.kiwi-kernel-cross;
-  kiwiCrossKernelModule = { pkgs, lib, ... }: {
-    boot.kernelPatches = lib.mkForce [ ];
-    boot.kernelPackages = lib.mkForce (
-      pkgs.linuxPackages_6_12.extend (
-        self: super: {
-          kernel = kiwiCrossKernel;
-        }
-      )
-    );
-  };
+  # kiwiCrossKernel removed: use standard x86_64 kernel from cache.
 
   catalogData = import ../catalog/default.nix {
     inherit cacheTrust networkBlueprint dataplan;
@@ -1274,7 +1264,6 @@ rec {
                 inherit poolName espLabel name;
                 # shellBoot = true;
                 extraModules = [
-                  kiwiCrossKernelModule
                   {
                     system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
                   }
@@ -1479,7 +1468,6 @@ rec {
               config.kiwi.espLabel = espLabel;
             }
             kiwiNetconsole
-            kiwiCrossKernelModule
           ];
         };
     in
@@ -1505,7 +1493,6 @@ rec {
               };
             }
           )
-          kiwiCrossKernelModule
         ];
       };
       # Bringup configuration for the external disk (pool "kiwi", ESP
