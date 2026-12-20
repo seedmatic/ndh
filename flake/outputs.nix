@@ -1302,21 +1302,13 @@ rec {
         // {
           # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
           # aarch64-linux builder with pkgsCross.gnu64 — avoids QEMU TCG.
-          # SKY2 is builtin so netconsole can stream from the first kernel
-          # messages. Build: nix build .#kiwi-kernel-cross
+          # Standard kernel (no patches): sky2 is a module loaded in initrd.
+          # Build: nix build .#kiwi-kernel-cross
           kiwi-kernel-cross =
             let
               crossPkgs = (pkgsFor { system = "aarch64-linux"; }).pkgsCross.gnu64;
             in
-            crossPkgs.linuxPackages_6_12.kernel.override (o: {
-              kernelPatches = (o.kernelPatches or [ ]) ++ [
-                {
-                  name = "ndh-netconsole-builtin";
-                  patch = null;
-                  extraConfig = "SKY2 y";
-                }
-              ];
-            });
+            crossPkgs.linuxPackages_6_12.kernel;
           # aarch64 equivalent rescue disk: bringup UKI of the host (bioskop-bringup),
           # not the generic nerd config. EROFS layers live on the target disk.
           bioskop-rescue-disk-image-content =

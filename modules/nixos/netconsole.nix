@@ -35,20 +35,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Build the sky2 NIC driver into the kernel when used (kiwi), so the
-    # interface is ready before initrd module loading and netconsole can
-    # stream from the very first kernel messages.  virtio_net (bioskop /
-    # nikopol guests) is already builtin in the standard NixOS kernel.
-    boot.kernelPatches = lib.optionals (lib.elem "sky2" cfg.nicModules) [
-      {
-        name = "ndh-netconsole-builtin";
-        patch = null;
-        extraConfig = ''
-          SKY2 y
-        '';
-      }
-    ];
     # netconsole and the NIC driver module are loaded in stage 1.
+    # No kernel patch: sky2/virtio_net are standard modules.
     boot.initrd.kernelModules = cfg.nicModules ++ [
       "netconsole"
       "configfs"
