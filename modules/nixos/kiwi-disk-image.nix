@@ -80,21 +80,24 @@ let
     "{ lib, ... }:\n" + lib.generators.toPretty { } { disko.devices = diskoConfiguration; }
   );
 
-  diskoFormatScript = guestPkgs.callPackage "${guestPkgs.disko}/share/disko/cli.nix" {
+  # Built on the host arch (hostPkgs) so the builder does not need guest-arch
+  # binfmt; the generated script is arch-independent text (#!/usr/bin/env bash)
+  # and runs inside the guest VM using guest tools from PATH.
+  diskoFormatScript = hostPkgs.callPackage "${hostPkgs.disko}/share/disko/cli.nix" {
     inherit lib;
     mode = "format";
     diskoFile = diskoConfigFile;
     rootMountPoint = "/mnt";
     noDeps = true;
   };
-  diskoMountScript = guestPkgs.callPackage "${guestPkgs.disko}/share/disko/cli.nix" {
+  diskoMountScript = hostPkgs.callPackage "${hostPkgs.disko}/share/disko/cli.nix" {
     inherit lib;
     mode = "mount";
     diskoFile = diskoConfigFile;
     rootMountPoint = "/mnt";
     noDeps = true;
   };
-  diskoUnmountScript = guestPkgs.callPackage "${guestPkgs.disko}/share/disko/cli.nix" {
+  diskoUnmountScript = hostPkgs.callPackage "${hostPkgs.disko}/share/disko/cli.nix" {
     inherit lib;
     mode = "unmount";
     diskoFile = diskoConfigFile;
