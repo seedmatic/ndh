@@ -26,6 +26,16 @@ let
     else
       throw "ndh.atticCache: outside the catalog (metalspace = null), state fqdn, gateway and allowedSources";
   paths = import ./attic-cache.d/paths.nix;
+  # gc-cleanup frees orphaned chunks; reused by the daily timer and by the dataset service before it
+  # enforces the quota, so a full chunk store is reclaimed at boot instead of blocking attic.
+  gcCleanup = pkgs.writeShellApplication {
+    name = "attic-gc-cleanup";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.sqlite
+    ];
+    text = builtins.readFile ./attic-cache.d/gc-cleanup.sh;
+  };
   fabricIp = lib.head (lib.splitString "/" cfg.address);
   # Container-side paths of the three directories of the dataset.
   stateDir = "/var/lib/private/atticd";
@@ -249,16 +259,7 @@ let
       description = "Clean up atticd's orphaned chunks and NARs (GC workaround)";
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = "${
-          pkgs.writeShellApplication {
-            name = "attic-gc-cleanup";
-            runtimeInputs = [
-              pkgs.coreutils
-              pkgs.sqlite
-            ];
-            text = builtins.readFile ./attic-cache.d/gc-cleanup.sh;
-          }
-        }/bin/attic-gc-cleanup";
+        ExecStart = "${gcCleanup}/bin/attic-gc-cleanup";
       };
     };
     systemd.timers.${ndhPrefix.mkNdhUnitName "attic-gc-cleanup"} = {
@@ -323,8 +324,8 @@ in
 
     quota = lib.mkOption {
       type = lib.types.str;
-      default = "8G";
-      description = "The dataset's ZFS quota, applied at every boot (operator, 2026-10-15).";
+      default = "16G";
+      description = "The dataset's ZFS quota, applied at every boot (operator, 2026-10-15). Raised 8G -> 16G: gc-cleanup reclaimed orphaned chunks but live usage still sat at ~92% of 8G (2026-12-21).";
     };
 
     dbDataset = lib.mkOption {
@@ -569,7 +570,11 @@ in
       ];
       before = [ "incus-startup.service" ];
       after = [ "zfs-mount.service" ];
-      path = [ config.boot.zfs.package ];
+      path = [
+        config.boot.zfs.package
+        pkgs.coreutils
+        pkgs.sqlite
+      ];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -580,11 +585,18 @@ in
         # Force the mountpoint on every activation: a dataset created by an earlier version (or by hand)
         # may carry a stale mountpoint, which would leave its source path absent and block convergence.
         zfs set mountpoint=${paths.hostChunksRoot} ${lib.escapeShellArg cfg.dataset}
-        zfs set quota=${lib.escapeShellArg cfg.quota} ${lib.escapeShellArg cfg.dataset}
+        # Reclaim orphaned chunks before enforcing the quota: atticd marks chunks deleted but never
+        # removes their files, so a full store is reclaimed here instead of failing the boot.
+        CHUNKS_DIR=${lib.escapeShellArg paths.hostChunksRoot} DB_DIR=${lib.escapeShellArg paths.hostDbRoot} \
+          ${gcCleanup}/bin/attic-gc-cleanup || echo "[ndh-attic-dataset] WARNING: gc-cleanup failed; continuing" >&2
+        # Never fail the service (and thus incus-startup) when the configured quota is below the
+        # dataset's current usage: the operator may have raised it by hand (or the dataset may have
+        # been created without one). In that case keep the existing (higher) quota and warn.
+        zfs set quota=${lib.escapeShellArg cfg.quota} ${lib.escapeShellArg cfg.dataset}           || echo "[ndh-attic-dataset] WARNING: cannot set quota=${cfg.quota} on ${cfg.dataset} (current usage exceeds it); keeping the existing quota" >&2
         zfs list -H -o name ${lib.escapeShellArg cfg.dbDataset} >/dev/null 2>&1 \
           || zfs create -p ${lib.escapeShellArg cfg.dbDataset}
         zfs set mountpoint=${paths.hostDbRoot} ${lib.escapeShellArg cfg.dbDataset}
-        zfs set quota=${lib.escapeShellArg cfg.dbQuota} ${lib.escapeShellArg cfg.dbDataset}
+        zfs set quota=${lib.escapeShellArg cfg.dbQuota} ${lib.escapeShellArg cfg.dbDataset}           || echo "[ndh-attic-dataset] WARNING: cannot set quota=${cfg.dbQuota} on ${cfg.dbDataset} (current usage exceeds it); keeping the existing quota" >&2
         # On disk the cache's database and NARs belong to a uid of the container's range (systemd 260
         # maps atticd's StateDirectory): closed here, nothing of this NixOS guest walks into them.
         chmod 0700 ${paths.hostRoot} ${paths.hostDbRoot} ${paths.hostChunksRoot}
