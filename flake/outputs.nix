@@ -98,7 +98,7 @@ let
   };
 
   # Cross-compiled kiwi kernel (aarch64 build platform, no TCG) reused by the
-  # kiwi NixOS configs below so UKI/rescue-disk-image/system builds don't recompile
+  # kiwi NixOS configs below so UKI/system builds don't recompile
   # the kernel under QEMU TCG.
   # kiwiCrossKernel removed: use standard x86_64 kernel from cache.
 
@@ -1037,6 +1037,33 @@ let
     buildObserveInterval = envInt "NDH_BUILD_OBSERVE_INTERVAL" 5;
   };
 
+  # Native x86_64-linux builder for the kiwi disk images (no cross): both
+  # hostPkgs and guestPkgs are x86_64-linux. Reuses the same kiwi-disk-image
+  # machinery as the aarch64-linux path, with shellBoot + qemuDebug enabled.
+  mkKiwiDiskImageX86 =
+    {
+      poolName,
+      espLabel,
+      name ? "kiwi-disk-image",
+    }:
+    (import ../modules/nixos/kiwi-disk-image.nix {
+      lib = nixpkgs.lib;
+      hostPkgs = pkgsFor { system = "x86_64-linux"; };
+      guestPkgs = pkgsFor { system = "x86_64-linux"; };
+      sopsNix = inputs.sops-nix;
+      nixBashTrampoline = ndhNixBashTrampolineLinux;
+      inherit poolName espLabel name;
+      shellBoot = true;
+      extraModules = [
+        {
+          system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
+        }
+        {
+          kiwi.qemuDebug = true;
+        }
+      ];
+    }).diskImages;
+
 in
 rec {
   # A cluster's builder, defined here and built by rke2lab beside its node image: ndh builds no image of it.
@@ -1262,7 +1289,7 @@ rec {
                 sopsNix = inputs.sops-nix;
                 nixBashTrampoline = ndhNixBashTrampolineLinux;
                 inherit poolName espLabel name;
-                # shellBoot = true;
+                shellBoot = true;
                 extraModules = [
                   {
                     system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
@@ -1274,54 +1301,74 @@ rec {
               }).diskImages;
           in
           {
-            kiwi-disk-image-usb-external = mkKiwiDiskImage {
+            kiwi-external-disk-image = mkKiwiDiskImage {
               poolName = "kiwi";
               espLabel = "kiwi-ESP-ext";
             };
             # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
             # kiwi on its internal disk.  Same build machinery as the external
             # image above, just a different pool/ESP.
-            kiwi-disk-image-internal = mkKiwiDiskImage {
+            kiwi-internal-disk-image = mkKiwiDiskImage {
               poolName = "tank";
               espLabel = "kiwi-ESP";
-              name = "kiwi-disk-image-internal";
+              name = "kiwi-internal-disk-image";
             };
           }
         )
         // {
-          # Cross-compiled kiwi kernel (x86_64-linux) built natively on the
-          # aarch64-linux builder with pkgsCross.gnu64 — avoids QEMU TCG.
-          # Standard kernel (no patches): sky2 is a module loaded in initrd.
-          # Build: nix build .#kiwi-kernel-cross
-          kiwi-kernel-cross =
-            let
-              crossPkgs = (pkgsFor { system = "aarch64-linux"; }).pkgsCross.gnu64;
-            in
-            crossPkgs.linuxPackages_6_12.kernel;
-          # aarch64 equivalent rescue disk: bringup UKI of the host (bioskop-bringup),
+          # aarch64 equivalent rescue boot partition: bringup UKI of the host (bioskop-bringup),
           # not the generic nerd config. EROFS layers live on the target disk.
-          bioskop-rescue-disk-image-content =
+          bioskop-rescue-boot-partition =
             let
               pkgsLinux = pkgsFor { system = "aarch64-linux"; };
             in
-            (import ../pkgs/rescue-disk-image.d {
+            (import ../pkgs/rescue-boot-partition.d {
               pkgs = pkgsLinux;
               inherit pkgsLinux;
               uki = self.nixosConfigurations.bioskop-bringup.config.system.build.uki;
               hostName = "bioskop";
             }).content;
         };
-      # The rescue disk's file tree, buildable on the target itself (kiwi) from a pushed revision.
-      x86_64-linux.kiwi-rescue-disk-image =
+      # The rescue boot partition's file tree (FAT32 ESP content), buildable on the target itself (kiwi) from a pushed revision.
+      # Lands on the netboot installer (SSH in initrd, zfs/network tools), not bringup.
+      x86_64-linux.kiwi-rescue-boot-partition =
         let
           pkgsLinux = pkgsFor { system = "x86_64-linux"; };
         in
-        (import ../pkgs/rescue-disk-image.d {
+        (import ../pkgs/rescue-boot-partition.d {
           pkgs = pkgsLinux;
           inherit pkgsLinux;
-          uki = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
+          uki = self.nixosConfigurations.kiwi-netboot.config.system.build.uki;
           hostName = "kiwi";
         }).content;
+
+      # Kiwi disk images, buildable natively on an x86_64-linux host/builder
+      # (no cross). Same machinery as the aarch64-linux entries above, but with
+      # hostPkgs = guestPkgs = x86_64-linux.
+      # Build: nix build .#kiwi-external-disk-image
+      x86_64-linux.kiwi-external-disk-image = mkKiwiDiskImageX86 {
+        poolName = "kiwi";
+        espLabel = "kiwi-ESP-ext";
+      };
+      # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
+      # kiwi on its internal disk.  Same build machinery as the external
+      # image above, just a different pool/ESP.
+      # Build: nix build .#kiwi-internal-disk-image
+      x86_64-linux.kiwi-internal-disk-image = mkKiwiDiskImageX86 {
+        poolName = "tank";
+        espLabel = "kiwi-ESP";
+        name = "kiwi-internal-disk-image";
+      };
+
+      # OVMF (x86_64) firmware with an embedded EFI Shell (msVarsTemplate = true).
+      # Boots straight into the EFI Shell even with no disk attached; used to
+      # reproduce/debug the kiwi EFI-shell boot path in qemu.
+      # Build: nix build .#qemu-efi-shell-firmware
+      x86_64-linux.qemu-efi-shell-firmware =
+        let
+          pkgsLinux = pkgsFor { system = "x86_64-linux"; };
+        in
+        import ../pkgs/qemu-efi-shell-firmware.d { pkgs = pkgsLinux; };
     };
 
   apps = import ../flake/apps.nix {

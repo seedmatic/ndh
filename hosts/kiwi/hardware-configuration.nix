@@ -37,8 +37,6 @@ in
     };
   };
 
-  # services.blueman.enable = true;
-
   boot.initrd.availableKernelModules = [
     "ahci"
     "ata_piix"
@@ -48,7 +46,7 @@ in
     "sr_mod"
     "firewire_ohci"
     "sky2"
-    # virtio: lets the same image boot in qemu (kiwi-qemu) for debugging;
+    # virtio: lets the same image boot in qemu (qemu-host) for debugging;
     # unused on bare metal (iMac8,1 has no virtio devices).
     "virtio_pci"
     "virtio_blk"
