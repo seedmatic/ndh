@@ -25,11 +25,11 @@ in
       readOnly = true;
       default = {
         darwin = {
-          own = 4;
+          own = 1;
           peer = 1;
         };
         nixos = {
-          own = 2;
+          own = 1;
           home = 6;
           peer = 2;
         };

@@ -15,8 +15,4 @@
     "ca-derivations"
     "configurable-impure-env"
   ];
-  # Limit concurrent builds to reduce memory pressure and ARC churn under load.
-  # 1 = serial builds; raise once the impact of higher parallelism is measured.
-  # mkDefault so cluster-builder (which sizes max-jobs from its CPU count) overrides.
-  nix.settings.max-jobs = lib.mkDefault 1;
 }
