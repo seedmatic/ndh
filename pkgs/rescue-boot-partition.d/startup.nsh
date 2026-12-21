@@ -1,0 +1,5 @@
+echo "kiwi rescue: EFI shell ready. Type 'help' for commands."
+echo "  boot.nsh   -> boot UKI (default cmdline)"
+echo "  debug.nsh  -> boot UKI into stage1 emergency (rd.systemd.unit=emergency.target)"
+echo "  Example (manual, add serial for qemu):"
+echo "    fs0:\nixos-netboot.efi console=tty0 console=ttyS0,115200 rd.shell rd.debug"

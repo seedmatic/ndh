@@ -15,8 +15,8 @@ in
     inherit (link) serverIp subnetPrefix;
     kiwiMac = link.kiwi.mac;
     staticLeases.${link.kiwi.mac} = link.kiwi.ip;
-    # Bringup system UKI (lighter: the store lives on the EROFS layers on disk,
-    # not bundled in the UKI). Boots the target disk's root + EROFS stack.
-    ukiImage = self.nixosConfigurations.kiwi-bringup.config.system.build.uki;
+    # Netboot installer UKI (autonome, réseau/SSH en initrd, zfs/disko).
+    # Le rescue atterrit sur l'environnement netboot, pas sur bringup.
+    ukiImage = self.nixosConfigurations.kiwi-netboot.config.system.build.uki;
   };
 }
