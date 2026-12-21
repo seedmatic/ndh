@@ -897,6 +897,9 @@ in
           ${pkgs.zfs}/bin/zfs set primarycache=metadata tank/nerd/nix/rwstore || true
           ${pkgs.zfs}/bin/zfs inherit compression tank/nerd/nix/rwstore || true
         fi
+        if ${pkgs.zfs}/bin/zfs list tank/nerd/nix/var/nix/db >/dev/null 2>&1; then
+          ${pkgs.zfs}/bin/zfs set primarycache=metadata tank/nerd/nix/var/nix/db || true
+        fi
 
         # Apply the ARC tuning to the running kernel where the parameters are
         # dynamic, so existing hosts benefit without a reboot.

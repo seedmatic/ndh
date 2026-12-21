@@ -236,11 +236,14 @@ let
                 # 8K recordsize matches SQLite page size (default 4K-8K).
                 # sync=standard: database integrity is critical, keep ZIL enabled.
                 # logbias=latency: prioritize consistency over throughput.
-                # primarycache=all: hot database pages benefit from ARC caching.
+                # primarycache=metadata: SQLite has its own cache (PRAGMA cache_size);
+                # caching data blocks in ARC only duplicates that cache and churns
+                # arc_prune under build load.  Metadata (inodes/dir blocks) is
+                # enough for Nix path lookups.  See zfs-tuning.md.
                 recordsize = "8K";
                 sync = "standard";
                 logbias = "latency";
-                primarycache = "all";
+                primarycache = "metadata";
                 "nixos:mount-overlay" = "false";
               };
             };
