@@ -1,0 +1,178 @@
+= EFI bootloading — specifics and gotchas (ndh.d / kiwi)
+
+== Purpose
+
+This note explains how UEFI firmware (OVMF in qemu) selects and launches a
+bootloader, why the EFI shell is not always present in the firmware, and how
+kiwi's rescue disk / `shellBoot` mechanism plugs into that. It complements
+`efi-shell-in-firmware-prompt.md`, which is a ready-to-use prompt to build an
+OVMF variant that embeds the shell.
+
+== UEFI boot sequence (simplified)
+
+1. *SEC/PEI/DXE*: firmware initializes hardware, builds the handle database.
+2. *BDS (Boot Device Selection)*: the boot manager reads the `Boot####` NVRAM
+   variables (ordered by `BootOrder`). For each entry it tries to load and
+   execute the referenced EFI application (`\EFI\<vendor>\<file>.efi` on the
+   ESP of the referenced device).
+3. *Fallback*: if no `Boot####` entry succeeds (or the variables are empty /
+   corrupted), the firmware falls back to the *removable-media path*
+   `\EFI\BOOT\BOOTX64.EFI` on the first FAT-formatted partition it finds.
+4. The launched EFI application (bootloader or shell) takes over. It may chain
+   to another EFI app or to an OS kernel.
+
+== ESP layout conventions
+
+* `\EFI\BOOT\BOOTX64.EFI` — fallback / removable-media entry point. OVMF and
+  most firmware launch this when no NVRAM boot entry matches.
+* `\EFI\BOOT\systemd-bootx64.efi` — systemd-boot (preserved by kiwi when
+  `shellBoot = true`).
+* `\EFI\Linux\*.efi` — UKI (Unified Kernel Image) when used.
+* `\startup.nsh` — script auto-executed by the EFI Shell if present on the
+  boot filesystem. kiwi's rescue disk and `shellBoot` image write a
+  `startup.nsh` that prints a banner and drops to the prompt.
+
+== OVMF in qemu: the two pflash devices
+
+OVMF is delivered as two raw flash images:
+
+* `QEMU_EFI.fd` (or `OVMF_CODE.fd`) — the read-only *code* (firmware).
+* `QEMU_VARS.fd` (or `OVMF_VARS.fd`) — the writable *NVRAM variables*
+  (boot entries, ConOut, secure-boot keys, ...).
+
+qemu wires them as two pflash drives:
+
+----
+-drive if=pflash,format=raw,readonly=on,file=.../QEMU_EFI.fd
+-drive if=pflash,format=raw,file=.../QEMU_VARS.fd
+----
+
+Constraints:
+
+* The *combined* size of both pflash images must not exceed 8 MiB on q35
+  (this is the error "combined size of system firmware exceeds 8388608
+  bytes"). Mixing an x86 code (3 MiB) with an ARM vars (64 MiB) trips it.
+* The code and vars must come from the *same architecture*: x86 code with
+  x86 vars, ARM code with ARM vars. `AAVMF_*` is AArch64, `QEMU_*`/`OVMF_*`
+  is x86_64 in this nixpkgs build.
+* The vars file is copied to a temp file per run so NVRAM changes persist
+  across reboots of the same qemu invocation but not across runs (unless you
+  keep the copy).
+
+== Where does the EFI Shell come from?
+
+The EFI Shell is a normal EFI application (`Shell.efi`). It is *not* part of
+the base OVMF firmware. Three ways to get it:
+
+1. *Embedded in the firmware* (`msVarsTemplate = true`): the nixpkgs OVMF
+   build runs `edk2-vars-generator.py`, which copies `Shell.efi` into the
+   vars template and registers it as a default boot entry. With that, OVMF
+   boots straight into the shell even with no disk attached. This is what
+   `efi-shell-in-firmware-prompt.md` asks for.
+2. *On a disk* as `\EFI\BOOT\BOOTX64.EFI` (or another boot entry): this is
+   what kiwi's rescue disk and `shellBoot` disk do. OVMF's boot manager
+   launches it via the fallback path.
+3. *Launched manually* from the boot manager ("Boot from file" -> select
+   `Shell.efi` on the ESP).
+
+kiwi chose option 2 because it keeps the firmware stock and lets `startup.nsh`
+be customized per image (banner, debug commands).
+
+== ConOut and serial vs. VGA
+
+The EFI Shell writes to `ConOut`, whose routing is stored in NVRAM
+(`ConOut` variable). Depending on the vars template, `ConOut` may point to:
+
+* the VGA console only (window shows the shell, serial is empty),
+* the serial port only (terminal shows the shell, window is black),
+* both.
+
+The stock `QEMU_VARS.fd` from nixpkgs typically exposes the shell on VGA.
+To get output on the serial socket, either pick a vars template whose `ConOut`
+includes the serial device, or use `-serial stdio`/a Unix socket and accept
+that only VGA may show text. For full-duplex terminal interaction, wire qemu
+with `-serial unix:/tmp/sock,server,nowait` and connect via `socat`.
+
+== Common pitfalls seen in this repo
+
+* Mixing `QEMU_EFI.fd` (x86) with `AAVMF_VARS.fd` (AArch64, 64 MiB) -> the
+  8 MiB combined-size error.
+* Pointing `$OVMF` at the `incus-ovmf` directory, which only ships `AAVMF_*`.
+* Expecting a shell with no disk on a `msVarsTemplate=false` firmware.
+* Using `-serial file:...` and then looking for output in the terminal (it
+  goes to the file).
+* Assuming the EFI Shell auto-runs `startup.nsh`: it does, but only if the
+  shell is the one launched and `startup.nsh` sits at the root of the boot
+  filesystem.
+
+== OVMF with an embedded EFI Shell (shell firmware variant)
+
+The base firmware (`pkgs.OVMF`, `msVarsTemplate = false`) has *no* embedded
+shell: its NVRAM template contains no `Shell.efi` boot entry, so qemu shows a
+black screen + cursor when no disk is attached.  This is deliberate — kiwi keeps
+the firmware stock and puts the shell on the disk (option 2 above), which keeps
+`startup.nsh` customizable per image.
+
+For reproducing/debugging the kiwi EFI-shell boot path in qemu *without* a
+rescue disk, use the shell firmware variant, which builds OVMF with
+`msVarsTemplate = true` (runs `edk2-vars-generator.py` and enrolls `Shell.efi`
+as a default boot entry) and `fdSize4MB = true` (required for the 4 MiB vars
+ template).  Combined pflash size is exactly 8 MiB (QEMU_EFI 4 MiB +
+QEMU_VARS.ms 4 MiB), qemu's q35 limit — verified accepted.
+
+Reproducible package:
+
+* `develop/pkgs/qemu-efi-shell-firmware.d/default.nix` — `pkgs.OVMF.override { msVarsTemplate = true; fdSize4MB = true; }`.
+* Exposed as `packages.x86_64-linux.qemu-efi-shell-firmware` (build with
+  `nix build .#qemu-efi-shell-firmware`).
+* Operator fetch: `result/FV/QEMU_EFI.fd` + `result/FV/QEMU_VARS.ms.fd`.
+* Operator app (darwin): `nix run .#qemu-host -- --efi-shell` boots straight into the
+  EFI Shell prompt with no disk attached.
+
+When to use which:
+
+* Shell variant (`qemu-efi-shell`): quick qemu reproduction of the EFI-shell
+  boot path, no disk needed. ConOut routing follows the ms vars template (VGA).
+* Stock firmware + rescue disk (`qemu-host` + `kiwi-rescue-boot-partition`): the
+  real operator flow, with a customizable `startup.nsh` and the kiwi UKI on the
+  ESP.  Prefer this for anything beyond a smoke test.
+
+Operator verify (no disk):
+
+----
+OVMF=$(nix build .#qemu-efi-shell-firmware --print-out-paths)/FV
+vars=$(mktemp -t kiwi-shell-vars.XXXXXX.fd)
+cp "$OVMF/QEMU_VARS.ms.fd" "$vars"; chmod 644 "$vars"
+qemu-system-x86_64 -machine q35,accel=tcg -cpu qemu64 -m 512 -smp 2 \
+  -drive if=pflash,format=raw,readonly=on,file="$OVMF/QEMU_EFI.fd" \
+  -drive if=pflash,format=raw,file="$vars" \
+  -vga std -display cocoa -serial unix:/tmp/kiwi-serial.sock,server,nowait
+socat -,raw,echo=0 UNIX-CONNECT:/tmp/kiwi-serial.sock
+----
+
+Expected: OVMF boots straight into the EFI Shell prompt (no disk needed).
+
+== Related repo entry points
+
+* `develop/pkgs/qemu-host.nix.nix` — operator tool, uses `QEMU_VARS.fd`.
+* `develop/pkgs/qemu-efi-shell-firmware.d/default.nix` — OVMF firmware with embedded
+  EFI Shell (this note).
+* `develop/modules/nixos/kiwi-disk-image.nix` — `shellBoot` option swaps
+  `BOOTX64.EFI` for `edk2-uefi-shell` and writes `startup.nsh`.
+* `develop/flake/apps.nix` — `qemu-host`, `qemu-efi-shell`,
+  `kiwi-rescue-boot-partition`.
+
+
+== Kiwi disk images on x86_64-linux (native)
+
+The full kiwi disk images (`kiwi-disk-image-usb-external`,
+`kiwi-disk-image-internal`) are now exposed under
+`packages.x86_64-linux` and build natively on an x86_64-linux host/builder
+(`hostPkgs = guestPkgs = x86_64-linux`), reusing the same `mkKiwiDiskImage`
+machinery as the `aarch64-linux` path (with `shellBoot = true` and
+`kiwi.qemuDebug = true`). The `aarch64-linux` entries are kept for the
+bioskop builder.
+
+The obsolete `kiwi-kernel-cross` artifact (cross-compiled kernel via
+`pkgsCross.gnu64`) has been removed; the standard x86_64 kernel from the
+cache is used instead.
