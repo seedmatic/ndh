@@ -74,7 +74,9 @@ let
   };
   diskoConfiguration = kiwiDiskoCfg.disko.devices;
 
-  diskoConfigFile = guestPkgs.writeText "kiwi-disko.nix" (
+  # Data-only file (no exec); built on the host arch to avoid requiring
+  # guest-arch binfmt on the builder (Exec format error).
+  diskoConfigFile = hostPkgs.writeText "kiwi-disko.nix" (
     "{ lib, ... }:\n" + lib.generators.toPretty { } { disko.devices = diskoConfiguration; }
   );
 
@@ -168,10 +170,15 @@ let
     ];
   };
 
-  buildCommandScript = guestPkgs.writeShellApplication {
+  # Built on the host arch (hostPkgs) so the builder does not need guest-arch
+  # binfmt (Exec format error); the emitted script keeps a guest-arch shebang
+  # (guestPkgs.bash) so it runs inside the guest VM.
+  buildCommandScript = hostPkgs.writeTextFile {
     name = "kiwi-diskdump-command";
-    runtimeInputs = toolsPackages;
+    executable = true;
+    checkPhase = "";
     text = ''
+      #!${guestPkgs.bash}/bin/bash
       set -euxo pipefail
       export PATH="${tools}:$PATH"
       pause_after_install=${if pauseAfterInstall then "true" else "false"}
@@ -267,7 +274,7 @@ let
       umount /mnt || true
     '';
   };
-  buildCommand = lib.getExe buildCommandScript;
+  buildCommand = "${buildCommandScript}";
 
   # Closure registration for target store DB (reuse the EROFS image's closureInfo).
   closureInfo = kiwiClosureInfo;

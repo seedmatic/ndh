@@ -69,12 +69,12 @@ Elle est exposée en `packages.aarch64-linux.*` (build sur bioskop, QEMU x86_64 
 ```bash
 # Sur bioskop (SSH: nxmatic@172.16.8.1, cross aarch64 -> x86_64)
 cd ~/ndh-develop
-nix build .#packages.aarch64-linux.kiwi-disk-image-usb-external
-nix build .#packages.aarch64-linux.kiwi-disk-image-internal
+nix build .#packages.aarch64-linux.kiwi-external-disk-image
+nix build .#packages.aarch64-linux.kiwi-internal-disk-image
 
 # Sur un builder x86_64-linux (natif)
-nix build .#packages.x86_64-linux.kiwi-disk-image-usb-external
-nix build .#packages.x86_64-linux.kiwi-disk-image-internal
+nix build .#packages.x86_64-linux.kiwi-external-disk-image
+nix build .#packages.x86_64-linux.kiwi-internal-disk-image
 # → /nix/store/...-kiwi-disk-image-detached/disk.raw (16 GiB sparse)
 ```
 
