@@ -169,7 +169,7 @@ let
   };
 
   buildCommandScript = guestPkgs.writeShellApplication {
-    name = "kiwi-disk-buildcommand";
+    name = "kiwi-diskdump-command";
     runtimeInputs = toolsPackages;
     text = ''
       set -euxo pipefail
@@ -276,7 +276,7 @@ let
     vmToolsBase.runInLinuxVM (
       guestPkgs.runCommand name
         {
-          QEMU_OPTS = "-drive file=$out/disk.raw,if=virtio,format=raw,cache=unsafe,aio=io_uring,werror=report,file.locking=off";
+          QEMU_OPTS = "-drive file=$out/disk.raw,if=virtio,format=raw,cache=unsafe,aio=threads,werror=report,file.locking=off";
           NIX_BUILD_CORES = toString vmCpuCores;
           inherit memSize;
           requiredSystemFeatures = [ ];

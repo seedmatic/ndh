@@ -75,7 +75,7 @@ let
   qemuAdditionalDriveOpts = lib.concatStringsSep " " (
     map (
       entry:
-      "-drive file=${entry.disk}DiskImage,if=virtio,format=raw,cache=unsafe,aio=io_uring,werror=report"
+      "-drive file=${entry.disk}DiskImage,if=virtio,format=raw,cache=unsafe,aio=threads,werror=report"
     ) zfsPoolDiskMap
   );
   preVmDiskImageVars = lib.concatStringsSep "\n          " (
@@ -478,7 +478,7 @@ let
         pkgs.runCommand name
           {
             QEMU_OPTS = lib.concatStringsSep " " [
-              "-drive file=$bootDiskImage,if=virtio,format=raw,cache=unsafe,aio=io_uring,werror=report"
+              "-drive file=$bootDiskImage,if=virtio,format=raw,cache=unsafe,aio=threads,werror=report"
               qemuAdditionalDriveOpts
               # Prebuilt store layers, attached last.  The installer mounts them as
               # the target's stack instead of unpacking the closure into the pool.
