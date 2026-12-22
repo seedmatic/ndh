@@ -22,6 +22,10 @@ in
       enableStoreFreeze = true;
     };
 
+    # The nixos.nikopol guest emulates x86_64-linux via binfmt (qemu),
+    # so it can build kiwi (x86_64-linux) disk images natively.
+    boot.binfmt.emulatedSystems = [ "x86_64-linux" ];
+
     # Netconsole is configured by modules/nixos/netconsole-host.nix (derived from the catalog).
     # net.ifnames=0 is provided by the central boot-kernel-params module (default).
     # virtio_net is loaded as a module in initrd (see netconsole.nix).
