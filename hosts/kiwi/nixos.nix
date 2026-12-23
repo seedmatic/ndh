@@ -51,7 +51,7 @@
         earlycon = "efifb";
         keepBootcon = true;
         console = if config.kiwi.qemuDebug then "serial" else "tty0";
-        # ARC sized by zfs.d/arc.nix for the iMac8,1's 2 GiB of RAM, without the
+        # ARC sized by zfs.d/arc.nix for the iMac's RAM (imac.nix), without the
         # 1 GiB lower bound meant for VMs (it would give ZFS half of the RAM).
         extra =
           let
@@ -59,7 +59,7 @@
           in
           arc.kernelParams (
             arc.sizedParams {
-              memMiB = 2048;
+              inherit (import ./imac.nix) memMiB;
               clampLow = false;
             }
           );
