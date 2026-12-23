@@ -5,6 +5,7 @@
 # targets, isolated by NAT, so only one server answers on a given link.
 {
   config,
+  lib,
   pkgs,
   self,
   ...
@@ -30,6 +31,15 @@ let
       ]
       (builtins.readFile ./rescue-mode.d/ndhrescue.sh)
   );
+  # The machines of the link, each with the netconsole stream its kernel sends to the server address.
+  machines.kiwi = {
+    inherit (link.kiwi) mac ip;
+    netconsolePort = netboot.ndh.netconsole.port;
+    netconsoleLog = "/var/log/netconsole-kiwi.log";
+  };
+  # The receiver's own binary (socat is a symlink to it): the application firewall keys its verdict on
+  # the signed binary, and a nix binary is signed ad hoc, so a new socat would ask again.
+  socat = "${pkgs.socat}/bin/socat1";
 in
 {
   imports = [ ./netboot-server.nix ];
@@ -44,13 +54,39 @@ in
     ukiImage = netboot.system.build.uki;
   };
 
-  launchd.daemons.ndhrescue.serviceConfig = {
-    ProgramArguments = [ "${ndhrescue}" ];
-    KeepAlive = true;
-    RunAtLoad = true;
-    StandardOutPath = "/var/log/ndhrescue.log";
-    StandardErrorPath = "/var/log/ndhrescue.log";
-  };
+  launchd.daemons = {
+    ndhrescue.serviceConfig = {
+      ProgramArguments = [ "${ndhrescue}" ];
+      KeepAlive = true;
+      RunAtLoad = true;
+      StandardOutPath = "/var/log/ndhrescue.log";
+      StandardErrorPath = "/var/log/ndhrescue.log";
+    };
+  }
+  // lib.mapAttrs' (
+    name: m:
+    lib.nameValuePair "netconsole-${name}" {
+      serviceConfig = {
+        # Bound to the wildcard: the server address exists only once ndhrescue (or the wired link) is up.
+        ProgramArguments = [
+          socat
+          "-u"
+          "UDP-RECV:${toString m.netconsolePort},reuseaddr"
+          "OPEN:${m.netconsoleLog},creat,append"
+        ];
+        KeepAlive = true;
+        RunAtLoad = true;
+        StandardErrorPath = "/var/log/netconsole-receiver.log";
+      };
+    }
+  ) machines;
+
+  # Let the receiver through the application firewall, or its inbound flows wait on a prompt and the
+  # stream is dropped.
+  system.activationScripts.postActivation.text = ''
+    /usr/libexec/ApplicationFirewall/socketfilterfw --add ${socat} >/dev/null
+    /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp ${socat} >/dev/null
+  '';
 
   # The rescue generation's marker: the operator's emulator (pkgs/qemu-host.d/) runs only where it exists,
   # and its netboot mode reproduces this link (addresses, served boot file, reserved MAC, netconsole).
@@ -61,10 +97,6 @@ in
       tftpRoot
       bootfile
       ;
-    inherit rescueSocket;
-    machines.kiwi = {
-      inherit (link.kiwi) mac ip;
-      netconsolePort = netboot.ndh.netconsole.port;
-    };
+    inherit rescueSocket machines;
   };
 }

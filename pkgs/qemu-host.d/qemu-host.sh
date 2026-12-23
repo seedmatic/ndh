@@ -17,7 +17,7 @@ usage: qemu-host <machine> <mode> [--disk FILE|/dev/diskN] [--headless]
     iso FILE                  a generic live ISO on the optical drive (e.g. NixOS minimal)
     netboot                   from the rescue link: the NIC on this host's rescue interface (ndhrescue), served
                               by the rescue generation's BSDP/DHCP + TFTP as the real machine is;
-                              the kernel's netconsole stream is written to the machine's state dir
+                              the kernel's netconsole stream lands in the rescue generation's log for it
   --disk      internal disk (default: a sparse raw image in the machine's state dir, created on first run)
   --headless  no window (serial and monitor stay on their sockets)
 Runs only on the rescue generation of this darwin host: ndh-switch --rescue <host> <rev>.
@@ -125,10 +125,7 @@ server=$(link serverIp) socket=$(link rescueSocket)
 netboot=""
 if [[ $mode == netboot ]]; then
   netboot=",bootindex=0"
-  # The kernel's netconsole stream to the server address, on the rescue interface.
-  socat -u "UDP-RECV:$(link "machines.\"$machine\".netconsolePort"),bind=$server,reuseaddr" "OPEN:$state/netconsole.log,creat,append" &
-  trap 'kill $! 2>/dev/null || true' EXIT
-  echo "qemu-host: netboot from $server; netconsole: tail -f $state/netconsole.log"
+  echo "qemu-host: netboot from $server; netconsole: tail -f $(link "machines.\"$machine\".netconsoleLog")"
 fi
 # The Wi-Fi on the home LAN: a wired stand-in (no Wi-Fi in qemu), the router as gateway.
 lan="user,id=net1,net=$(profile lan.cidr),host=$(profile lan.gateway),dhcpstart=$(profile lan.ip)"
