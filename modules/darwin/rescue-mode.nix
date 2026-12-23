@@ -3,11 +3,33 @@
 # the server nor builds the UKI; the next plain switch, or a return to an earlier generation, ends it.
 # Every host reuses the same private segment (catalog netbootLink): each one has its own link to its
 # targets, isolated by NAT, so only one server answers on a given link.
-{ config, self, ... }:
+{
+  config,
+  pkgs,
+  self,
+  ...
+}:
 let
   link = self.netbootLink;
   server = config.services.netbootServer;
   netboot = self.nixosConfigurations.kiwi-netboot.config;
+  # The host's one rescue interface for its emulated machines (rescue-mode.d/ndhrescue.sh): a vmnet
+  # host-mode network without macOS DHCP (a network identifier is set), so bsdp-server is its only DHCP.
+  # macOS names the bridge itself (bridgeN, no rename: `ifconfig name` is refused), so the script takes
+  # the bridge that appears and gives it the link's server address. The identifier is fixed so every
+  # run joins the same isolated network.
+  rescueSocket = "/var/run/ndhrescue.sock";
+  ndhrescue = pkgs.writeShellScript "ndhrescue" (
+    builtins.replaceStrings
+      [ "@socketVmnet@" "@socket@" "@networkId@" "@serverIp@" ]
+      [
+        "${pkgs.socket-vmnet}/bin/socket_vmnet"
+        rescueSocket
+        "5d1c3b52-9a7e-4f0e-8c61-0b2e7a4d9f13"
+        link.serverIp
+      ]
+      (builtins.readFile ./rescue-mode.d/ndhrescue.sh)
+  );
 in
 {
   imports = [ ./netboot-server.nix ];
@@ -22,6 +44,14 @@ in
     ukiImage = netboot.system.build.uki;
   };
 
+  launchd.daemons.ndhrescue.serviceConfig = {
+    ProgramArguments = [ "${ndhrescue}" ];
+    KeepAlive = true;
+    RunAtLoad = true;
+    StandardOutPath = "/var/log/ndhrescue.log";
+    StandardErrorPath = "/var/log/ndhrescue.log";
+  };
+
   # The rescue generation's marker: the operator's emulator (pkgs/qemu-host.d/) runs only where it exists,
   # and its netboot mode reproduces this link (addresses, served boot file, reserved MAC, netconsole).
   environment.etc."ndh/rescue-mode.json".text = builtins.toJSON {
@@ -31,6 +61,7 @@ in
       tftpRoot
       bootfile
       ;
+    inherit rescueSocket;
     machines.kiwi = {
       inherit (link.kiwi) mac ip;
       netconsolePort = netboot.ndh.netconsole.port;

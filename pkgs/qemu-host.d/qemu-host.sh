@@ -15,8 +15,8 @@ usage: qemu-host <machine> <mode> [--disk FILE|/dev/diskN] [--headless]
     internal                  the internal disk
     external FILE|/dev/diskN  an external USB disk or image (bringup disk, rescue boot partition)
     iso FILE                  a generic live ISO on the optical drive (e.g. NixOS minimal)
-    netboot                   the rescue link of this host's rescue generation, reproduced inside qemu
-                              (server address, served boot file, the machine's reserved MAC);
+    netboot                   from the rescue link: the NIC on this host's rescue interface (ndhrescue), served
+                              by the rescue generation's BSDP/DHCP + TFTP as the real machine is;
                               the kernel's netconsole stream is written to the machine's state dir
   --disk      internal disk (default: a sparse raw image in the machine's state dir, created on first run)
   --headless  no window (serial and monitor stay on their sockets)
@@ -113,31 +113,30 @@ external) args+=(
 ) ;;
 esac
 
-# One NIC per segment, each on its own qemu user network playing that segment's DHCP server with the
-# machine's reservation as first lease. The rescue link's NIC comes first (eth0 in stage 1, net.ifnames=0).
+# One NIC per segment. The rescue link's NIC comes first (eth0 in stage 1, net.ifnames=0) and sits on the
+# host's rescue interface (ndhrescue, modules/darwin/rescue-mode.nix): the rescue generation's own BSDP/DHCP,
+# TFTP and netconsole serve it, as they serve the real machine.
 nic=$(profile qemu.nic)
 link() { yq -r ".$1" "$marker"; }
 mac=$(link "machines.\"$machine\".mac")
 [[ $mac != null ]] || die "$machine has no reservation on the rescue link ($marker)"
-server=$(link serverIp)
-rescue="user,id=net0,net=$(link subnetPrefix).0/24,host=$server,dhcpstart=$(link "machines.\"$machine\".ip")"
+server=$(link serverIp) socket=$(link rescueSocket)
+[[ -S $socket ]] || die "the rescue interface is not up ($socket missing): launchctl print system/org.nixos.ndhrescue"
 netboot=""
 if [[ $mode == netboot ]]; then
-  tftp=$(link tftpRoot) bootfile=$(link bootfile)
-  [[ -f $tftp/$bootfile ]] || die "netboot: $tftp/$bootfile missing (the rescue activation syncs it)"
-  rescue+=",tftp=$tftp,bootfile=$bootfile" netboot=",bootindex=0"
-  # The netconsole stream to the server address reaches this host's loopback.
-  socat -u "UDP-RECV:$(link "machines.\"$machine\".netconsolePort"),bind=127.0.0.1,reuseaddr" "OPEN:$state/netconsole.log,creat,append" &
+  netboot=",bootindex=0"
+  # The kernel's netconsole stream to the server address, on the rescue interface.
+  socat -u "UDP-RECV:$(link "machines.\"$machine\".netconsolePort"),bind=$server,reuseaddr" "OPEN:$state/netconsole.log,creat,append" &
   trap 'kill $! 2>/dev/null || true' EXIT
-  echo "qemu-host: netboot from $server ($tftp/$bootfile); netconsole: tail -f $state/netconsole.log"
+  echo "qemu-host: netboot from $server; netconsole: tail -f $state/netconsole.log"
 fi
 # The Wi-Fi on the home LAN: a wired stand-in (no Wi-Fi in qemu), the router as gateway.
 lan="user,id=net1,net=$(profile lan.cidr),host=$(profile lan.gateway),dhcpstart=$(profile lan.ip)"
 args+=(
-  -netdev "$rescue" -device "$nic,netdev=net0,mac=$mac$netboot"
+  -netdev "stream,id=net0,addr.type=unix,addr.path=$socket" -device "$nic,netdev=net0,mac=$mac$netboot"
   -netdev "$lan" -device "$nic,netdev=net1,mac=$(profile lan.mac)"
 )
-echo "qemu-host: rescue link $mac -> $(link "machines.\"$machine\".ip") (server $server)"
+echo "qemu-host: rescue link $mac -> $(link "machines.\"$machine\".ip") (server $server on $socket)"
 echo "qemu-host: LAN $(profile lan.mac) -> $(profile lan.ip) (gateway $(profile lan.gateway))"
 
 if ((headless)); then
