@@ -139,7 +139,7 @@ echo "qemu-host: LAN $(profile lan.mac) -> $(profile lan.ip) (gateway $(profile 
 if ((headless)); then
   args+=(-display none)
 else
-  args+=(-vga virtio -display cocoa)
+  args+=(-vga none -device "virtio-vga,xres=$(profile qemu.display.xres),yres=$(profile qemu.display.yres)" -display cocoa)
 fi
 
 echo "qemu-host: $machine ($(profile model)), rescue generation (server $(yq -r .serverIp "$marker"))"
