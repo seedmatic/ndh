@@ -76,12 +76,17 @@ let
         nixpkgs.lib.findFirst (
           h: h.name == name
         ) (throw "host ${name} is missing from segment kiwi-netboot") segment.hosts;
-    in
-    {
-      serverIp = segment.gateway;
       subnetPrefix = nixpkgs.lib.concatStringsSep "." (
         nixpkgs.lib.take 3 (nixpkgs.lib.splitString "." segment.gateway)
       );
+    in
+    {
+      serverIp = segment.gateway;
+      inherit subnetPrefix;
+      # The link's broadcast address (a /24, as subnetPrefix assumes): netconsole's target. Its frames go
+      # to the broadcast MAC (the server's is unknown in stage 1), and macOS drops a unicast IP datagram
+      # carried in a link-level broadcast, so only a broadcast IP reaches the receiver.
+      broadcastIp = "${subnetPrefix}.255";
       kiwi = byName "kiwi-netboot";
     };
 
@@ -1535,7 +1540,7 @@ rec {
             in
             {
               ndh.netconsole = {
-                serverIp = link.serverIp;
+                serverIp = link.broadcastIp;
                 clientIp = link.kiwi.ip;
               };
             }

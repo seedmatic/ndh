@@ -11,7 +11,7 @@ in
     enable = lib.mkEnableOption "kernel messages over UDP netconsole";
     serverIp = lib.mkOption {
       type = lib.types.str;
-      description = "Address of the host receiving the stream.";
+      description = "Target address of the stream: the receiving host, or the link's broadcast address.";
     };
     clientIp = lib.mkOption {
       type = lib.types.str;
