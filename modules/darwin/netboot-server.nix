@@ -47,15 +47,14 @@ in
 
     kiwiMac = lib.mkOption {
       type = lib.types.str;
-      default = "00:22:41:2d:98:66";
-      description = "MAC address of the kiwi machine (iMac8,1) to serve";
+      description = "MAC address of the kiwi machine (iMac8,1) to serve (from the catalog netplan)";
     };
 
     staticLeases = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = { };
       example = {
-        "00:22:41:2d:98:66" = "172.32.0.10";
+        "00:11:22:33:44:55" = "172.32.0.10";
       };
       description = ''
         Fixed MAC -> address reservations, served before the pool so that a client
