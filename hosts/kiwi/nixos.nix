@@ -33,6 +33,7 @@
     ../../modules/nixos/netconsole.nix
     ../../modules/nixos/boot-kernel-params.nix
     ../../modules/nixos/erofs-store-mount-single.nix
+    ../../modules/nixos/initrd-emergency.nix
   ];
 
   config =
