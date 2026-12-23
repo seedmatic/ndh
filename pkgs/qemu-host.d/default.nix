@@ -24,7 +24,6 @@ pkgs.writeShellApplication {
   name = "qemu-host";
   runtimeInputs = [
     pkgs.qemu
-    pkgs.socat
     pkgs.yq-go
   ];
   # The commas are inside qemu option values (q35,accel=tcg), not array separators.
