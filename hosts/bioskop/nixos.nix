@@ -32,21 +32,11 @@
     # is wired fleet-wide in modules/.common.d/nix-signing.nix — nothing
     # host-specific here.
 
-    # BrowserOS's MCP server answers loopback peers only, so each Mac's :9010 is reached through an ssh opened on
-    # demand, by the split-DNS name `darwin.<host>`: nikopol on :9010 here, bioskop on :9020.
-    ndh.mcpBrowserForward = {
-      enable = true;
-      host = "bioskop";
-    };
-    ndh.onDemandTunnel = {
-      # browseros-bioskop is now provided by the system service
-      # io-seedmatic-ndh-mcp-browser-forward (no user session required).
-      browseros-nikopol = {
-        host = "nikopol";
-        port = 9010;
-        listenPort = 9020;
-      };
-    };
+    # BrowserOS MCP infra disabled: replaced by Cra, whose MCP server runs on a
+    # local Unix socket (no network port to forward). Kept in place for now;
+    # remove once Cra is validated.
+    ndh.mcpBrowserForward.enable = false;
+    ndh.onDemandTunnel = { };
 
     # omo (AI coding assistant) on NixOS
     home-manager.users.${config.profile.user.name}.imports = [

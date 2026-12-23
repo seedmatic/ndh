@@ -15,7 +15,7 @@
       #inherit (self.packages.${hostSystem}) sysdo pyEnv;
 
       # rancher-desktop = final.callPackage ../pkgs/rancher-desktop.nix {};
-      browseros-neo = final.callPackage ../pkgs/browseros-neo.nix { };
+      cra = final.callPackage ../pkgs/cra.nix { };
       tart-guest-agent = final.callPackage ../pkgs/tart-guest-agent.nix { };
       inherit (inputs.maven-mvnd.packages.${hostSystem}) maven-mvnd-m39;
       inherit (inputs.disko.packages.${hostSystem}) disko;

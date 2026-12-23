@@ -1,5 +1,5 @@
 # Common home-manager-scope developer tools.
-# Enables BrowserOS neo (secondary browser for AI agents).
+# Enables Cra (Arc-replacement browser, Chromium engine, built-in MCP server for local agents).
 # Host-specific omo provider config is imported separately by each host
 # (hosts/<host>/modules/home-manager/omo.nix).
 {
@@ -11,8 +11,8 @@
 
 {
   imports = [
-    ./browseros.nix
+    ./cra.nix
   ];
 
-  ndh.browseros.enable = true;
+  ndh.cra.enable = true;
 }

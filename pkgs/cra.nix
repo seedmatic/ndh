@@ -1,14 +1,23 @@
 {
   pkgs,
   stdenv,
+  lib,
 }:
 stdenv.mkDerivation {
-  pname = "browseros-neo";
-  version = "neo";
+  pname = "cra";
+  version = "latest";
 
   src = pkgs.fetchurl {
-    url = "https://cdn.browseros.com/download/BrowserOS_neo.dmg";
-    sha256 = "0csiwhwwa5854hj5vhaq0h1zyg2z3q0dalxbmm09820p6662si73";
+    url =
+      if stdenv.hostPlatform.isAarch64 then
+        "https://github.com/crabrowser/cra/releases/latest/download/Cra.dmg"
+      else
+        "https://github.com/crabrowser/cra/releases/latest/download/Cra-Intel.dmg";
+    sha256 =
+      if stdenv.hostPlatform.isAarch64 then
+        "197ccvxb0s20rd7fpyfwsvryn79y6xxkbgqydfdbb60i0bh6mqd3"
+      else
+        "1xypnjym4xhlcwad8ijd26i96diz3wgmy6q4dgw8m7mizgfy94fn";
   };
 
   unpackCmd = ''
@@ -42,11 +51,15 @@ stdenv.mkDerivation {
   ];
   installPhase = ''
     mkdir -p "$out/Applications"
-    cp -a "./BrowserOS neo.app" "$out/Applications/BrowserOS neo.app"
+    cp -a "./Cra.app" "$out/Applications/Cra.app"
   '';
 
   meta = {
-    description = "BrowserOS neo: a secondary browser for AI agents (Chromium fork, MCP, local).";
-    homepage = "https://www.browseros.com/";
+    description = "Cra: an open-source Arc replacement browser for macOS (Chromium engine), with a built-in MCP server for local agents.";
+    homepage = "https://github.com/crabrowser/cra";
+    platforms = [
+      "aarch64-darwin"
+      "x86_64-darwin"
+    ];
   };
 }

@@ -80,11 +80,15 @@ let
   settingsJsonFile = pkgs.writeText "settings.json" settingsJson;
   omoJsoncFile = ./omo.jsonc;
 
+  homeDir = config.home.homeDirectory;
   mcpJson = builtins.toJSON {
     mcpServers = {
-      browseros = {
-        type = "http";
-        url = "http://127.0.0.1:9010/mcp";
+      cra = {
+        command = "${homeDir}/Applications/Cra.app/Contents/MacOS/Cra";
+        args = [
+          "--mcp"
+          "${homeDir}/Library/Application Support/Cra/mcp.sock"
+        ];
       };
     };
   };

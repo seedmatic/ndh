@@ -15,7 +15,7 @@
     # Declare it here so the Darwin host sends those builds to the guest.
     ndh.hostBuilderEmulatedSystems = [ "x86_64-linux" ];
 
-    # Developer tools (BrowserOS neo + omo) for this host.
+    # Developer tools (Cra + omo) for this host.
     hm.imports = [
       ../../modules/home-manager/developer-tools.nix
       ../../modules/home-manager/senpi-client.nix
