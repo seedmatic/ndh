@@ -177,7 +177,7 @@ sudo nixos-install --flake github:seedmatic/ndh/develop#kiwi --root /mnt
 
 ### Boot
 - Kernel: linuxPackages_6_12 (LTS)
-- Kernel params: `tsc=unstable console=tty0 earlyprintk=efi zfs.zfs_arc_max=67108864 memmap=16K$0x7b160000 nokaslr rd.shell rd.systemd.debug_shell`
+- Kernel params: `tsc=unstable console=tty0 earlyprintk=efi zfs.zfs_arc_max=536870912 zfs.zfs_arc_min=134217728 memmap=16K$0x7b160000 nokaslr rd.shell rd.systemd.debug_shell` (ARC sized from 2 GiB of RAM by `modules/nixos/zfs.d/arc.nix`)
 - Bootloader: systemd-boot (32-bit EFI)
 - initrd modules: sky2, zfs
 - initrd network: SSH on port 22 (authorizedKeys: operator)
