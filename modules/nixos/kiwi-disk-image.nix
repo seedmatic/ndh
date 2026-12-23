@@ -134,9 +134,15 @@ let
   tools = lib.makeBinPath (toolsPackages ++ [ guestConfig.config.system.build.nixos-install ]);
   nixosInstallExe = "${guestConfig.config.system.build.nixos-install}/bin/nixos-install";
 
-  # aarch64 host qemu running x86_64 guest under TCG (no KVM).
-  hostQemuWrapper = hostPkgs.writeShellScript "qemu-system-x86_64-tcg" ''
-    exec ${hostPkgs.qemu}/bin/qemu-system-x86_64 "$@"
+  # The builders are tart/vz guests without nested virt (no /dev/kvm), and an
+  # aarch64 host cannot accelerate an x86_64 guest anyway: run under TCG, and
+  # take KVM only when an x86_64 builder happens to expose /dev/kvm.
+  hostQemuWrapper = hostPkgs.writeShellScript "qemu-system-x86_64-accel" ''
+    accel=tcg
+    ${lib.optionalString hostPkgs.stdenv.hostPlatform.isx86_64 ''
+      if [ -w /dev/kvm ]; then accel=kvm:tcg; fi
+    ''}
+    exec ${hostPkgs.qemu}/bin/qemu-system-x86_64 -machine accel=$accel "$@"
   '';
 
   virtiofsdWrapper = hostPkgs.writeShellScriptBin "virtiofsd" ''
@@ -282,37 +288,41 @@ let
   # Closure registration for target store DB (reuse the EROFS image's closureInfo).
   closureInfo = kiwiClosureInfo;
 
-  builtDiskImages = (
-    vmToolsBase.runInLinuxVM (
-      guestPkgs.runCommand name
-        {
-          QEMU_OPTS = "-drive file=$out/disk.raw,if=virtio,format=raw,cache=unsafe,aio=threads,werror=report,file.locking=off";
-          NIX_BUILD_CORES = toString vmCpuCores;
-          inherit memSize;
-          requiredSystemFeatures = [ ];
-          preVM = ''
-            mkdir -p "$PWD/xchg"
-            mkdir -p "$out"
-            truncate -s ${toString diskSizeMiB}M "$out/disk.raw"
-            QEMU_OPTS+=" -device virtio-serial"
-            QEMU_OPTS+=" -chardev socket,id=shell-sock,path=$PWD/shell.sock,server=on,wait=off"
-            QEMU_OPTS+=" -device virtconsole,chardev=shell-sock,name=shell"
-            QEMU_OPTS+=" -fsdev local,id=fsdev-xchg,path=$PWD/xchg,security_model=none"
-            QEMU_OPTS+=" -device virtio-9p-pci,fsdev=fsdev-xchg,mount_tag=xchg"
-            # EROFS layer image as a second virtio drive (raw). In the guest it
-            # appears as /dev/vdb; the install script copies it into the pool.
-            QEMU_OPTS+=" -drive file=${kiwiErofsImage},if=virtio,format=raw,readonly=on"
-          '';
-          postVM = ''
-            echo "postVM done; disk exists:"
-            ls -la "$out/disk.raw"
-          '';
-        }
-        ''
-          source ${buildCommand}
-        ''
-    )
-  );
+  # runInLinuxVM forces requiredSystemFeatures = [ "kvm" ], which no tart/vz
+  # builder advertises; the VM runs under TCG (hostQemuWrapper), so drop it.
+  builtDiskImages =
+    lib.overrideDerivation
+      (vmToolsBase.runInLinuxVM (
+        guestPkgs.runCommand name
+          {
+            QEMU_OPTS = "-drive file=$out/disk.raw,if=virtio,format=raw,cache=unsafe,aio=threads,werror=report,file.locking=off";
+            NIX_BUILD_CORES = toString vmCpuCores;
+            inherit memSize;
+            preVM = ''
+              mkdir -p "$PWD/xchg"
+              mkdir -p "$out"
+              truncate -s ${toString diskSizeMiB}M "$out/disk.raw"
+              QEMU_OPTS+=" -device virtio-serial"
+              QEMU_OPTS+=" -chardev socket,id=shell-sock,path=$PWD/shell.sock,server=on,wait=off"
+              QEMU_OPTS+=" -device virtconsole,chardev=shell-sock,name=shell"
+              QEMU_OPTS+=" -fsdev local,id=fsdev-xchg,path=$PWD/xchg,security_model=none"
+              QEMU_OPTS+=" -device virtio-9p-pci,fsdev=fsdev-xchg,mount_tag=xchg"
+              # EROFS layer image as a second virtio drive (raw). In the guest it
+              # appears as /dev/vdb; the install script copies it into the pool.
+              QEMU_OPTS+=" -drive file=${kiwiErofsImage},if=virtio,format=raw,readonly=on"
+            '';
+            postVM = ''
+              echo "postVM done; disk exists:"
+              ls -la "$out/disk.raw"
+            '';
+          }
+          ''
+            source ${buildCommand}
+          ''
+      ))
+      (_: {
+        requiredSystemFeatures = [ ];
+      });
 in
 {
   # Detach references (image is raw bytes).
