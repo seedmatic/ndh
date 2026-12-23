@@ -20,6 +20,17 @@ in
     kiwiHardware = true;
     console = "tty0";
     earlyprintk = "efi";
+    extra = [ "console=ttyS0,115200" ];
+  };
+
+  # Netconsole: stream kernel log to the rescue host over UDP.
+  # kiwi's NIC is sky2 (ens5), not virtio_net/eth0.
+  ndh.netconsole = {
+    enable = true;
+    nicModules = [ "sky2" ];
+    device = "ens5";
+    # serverIp/clientIp are set by the rescue-mode netboot server or the
+    # bare-metal host; use the catalog values when available.
   };
 
   # sky2 and netconsole are now built into the kernel (see netconsole.nix kernelPatches);
