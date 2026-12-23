@@ -9,8 +9,8 @@
 # which is qemu's q35 limit.
 #
 # Use this firmware to reproduce/debug the kiwi EFI-shell boot path in qemu
-# without needing a rescue disk image.  Keep the stock firmware (`pkgs.OVMF`,
-# used by `qemu-host`) for normal operator runs.
+# without needing a rescue disk image.  `qemu-host` (pkgs/qemu-host.d/) uses its own
+# pinned OVMF pair for normal operator runs.
 #
 # Build (x86_64-linux, via a linux builder when on darwin):
 #   nix build .#qemu-efi-shell-firmware

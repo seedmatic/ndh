@@ -126,16 +126,14 @@ Reproducible package:
 * Exposed as `packages.x86_64-linux.qemu-efi-shell-firmware` (build with
   `nix build .#qemu-efi-shell-firmware`).
 * Operator fetch: `result/FV/QEMU_EFI.fd` + `result/FV/QEMU_VARS.ms.fd`.
-* Operator app (darwin): `nix run .#qemu-host -- --efi-shell` boots straight into the
-  EFI Shell prompt with no disk attached.
 
 When to use which:
 
-* Shell variant (`qemu-efi-shell`): quick qemu reproduction of the EFI-shell
+* Shell variant (`qemu-efi-shell-firmware`): quick qemu reproduction of the EFI-shell
   boot path, no disk needed. ConOut routing follows the ms vars template (VGA).
-* Stock firmware + rescue disk (`qemu-host` + `kiwi-rescue-boot-partition`): the
-  real operator flow, with a customizable `startup.nsh` and the kiwi UKI on the
-  ESP.  Prefer this for anything beyond a smoke test.
+* Emulated iMac + rescue disk (`nix run .#qemu-host -- kiwi external <disk>` with
+  `kiwi-rescue-boot-partition`): the real operator flow, with a customizable
+  `startup.nsh` and the kiwi UKI on the ESP.  Prefer this for anything beyond a smoke test.
 
 Operator verify (no disk):
 
@@ -154,13 +152,13 @@ Expected: OVMF boots straight into the EFI Shell prompt (no disk needed).
 
 == Related repo entry points
 
-* `develop/pkgs/qemu-host.nix.nix` — operator tool, uses `QEMU_VARS.fd`.
+* `develop/pkgs/qemu-host.d/` — operator emulator of the fleet's Intel iMacs (profile
+  `hosts/<name>/imac.nix`, pinned OVMF pair), runs only on the darwin host's rescue generation.
 * `develop/pkgs/qemu-efi-shell-firmware.d/default.nix` — OVMF firmware with embedded
   EFI Shell (this note).
 * `develop/modules/nixos/kiwi-disk-image.nix` — `shellBoot` option swaps
   `BOOTX64.EFI` for `edk2-uefi-shell` and writes `startup.nsh`.
-* `develop/flake/apps.nix` — `qemu-host`, `qemu-efi-shell`,
-  `kiwi-rescue-boot-partition`.
+* `develop/flake/apps.nix` — `qemu-host`, `kiwi-rescue-boot-partition`.
 
 
 == Kiwi disk images on x86_64-linux (native)

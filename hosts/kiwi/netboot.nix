@@ -24,11 +24,14 @@ in
   };
 
   # Netconsole: stream kernel log to the rescue host over UDP.
-  # kiwi's NIC is sky2 (ens5), not virtio_net/eth0.
+  # kiwi's NIC is sky2; e1000 is qemu's stand-in for it (hosts/kiwi/imac.nix), for the emulated netboot.
+  # The interface keeps its kernel name (eth0, the option's default) in stage 1: net.ifnames=0.
   ndh.netconsole = {
     enable = true;
-    nicModules = [ "sky2" ];
-    device = "ens5";
+    nicModules = [
+      "sky2"
+      "e1000"
+    ];
     # serverIp/clientIp are set by the rescue-mode netboot server or the
     # bare-metal host; use the catalog values when available.
   };

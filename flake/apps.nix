@@ -401,11 +401,6 @@ forAllSystems (
       pkgsHost = if system == "aarch64-darwin" then pkgsForDarwin else pkgsFor { system = system; };
     in
     {
-      "qemu-host" = {
-        type = "app";
-        program = "${(import ../pkgs/qemu-host.nix { pkgs = pkgsHost; })}/bin/qemu-host";
-        meta.description = "Run qemu-system-x86_64 (TCG + stock OVMF): boot a disk/image, or --efi-shell [disk] to land in EFI shell";
-      };
       "qemu-host-shell" = {
         type = "app";
         program = "${(import ../pkgs/qemu-host-shell.nix { pkgs = pkgsHost; })}/bin/qemu-host-shell";
@@ -417,6 +412,44 @@ forAllSystems (
     # Per-host rescue boot partition: the writer must be given the host it targets.
     # kiwi (x86_64) boots the selected kiwi UKI (bringup) with EFI shell + startup.nsh.
     {
+      # The fleet's Intel iMacs: every hosts/<name>/imac.nix (kiwi is outside the fleet inventory).
+      qemu-host = {
+        type = "app";
+        program = "${
+          import ../pkgs/qemu-host.d {
+            pkgs = pkgsForDarwin;
+            imacs =
+              nixpkgs.lib.mapAttrs
+                (
+                  name: _:
+                  let
+                    lan = catalogData.netplan.lan;
+                  in
+                  import ../hosts/${name}/imac.nix
+                  // {
+                    # The machine's Wi-Fi on the home LAN (a wired stand-in in qemu): its catalog reservation.
+                    lan = {
+                      inherit (lan) cidr gateway;
+                      inherit
+                        (nixpkgs.lib.findFirst (h: (h.parent or null) == name && h.kind == "wifi-iface")
+                          (throw "qemu-host: ${name} has no wifi-iface reservation in catalog.netplan.lan.hosts")
+                          (builtins.attrValues lan.hosts)
+                        )
+                        mac
+                        ip
+                        ;
+                    };
+                  }
+                )
+                (
+                  nixpkgs.lib.filterAttrs (
+                    name: type: type == "directory" && builtins.pathExists ../hosts/${name}/imac.nix
+                  ) (builtins.readDir ../hosts)
+                );
+          }
+        }/bin/qemu-host";
+        meta.description = "Emulate one of the fleet's Intel iMacs (kiwi, ...) in qemu to bootstrap it from its internal disk, an external USB disk, a generic ISO or netboot on the rescue link; runs only on the rescue generation of this host — <machine> internal|external FILE|iso FILE|netboot [--disk FILE] [--headless] — src: pkgs/qemu-host.d/";
+      };
       "kiwi-diskdump-rescue-disk" = {
         type = "app";
         program = "${
