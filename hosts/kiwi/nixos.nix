@@ -100,6 +100,12 @@
         initrd = {
           kernelModules = [
             "zfs"
+            "ahci"
+            # Drivers USB pour le boot via disque externe (rescue disk)
+            "usb-storage"
+            "uhci-hcd"
+            "ehci-pci"
+            "xhci-hcd"
             # efifb is built-in (CONFIG_FB_EFI=y), no module to load.
             # sky2 / virtio_net / netconsole are now built into the kernel.
           ];
