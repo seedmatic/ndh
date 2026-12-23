@@ -64,11 +64,11 @@ class ReplyPortTest(unittest.TestCase):
                         def bind(self, address):
                             self.socket.bind(("0.0.0.0", 0))
 
-                        def recvfrom(self, size):
+                        def recvmsg(self, size, ancsize):
                             if self.received:
                                 raise StopServer()
                             self.received = True
-                            return bytes(request), ("127.0.0.1", 68)
+                            return bytes(request), [], 0, ("127.0.0.1", 68)
 
                         def sendto(self, data, address):
                             return self.socket.sendto(data, receiver.getsockname())

@@ -151,9 +151,20 @@ def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type):
         pkt += b'\x00' * (300 - len(pkt))
     return pkt
 
-def send_reply(sock, packet, destination):
+# struct in_pktinfo {ipi_ifindex; ipi_spec_dst; ipi_addr}. macOS sends a limited broadcast out of the
+# default route's interface unless the index is set, so each reply leaves by the request's interface.
+PKTINFO = struct.Struct("=I4s4s")
+RECVPKTINFO = getattr(socket, "IP_RECVPKTINFO", socket.IP_PKTINFO)
+
+def arrival_ifindex(ancdata):
+    for level, kind, data in ancdata:
+        if level == socket.IPPROTO_IP and kind == socket.IP_PKTINFO:
+            return PKTINFO.unpack(data[:PKTINFO.size])[0]
+    return 0
+
+def send_reply(sock, packet, destination, ifindex):
     # Keep UDP 67 while selecting the private address on this multihomed Mac.
-    pktinfo = struct.pack("=I4s4s", 0, socket.inet_aton(SERVER_IP), b"\x00" * 4)
+    pktinfo = PKTINFO.pack(ifindex, socket.inet_aton(SERVER_IP), b"\x00" * 4)
     sock.sendmsg(
         [packet],
         [(socket.IPPROTO_IP, socket.IP_PKTINFO, pktinfo)],
@@ -169,11 +180,13 @@ def main():
     except Exception:
         pass
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    sock.setsockopt(socket.IPPROTO_IP, RECVPKTINFO, 1)
     sock.bind(("0.0.0.0", 67))
     print("BSDP+DHCP server listening on UDP 67 (@subnetPrefix@.0/24)", flush=True)
     while True:
         try:
-            data, addr = sock.recvfrom(4096)
+            data, ancdata, _, addr = sock.recvmsg(4096, socket.CMSG_SPACE(PKTINFO.size))
+            ifindex = arrival_ifindex(ancdata)
             if len(data) < 240:
                 continue
             op = data[0]
@@ -199,7 +212,7 @@ def main():
                     print("  -> No IP available", flush=True)
                     continue
                 resp = build_offer(xid, 0, chaddr, ip)
-                send_reply(sock, resp, "255.255.255.255")
+                send_reply(sock, resp, "255.255.255.255", ifindex)
                 print(f"  -> OFFER (IP={ip}, BSDP LIST) to broadcast:68", flush=True)
             elif msg_type == 3:
                 ip = None
@@ -213,7 +226,7 @@ def main():
                     print("  -> No IP available", flush=True)
                     continue
                 resp = build_ack(xid, 0, chaddr, ip, 1)
-                send_reply(sock, resp, "255.255.255.255")
+                send_reply(sock, resp, "255.255.255.255", ifindex)
                 print(f"  -> ACK (IP={ip}) to broadcast:68", flush=True)
             elif msg_type == 8:
                 if bsdp_mt == 2:
@@ -226,10 +239,10 @@ def main():
                     continue
                 resp = build_ack(xid, ciaddr, chaddr, ip, bsdp_resp)
                 if ciaddr != 0:
-                    send_reply(sock, resp, ciaddr_str)
+                    send_reply(sock, resp, ciaddr_str, ifindex)
                     print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to {ciaddr_str}:68", flush=True)
                 else:
-                    send_reply(sock, resp, "255.255.255.255")
+                    send_reply(sock, resp, "255.255.255.255", ifindex)
                     print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to broadcast:68", flush=True)
             else:
                 continue
