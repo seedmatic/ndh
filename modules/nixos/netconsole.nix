@@ -41,6 +41,12 @@ in
       "netconsole"
       "configfs"
     ];
+    # systemd-modules-load inserts the list in parallel, so netconsole could bind before the NIC driver
+    # had registered the interface ("eth0 doesn't exist, aborting"): load the drivers first. A driver whose
+    # hardware is absent loads anyway. modprobe.d/nixos.conf is shipped in the initrd too.
+    boot.extraModprobeConfig = lib.optionalString (cfg.nicModules != [ ]) ''
+      softdep netconsole pre: ${lib.concatStringsSep " " cfg.nicModules}
+    '';
     boot.kernelParams = [
       "ignore_loglevel"
       "netconsole=${toString cfg.port}@${cfg.clientIp}/${cfg.device},${toString cfg.port}@${cfg.serverIp}/ff:ff:ff:ff:ff:ff"
