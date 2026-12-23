@@ -838,9 +838,7 @@ in
 
       # Durable size-independent ARC tuning.  Values and rationale:
       # zfs.d/arc.nix.
-      kernelParams = lib.mkIf (config.zfsOverlays.enable && !bringupMode) (
-        arc.kernelParams arc.params
-      );
+      kernelParams = lib.mkIf (config.zfsOverlays.enable && !bringupMode) (arc.kernelParams arc.params);
 
       loader.systemd-boot.extraInstallCommands =
         lib.mkIf (config.boot.loader.systemd-boot.enable && !bringupMode)
