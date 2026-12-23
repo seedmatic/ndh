@@ -51,4 +51,8 @@
   ];
 
   environment.systemPackages = [ pkgs.disko ];
+
+  # systemd-stub sets StubFeatures, so the unit runs, but a netbooted system has no ESP of its own (no
+  # /boot): bootctl fails. The installer writes the seed into the installed system's ESP.
+  systemd.suppressedSystemUnits = [ "systemd-boot-random-seed.service" ];
 }
