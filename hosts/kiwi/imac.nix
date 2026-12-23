@@ -12,5 +12,10 @@
     nic = "e1000-82545em"; # the Marvell Yukon 88E8058 (sky2) is not in qemu
     appleSmc = true;
     diskGiB = 16;
+    # The window's mode: the 24" panel's native resolution.
+    display = {
+      xres = 1920;
+      yres = 1200;
+    };
   };
 }
