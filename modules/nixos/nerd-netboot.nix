@@ -36,6 +36,14 @@
     supportedFilesystems = [ "zfs" ];
     # netboot.nix builds its own initrd (squashfs store appended); bundle that one.
     uki.settings.UKI.Initrd = "${config.system.build.netbootRamdisk}/initrd";
+    # Stage 1 (systemd) gets its address by DHCP on every wired NIC: the rescue server's reservation,
+    # so the profile's initrd ssh is reachable. networking.useDHCP stays off (NetworkManager owns stage 2),
+    # hence no generated network: declared here, and flushed before NetworkManager takes over.
+    initrd.network.flushBeforeStage2 = true;
+    initrd.systemd.network.networks."10-wired" = {
+      matchConfig.Type = "ether";
+      networkConfig.DHCP = "ipv4";
+    };
   };
 
   users.users.root.openssh.authorizedKeys.keys = [
