@@ -50,12 +50,18 @@
         earlycon = "efifb";
         keepBootcon = true;
         console = if config.kiwi.qemuDebug then "serial" else "tty0";
-        extra = [
-          "zfs.zfs_arc_max=67108864"
-          "zfs.zfs_arc_dnode_limit_percent=5"
-          "zfs.zfs_prefetch_disable=1"
-          "zfs.zfs_arc_meta_balance=200"
-        ];
+        # ARC sized by zfs.d/arc.nix for the iMac8,1's 2 GiB of RAM, without the
+        # 1 GiB lower bound meant for VMs (it would give ZFS half of the RAM).
+        extra =
+          let
+            arc = import ../../modules/nixos/zfs.d/arc.nix { inherit lib; };
+          in
+          arc.kernelParams (
+            arc.sizedParams {
+              memMiB = 2048;
+              clampLow = false;
+            }
+          );
       };
 
       boot = {

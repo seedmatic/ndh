@@ -28,6 +28,8 @@ let
   nixBashTrampolineDir = builtins.dirOf nixBashTrampoline;
   generationMode = ndhContext.generationMode or "full";
   bringupMode = generationMode == "bringup";
+  # ARC tuning: single source of truth, see zfs.d/arc.nix.
+  arc = import ./zfs.d/arc.nix { inherit lib; };
   # Fallback to pkgs for store operations when ndh.store is not available
   ndhStore = if ndh != null then ndh.store else pkgs;
   cfg = config.zfsOverlays;
@@ -828,29 +830,17 @@ in
       # A Tart VM never hands memory back to the host, so the ARC's peak is the
       # host's loss; macOS already caches the same disk blocks (caching=cached).
       # The bringup image sets its own cap (zfs.d/bringup-zfs-disk-images-install.sh).
-      extraModprobeConfig = lib.mkIf (config.zfsOverlays.enable && !bringupMode) ''
-        options zfs zfs_arc_max=1073741824
-        options zfs zfs_arc_min=268435456
-        options zfs zfs_arc_dnode_limit_percent=5
-        options zfs zfs_prefetch_disable=1
-        options zfs zfs_arc_meta_balance=200
-      '';
+      # The ARC size itself depends on the guest RAM, set on the darwin side,
+      # so the activation script below sizes it at boot (zfs.d/arc.nix).
+      extraModprobeConfig = lib.mkIf (config.zfsOverlays.enable && !bringupMode) (
+        arc.modprobeConfig arc.params
+      );
 
-      # Durable ZFS ARC limits (mirrors the runtime reconfig so the values
-      # survive a reboot instead of being applied by hand).  Cap at 1 GiB:
-      # the guest's disks are already cached by the host (caching=cached), so a
-      # larger ARC only duplicates blocks and drives arc_prune under memory
-      # pressure.  Freed memory goes to builds.  dnode_limit_percent=5 and
-      # prefetch_disable=1 keep the metadata scan small.  Do NOT raise
-      # vm.vfs_cache_pressure here: the aggressive reclaim it triggers is what
-      # makes arc_prune spin on ZFS.
-      kernelParams = lib.mkIf (config.zfsOverlays.enable && !bringupMode) [
-        "zfs.zfs_arc_max=1073741824"
-        "zfs.zfs_arc_min=268435456"
-        "zfs.zfs_arc_dnode_limit_percent=5"
-        "zfs.zfs_prefetch_disable=1"
-        "zfs.zfs_arc_meta_balance=200"
-      ];
+      # Durable size-independent ARC tuning.  Values and rationale:
+      # zfs.d/arc.nix.
+      kernelParams = lib.mkIf (config.zfsOverlays.enable && !bringupMode) (
+        arc.kernelParams arc.params
+      );
 
       loader.systemd-boot.extraInstallCommands =
         lib.mkIf (config.boot.loader.systemd-boot.enable && !bringupMode)
@@ -901,19 +891,9 @@ in
           ${pkgs.zfs}/bin/zfs set primarycache=metadata tank/nerd/nix/var/nix/db || true
         fi
 
-        # Apply the ARC tuning to the running kernel where the parameters are
-        # dynamic, so existing hosts benefit without a reboot.
-        zfsparam() {
-          local name="$1" value="$2"
-          if [ -w "/sys/module/zfs/parameters/$name" ]; then
-            printf '%s' "$value" > "/sys/module/zfs/parameters/$name" 2>/dev/null || true
-          fi
-        }
-        zfsparam zfs_arc_max 1073741824
-        zfsparam zfs_arc_min 268435456
-        zfsparam zfs_arc_dnode_limit_percent 5
-        zfsparam zfs_prefetch_disable 1
-        zfsparam zfs_arc_meta_balance 200
+        # Apply the ARC tuning to the running kernel (activation runs at every
+        # boot and switch), sizing the ARC from this guest's RAM.
+        ${arc.runtimeCommands arc.params}
         exit 0
       '';
     };
