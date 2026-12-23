@@ -494,7 +494,8 @@ rec {
                   {
                     name = "kiwi-netboot";
                     ip = "172.32.0.10";
-                    mac = "00:22:41:2d:98:66";
+                    # The same Ethernet port as kiwi's LAN reservation: one MAC, declared there.
+                    mac = lan.hosts.kiwi.mac;
                   }
                 ];
               }
