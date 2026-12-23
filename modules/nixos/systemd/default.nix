@@ -35,6 +35,7 @@ in
   };
 
   imports = [
+    ./binfmt.nix
     ./naming.nix
     ./openssh.nix
     ./ssh-keys-enrichment.nix
