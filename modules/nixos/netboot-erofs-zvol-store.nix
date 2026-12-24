@@ -47,11 +47,13 @@ in
     '';
   };
 
-  fileSystems =
+  # The whole attrset is forced: netboot.nix declares /nix/.ro-store (the squashfs) and an attribute
+  # cannot be removed otherwise. Its tmpfs / and rw-store are restated here.
+  fileSystems = lib.mkForce (
     (lib.listToAttrs (
       map (layer: {
         name = layer.roMountPoint;
-        value = lib.mkForce {
+        value = {
           device = "/dev/disk/by-label/${layer.label}";
           fsType = "erofs";
           options = [ "ro" ];
@@ -60,16 +62,25 @@ in
       }) storeLayers.layers
     ))
     // {
-      # netboot.nix's overlay only knows the single squashfs lower.
-      ${storeLayers.storeMountPoint} = lib.mkForce {
+      "/" = {
+        fsType = "tmpfs";
+        options = [ "mode=0755" ];
+      };
+      ${storeLayers.rwMountPoint} = {
+        fsType = "tmpfs";
+        options = [ "mode=0755" ];
+        neededForBoot = true;
+      };
+      ${storeLayers.storeMountPoint} = {
         overlay = {
           lowerdir = lowerdirs;
-          upperdir = "/nix/.rw-store/store";
-          workdir = "/nix/.rw-store/work";
+          upperdir = "${storeLayers.rwMountPoint}/store";
+          workdir = "${storeLayers.rwMountPoint}/work";
         };
         neededForBoot = true;
       };
-    };
+    }
+  );
 
   # Same initrd as netboot.nix, minus the appended squashfs.
   system.build.netbootRamdisk = lib.mkForce (

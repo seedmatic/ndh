@@ -283,10 +283,10 @@ let
       # them newest first (overlayfs stacks lowerdir from the rightmost).
       dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store-min bs=4M conv=fsync,sparse status=progress
       dd if=/dev/vdc of=/dev/zvol/${poolName}/nix-store-host bs=4M conv=fsync,sparse status=progress
-      mkdir -p /mnt/nix/store /mnt/nix/.ro-store /mnt/nix/.ro-store.002 /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
-      mount -t erofs /dev/zvol/${poolName}/nix-store-min /mnt/nix/.ro-store -o ro
-      mount -t erofs /dev/zvol/${poolName}/nix-store-host /mnt/nix/.ro-store.002 -o ro
-      mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store.002:/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
+      mkdir -p /mnt/nix/store /mnt/nix/.ro-store.minimal /mnt/nix/.ro-store.host /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
+      mount -t erofs /dev/zvol/${poolName}/nix-store-min /mnt/nix/.ro-store.minimal -o ro
+      mount -t erofs /dev/zvol/${poolName}/nix-store-host /mnt/nix/.ro-store.host -o ro
+      mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store.host:/mnt/nix/.ro-store.minimal,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
 
       # Register the union closure of the stack in the target Nix database.
       nix-store --option build-users-group "" --load-db < ${closureInfo}/registration
@@ -326,8 +326,8 @@ let
       fi
 
       umount /mnt/nix/store || true
-      umount /mnt/nix/.ro-store.002 || true
-      umount /mnt/nix/.ro-store || true
+      umount /mnt/nix/.ro-store.host || true
+      umount /mnt/nix/.ro-store.minimal || true
       umount /mnt/boot || true
       umount /mnt/nix || true
       umount /mnt/home || true

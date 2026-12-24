@@ -12,7 +12,7 @@ let
     {
       name = "minimal";
       label = "nix-minimal";
-      roMountPoint = "/nix/.ro-store";
+      roMountPoint = "/nix/.ro-store.minimal";
       imageName = "store";
       uuid = "9f4a1d2e-6c83-4b17-9e5a-2d7f0c8b3a61";
       purpose = "kiwi netboot base closure";
@@ -20,7 +20,7 @@ let
     {
       name = "kiwi";
       label = "nix-host";
-      roMountPoint = "/nix/.ro-store.002";
+      roMountPoint = "/nix/.ro-store.host";
       imageName = "store-002";
       uuid = "9f4a1d2e-6c83-4b17-9e5a-2d7f0c8b3b02";
       purpose = "installed kiwi closure, minus the netboot base";
