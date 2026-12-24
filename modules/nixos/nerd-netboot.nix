@@ -44,6 +44,11 @@
     };
   };
 
+  system.build.netbootRamdisk = lib.mkForce config.system.build.initialRamdisk;
+
+  # Le UKI inchangé, il consomme netbootRamdisk
+  boot.uki.settings.UKI.Initrd = "${config.system.build.netbootRamdisk}/initrd";
+
   users.users.root.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
   ];
