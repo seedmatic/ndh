@@ -11,7 +11,7 @@ let
   layers = [
     {
       name = "minimal";
-      label = "nix-store-minimal";
+      label = "nix-minimal";
       roMountPoint = "/nix/.ro-store";
       imageName = "store";
       uuid = "9f4a1d2e-6c83-4b17-9e5a-2d7f0c8b3a61";
