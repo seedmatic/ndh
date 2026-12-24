@@ -14,9 +14,10 @@
 }:
 {
   imports = [
+    "${modulesPath}/installer/netboot/netboot-minimal.nix"
+    ./sudo.nix
     ./netconsole.nix
     ./boot-kernel-params.nix
-    ./netboot-erofs-mount.nix
   ];
 
   networking.hostName = lib.mkDefault "nerd-netboot";
@@ -33,7 +34,9 @@
   boot = {
     kernelPackages = pkgs.linuxPackages_6_12;
     supportedFilesystems = [ "zfs" ];
-    # No squashfs initrd: the store is mounted from the target disk's EROFS.
+    # netboot.nix builds its own initrd (squashfs store appended); bundle that one. A profile that
+    # mounts the store elsewhere (netboot-erofs-zvol-store.nix) overrides netbootRamdisk.
+    uki.settings.UKI.Initrd = "${config.system.build.netbootRamdisk}/initrd";
     # Stage 1 (systemd) gets its address by DHCP on every wired NIC: the rescue server's reservation,
     # so the profile's initrd ssh is reachable. networking.useDHCP stays off (NetworkManager owns stage 2),
     # hence no generated network: declared here, and flushed before NetworkManager takes over.
@@ -43,11 +46,6 @@
       networkConfig.DHCP = "ipv4";
     };
   };
-
-  system.build.netbootRamdisk = lib.mkForce config.system.build.initialRamdisk;
-
-  # Le UKI inchangé, il consomme netbootRamdisk
-  boot.uki.settings.UKI.Initrd = "${config.system.build.netbootRamdisk}/initrd";
 
   users.users.root.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
