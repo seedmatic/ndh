@@ -122,7 +122,7 @@ in
     # Sync the boot payload into the TFTP root (tftpd cannot follow the store path)
     system.activationScripts.postActivation.text = ''
       mkdir -p ${cfg.tftpRoot}
-      ${pkgs.rsync}/bin/rsync -rL --chmod=a+rX ${tftpPayload}/ ${cfg.tftpRoot}/
+      ln -sfn ${tftpPayload}/${cfg.bootfile} ${cfg.tftpRoot}/${cfg.bootfile}
     '';
 
     # TFTP server (macOS native)
