@@ -81,11 +81,16 @@ in
               compression = "zstd";
             };
           };
+          # One zvol per EROFS layer of kiwi-erofs-layers.nix, created empty by
+          # disko; the build script dd's each pre-built image into
+          # /dev/zvol/${poolName}/<label>.
           "nix-store" = {
             type = "zfs_volume";
             size = "8G";
-            # Created empty by disko; the build script dd's the pre-built EROFS
-            # image into /dev/zvol/${poolName}/nix-store.
+          };
+          "nix-store-002" = {
+            type = "zfs_volume";
+            size = "8G";
           };
         };
       };

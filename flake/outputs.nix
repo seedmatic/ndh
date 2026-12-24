@@ -1056,6 +1056,7 @@ let
       hostPkgs = pkgsFor { system = "x86_64-linux"; };
       guestPkgs = pkgsFor { system = "x86_64-linux"; };
       sopsNix = inputs.sops-nix;
+      netbootSystemPath = self.nixosConfigurations.kiwi-netboot.config.system.build.toplevel;
       nixBashTrampoline = ndhNixBashTrampolineLinux;
       inherit poolName espLabel name;
       shellBoot = true;
@@ -1292,6 +1293,7 @@ rec {
                 hostPkgs = pkgsFor { system = "aarch64-linux"; };
                 guestPkgs = pkgsFor { system = "x86_64-linux"; };
                 sopsNix = inputs.sops-nix;
+                netbootSystemPath = self.nixosConfigurations.kiwi-netboot.config.system.build.toplevel;
                 nixBashTrampoline = ndhNixBashTrampolineLinux;
                 inherit poolName espLabel name;
                 shellBoot = true;
