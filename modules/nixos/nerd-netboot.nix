@@ -14,10 +14,9 @@
 }:
 {
   imports = [
-    "${modulesPath}/installer/netboot/netboot-minimal.nix"
-    ./sudo.nix
     ./netconsole.nix
     ./boot-kernel-params.nix
+    ./netboot-erofs-mount.nix
   ];
 
   networking.hostName = lib.mkDefault "nerd-netboot";
@@ -34,8 +33,7 @@
   boot = {
     kernelPackages = pkgs.linuxPackages_6_12;
     supportedFilesystems = [ "zfs" ];
-    # netboot.nix builds its own initrd (squashfs store appended); bundle that one.
-    uki.settings.UKI.Initrd = "${config.system.build.netbootRamdisk}/initrd";
+    # No squashfs initrd: the store is mounted from the target disk's EROFS.
     # Stage 1 (systemd) gets its address by DHCP on every wired NIC: the rescue server's reservation,
     # so the profile's initrd ssh is reachable. networking.useDHCP stays off (NetworkManager owns stage 2),
     # hence no generated network: declared here, and flushed before NetworkManager takes over.
