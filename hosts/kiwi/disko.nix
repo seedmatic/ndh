@@ -84,6 +84,12 @@ in
           # One zvol per EROFS layer of kiwi-erofs-layers.nix, created empty by
           # disko; the build script dd's each pre-built image into
           # /dev/zvol/${poolName}/<label>.
+          "erofs" = {
+            type = "zfs_fs";
+            options = {
+              mountpoint = "none";
+            };
+          };
           "erofs/minimal" = {
             type = "zfs_volume";
             size = "2G";
