@@ -108,7 +108,7 @@ let
         inherit lib nixBashTrampoline;
         closureInfo = kiwiUnionClosureInfo;
         inherit (binding) label uuid storePathsFile;
-        name = "io.seedmatic.ndh-nix-store-erofs-kiwi-${binding.name}";
+        name = "io.seedmatic.ndh-nix-store-erofs-${binding.name}";
       };
     }) storeLayerBindings
   );

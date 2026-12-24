@@ -10,7 +10,7 @@
 let
   layers = [
     {
-      name = "001";
+      name = "minimal";
       label = "nix-store";
       roMountPoint = "/nix/.ro-store";
       imageName = "store";
@@ -18,7 +18,7 @@ let
       purpose = "kiwi netboot base closure";
     }
     {
-      name = "002";
+      name = "kiwi";
       label = "nix-store-002";
       roMountPoint = "/nix/.ro-store.002";
       imageName = "store-002";

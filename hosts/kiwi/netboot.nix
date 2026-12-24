@@ -5,12 +5,6 @@
   pkgs,
   ...
 }:
-let
-  initrdHostKey = pkgs.runCommand "kiwi-netboot-initrd-ssh-key" { } ''
-    mkdir -p $out
-    ${pkgs.openssh}/bin/ssh-keygen -t ed25519 -N "" -f $out/ssh_host_ed25519_key >/dev/null
-  '';
-in
 {
   imports = [ ../../modules/nixos/boot-kernel-params.nix ];
 
@@ -47,9 +41,5 @@ in
     authorizedKeys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
     ];
-    extraConfig = "HostKey /etc/ssh/ssh_host_ed25519_key";
-  };
-  boot.initrd.secrets = {
-    "/etc/ssh/ssh_host_ed25519_key" = "${initrdHostKey}/ssh_host_ed25519_key";
   };
 }
