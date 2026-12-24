@@ -15,23 +15,9 @@ let
   storeLayers = import ./kiwi-erofs-layers.nix;
   poolName = "tank";
 
-  # Zvol names follow hosts/kiwi/disko.nix, in the layer order of kiwi-erofs-layers.nix.
-  zvolNames = [
-    "nix-store-min"
-    "nix-store-host"
-  ];
-  zvolDevice = name: "/dev/zvol/${poolName}/${name}";
-
   lowerdirs = lib.reverseList (map (layer: layer.roMountPoint) storeLayers.layers);
 in
 {
-  assertions = [
-    {
-      assertion = builtins.length zvolNames == builtins.length storeLayers.layers;
-      message = "netboot-erofs-zvol-store: one zvol per kiwi-erofs-layers layer";
-    }
-  ];
-
   boot.initrd.supportedFilesystems = {
     erofs = true;
     zfs = true;
@@ -45,7 +31,7 @@ in
     "overlay"
   ];
 
-  # Import the pool without mounting datasets: only the zvol device nodes are needed.
+  # Import the pool without mounting datasets: only the zvol device nodes are needed, found by erofs label.
   boot.initrd.systemd.services.netboot-zpool-import = {
     description = "Import ${poolName} for the EROFS store zvols";
     wantedBy = [ "initrd.target" ];
@@ -63,15 +49,15 @@ in
 
   fileSystems =
     (lib.listToAttrs (
-      lib.zipListsWith (layer: zvol: {
+      map (layer: {
         name = layer.roMountPoint;
         value = lib.mkForce {
-          device = zvolDevice zvol;
+          device = "/dev/disk/by-label/${layer.label}";
           fsType = "erofs";
           options = [ "ro" ];
           neededForBoot = true;
         };
-      }) storeLayers.layers zvolNames
+      }) storeLayers.layers
     ))
     // {
       # netboot.nix's overlay only knows the single squashfs lower.
