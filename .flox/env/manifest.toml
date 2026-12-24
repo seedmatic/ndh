@@ -48,6 +48,7 @@ incus-client.systems = [
 ]
 pudb.pkg-path = "python314Packages.pudb"
 qemu.pkg-path = "qemu"
+zstd.pkg-path = "zstd"
 # gum.pkg-path = "gum"
 # gum.version = "^0.14.5"
 
