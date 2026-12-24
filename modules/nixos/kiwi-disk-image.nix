@@ -3,7 +3,9 @@
 # Produces a single raw disk image containing a bootable NixOS (kiwi) system on
 # ZFS (single disk, systemd-boot, ESP + pool `tank`), built on an aarch64 host
 # (bioskop) by running the install in a guest VM booted with qemu-system-x86_64
-# under TCG.  No EROFS store layers, no fleet runtime, no cluster mode.
+# under TCG.  The store is a two-layer EROFS stack (kiwi-erofs-layers.nix):
+# the kiwi-netboot closure as base, the installed kiwi minus that base above
+# it.  No fleet runtime, no cluster mode.
 #
 # Cross-arch: the guest runs natively as x86_64 (qemu-system-x86_64, TCG);
 # the kernel/initrd come from the x86_64 package set, while qemu/virtiofsd and
@@ -13,6 +15,8 @@
   hostPkgs,
   guestPkgs,
   sopsNix,
+  # Toplevel of the kiwi-netboot system: its closure is the base EROFS layer.
+  netbootSystemPath,
   # Path to nix-bash-trampoline.sh, forwarded to the erofs packer.
   nixBashTrampoline,
   # ZFS pool + ESP label for the EXTERNAL bringup disk.
@@ -53,18 +57,61 @@ let
   };
   installSystemPath = guestConfig.config.system.build.toplevel;
 
-  # EROFS layer image: pack the kiwi closure into a single read-only EROFS
-  # image on the host (aarch64), so it can be placed in the ZFS pool and
-  # mounted via loopback at boot (kiwi has one physical disk).
-  kiwiClosureInfo = hostPkgs.closureInfo { rootPaths = [ installSystemPath ]; };
-  kiwiErofsImage = import ./erofs-store-image.nix {
-    pkgs = hostPkgs;
-    lib = lib;
-    inherit nixBashTrampoline;
-    closureInfo = kiwiClosureInfo;
-    label = "nix-store";
-    name = "io.seedmatic.ndh-nix-store-erofs-kiwi";
+  # EROFS layer stack, packed on the host (aarch64) and dd'd into one zvol per
+  # layer (kiwi has one physical disk).  Same shape as bringup-zfs-disk-image.nix.
+  kiwiStoreLayers = import ./kiwi-erofs-layers.nix;
+
+  kiwiNetbootClosureInfo = hostPkgs.closureInfo { rootPaths = [ netbootSystemPath ]; };
+  kiwiInstalledClosureInfo = hostPkgs.closureInfo { rootPaths = [ installSystemPath ]; };
+
+  # What the installer replays into the target Nix database: the UNION of the
+  # stack, since the delta layer is not dependency-closed on its own.
+  kiwiUnionClosureInfo = hostPkgs.closureInfo {
+    rootPaths = [
+      netbootSystemPath
+      installSystemPath
+    ];
   };
+
+  storeLayerDeltaScript = hostPkgs.replaceVars ./erofs-store-image.d/delta.sh {
+    inherit nixBashTrampoline;
+    loggerTag = "nixos.erofsStoreLayerDelta";
+  };
+
+  kiwiDeltaStorePaths = hostPkgs.runCommand "io.seedmatic.ndh-nix-store-erofs-kiwi-delta-paths" { } ''
+    ${hostPkgs.bash}/bin/bash ${storeLayerDeltaScript} \
+      ${kiwiNetbootClosureInfo}/store-paths \
+      ${kiwiInstalledClosureInfo}/store-paths \
+      "$out"
+  '';
+
+  storeLayerContent = {
+    store = {
+      storePathsFile = "${kiwiNetbootClosureInfo}/store-paths";
+      rootPath = netbootSystemPath;
+    };
+    store-002 = {
+      storePathsFile = "${kiwiDeltaStorePaths}";
+      rootPath = installSystemPath;
+    };
+  };
+
+  storeLayerBindings = map (
+    layer: layer // storeLayerContent.${layer.imageName}
+  ) kiwiStoreLayers.layers;
+
+  storeImages = lib.listToAttrs (
+    map (binding: {
+      name = binding.imageName;
+      value = import ./erofs-store-image.nix {
+        pkgs = hostPkgs;
+        inherit lib nixBashTrampoline;
+        closureInfo = kiwiUnionClosureInfo;
+        inherit (binding) label uuid storePathsFile;
+        name = "io.seedmatic.ndh-nix-store-erofs-kiwi-${binding.name}";
+      };
+    }) storeLayerBindings
+  );
 
   # Guest disko configuration (single disk, external pool + ESP).
   kiwiDiskoCfg = import ../../hosts/kiwi/disko.nix {
@@ -231,14 +278,17 @@ let
       mount -t zfs ${poolName}/nix /mnt/nix
       mount /dev/disk/by-partlabel/${espLabel} /mnt/boot
 
-      # EROFS layer (single image) stored as a ZFS volume (zvol) in the pool.
-      # dd the pre-built image into the zvol, then mount it by zvol device.
+      # EROFS layers, one ZFS volume (zvol) each: dd the pre-built images
+      # (vdb = base, vdc = delta) into their zvols, mount them, then overlay
+      # them newest first (overlayfs stacks lowerdir from the rightmost).
       dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M conv=fsync,sparse status=progress
-      mkdir -p /mnt/nix/store /mnt/nix/.ro-store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
+      dd if=/dev/vdc of=/dev/zvol/${poolName}/nix-store-002 bs=4M conv=fsync,sparse status=progress
+      mkdir -p /mnt/nix/store /mnt/nix/.ro-store /mnt/nix/.ro-store.002 /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
       mount -t erofs /dev/zvol/${poolName}/nix-store /mnt/nix/.ro-store -o ro
-      mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
+      mount -t erofs /dev/zvol/${poolName}/nix-store-002 /mnt/nix/.ro-store.002 -o ro
+      mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store.002:/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
 
-      # Register the closure in the target Nix database.
+      # Register the union closure of the stack in the target Nix database.
       nix-store --option build-users-group "" --load-db < ${closureInfo}/registration
 
       # Install the kiwi system.
@@ -276,6 +326,7 @@ let
       fi
 
       umount /mnt/nix/store || true
+      umount /mnt/nix/.ro-store.002 || true
       umount /mnt/nix/.ro-store || true
       umount /mnt/boot || true
       umount /mnt/nix || true
@@ -285,8 +336,8 @@ let
   };
   buildCommand = "${buildCommandScript}";
 
-  # Closure registration for target store DB (reuse the EROFS image's closureInfo).
-  closureInfo = kiwiClosureInfo;
+  # Closure registration for target store DB: the union of the layer stack.
+  closureInfo = kiwiUnionClosureInfo;
 
   # runInLinuxVM forces requiredSystemFeatures = [ "kvm" ], which no tart/vz
   # builder advertises; the VM runs under TCG (hostQemuWrapper), so drop it.
@@ -307,9 +358,11 @@ let
               QEMU_OPTS+=" -device virtconsole,chardev=shell-sock,name=shell"
               QEMU_OPTS+=" -fsdev local,id=fsdev-xchg,path=$PWD/xchg,security_model=none"
               QEMU_OPTS+=" -device virtio-9p-pci,fsdev=fsdev-xchg,mount_tag=xchg"
-              # EROFS layer image as a second virtio drive (raw). In the guest it
-              # appears as /dev/vdb; the install script copies it into the pool.
-              QEMU_OPTS+=" -drive file=${kiwiErofsImage},if=virtio,format=raw,readonly=on"
+              # EROFS layer images as virtio drives (raw), in stack order: the
+              # guest sees /dev/vdb (base) and /dev/vdc (delta); the install
+              # script copies each into its zvol.
+              QEMU_OPTS+=" -drive file=${storeImages.store},if=virtio,format=raw,readonly=on"
+              QEMU_OPTS+=" -drive file=${storeImages.store-002},if=virtio,format=raw,readonly=on"
             '';
             postVM = ''
               echo "postVM done; disk exists:"
