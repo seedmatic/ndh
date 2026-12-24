@@ -86,11 +86,11 @@ in
           # /dev/zvol/${poolName}/<label>.
           "nix-store" = {
             type = "zfs_volume";
-            size = "8G";
+            size = "2G";
           };
           "nix-store-002" = {
             type = "zfs_volume";
-            size = "8G";
+            size = "6G";
           };
         };
       };
