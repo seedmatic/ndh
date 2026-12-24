@@ -269,6 +269,10 @@
 
       programs.chromium.enable = true;
 
+      # Speech synthesis is on by default under any desktop (graphical-desktop.nix), for the screen
+      # reader; kiwi runs none (services.orca), and the voices alone weigh 645 MiB.
+      services.speechd.enable = false;
+
       # VNC server (x11vnc) sharing the existing X display :0, for macOS
       # Screen Sharing (VNC client) on port 5900.  x11vnc attaches to the
       # already-running XFCE session instead of spawning a new one.
