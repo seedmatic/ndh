@@ -281,11 +281,11 @@ let
       # EROFS layers, one ZFS volume (zvol) each: dd the pre-built images
       # (vdb = base, vdc = delta) into their zvols, mount them, then overlay
       # them newest first (overlayfs stacks lowerdir from the rightmost).
-      dd if=/dev/vdb of=/dev/zvol/${poolName}/nix-store bs=4M conv=fsync,sparse status=progress
-      dd if=/dev/vdc of=/dev/zvol/${poolName}/nix-store-002 bs=4M conv=fsync,sparse status=progress
+      dd if=/dev/vdb of=/dev/zvol/${poolName}/erofs/minimal bs=4M conv=fsync,sparse status=progress
+      dd if=/dev/vdc of=/dev/zvol/${poolName}/erofs/kiwi bs=4M conv=fsync,sparse status=progress
       mkdir -p /mnt/nix/store /mnt/nix/.ro-store /mnt/nix/.ro-store.002 /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
-      mount -t erofs /dev/zvol/${poolName}/nix-store /mnt/nix/.ro-store -o ro
-      mount -t erofs /dev/zvol/${poolName}/nix-store-002 /mnt/nix/.ro-store.002 -o ro
+      mount -t erofs /dev/zvol/${poolName}/erofs/minimal /mnt/nix/.ro-store -o ro
+      mount -t erofs /dev/zvol/${poolName}/erofs/kiwi /mnt/nix/.ro-store.002 -o ro
       mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store.002:/mnt/nix/.ro-store,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
 
       # Register the union closure of the stack in the target Nix database.
