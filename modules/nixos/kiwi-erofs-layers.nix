@@ -19,7 +19,7 @@ let
     }
     {
       name = "kiwi";
-      label = "nix-store-kiwi";
+      label = "nix-host";
       roMountPoint = "/nix/.ro-store.002";
       imageName = "store-002";
       uuid = "9f4a1d2e-6c83-4b17-9e5a-2d7f0c8b3b02";

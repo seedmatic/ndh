@@ -78,7 +78,7 @@ let
     loggerTag = "nixos.erofsStoreLayerDelta";
   };
 
-  kiwiDeltaStorePaths = hostPkgs.runCommand "io.seedmatic.ndh-nix-store-erofs-kiwi-delta-paths" { } ''
+  kiwiDeltaStorePaths = hostPkgs.runCommand "io.seedmatic.ndh-nix-store-erofs-host-delta-paths" { } ''
     ${hostPkgs.bash}/bin/bash ${storeLayerDeltaScript} \
       ${kiwiNetbootClosureInfo}/store-paths \
       ${kiwiInstalledClosureInfo}/store-paths \
