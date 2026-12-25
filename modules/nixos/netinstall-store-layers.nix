@@ -27,7 +27,7 @@ let
       roMountPoint = "/nix/.ro-store.host";
       imageName = "store-003";
       zvolName = "nix-store-host";
-      sizeBytes = 6 * 1024 * 1024 * 1024;
+      sizeBytes = 512 * 1024 * 1024;
       uuid = "9f4a1d2e-6c83-4b17-9e5a-2d7f0c8b3b02";
       purpose = "host and netrescue closures, minus the shared bases";
     }
