@@ -220,6 +220,15 @@ profile. `/run/booted-system` points to a temporary view of the installed usersp
 rescue kernel, its modules and the running kernel command line. It does not claim to provide the
 installed initrd or boot specification as the running rescue initrd.
 
+Before switch-root, the same preparation writes a runtime drop-in for
+`systemd-boot-random-seed.service`. It skips the EFI seed update while
+`/run/ndh-netrescue/booted-system` exists: the rescue ESP is read-only, but
+systemd-stub still advertises EFI boot features that would otherwise start the unit.
+This applies even to older installed generations; suppressing the netboot profile's
+unit alone does not suppress the selected installed userspace's unit.
+The drop-in disappears at reboot and does not change the installed unit.
+Normal internal-disk boots and `systemd-random-seed.service` remain unchanged.
+
 NixOS's kmod and libkmod search `/run/booted-system/kernel-modules` first. This supplies the correct
 tree to manual modprobe, kernel autoloading, udev and systemd, even when the installed kernel uses
 the same release string but different modules. No installed store paths are overwritten or mounted

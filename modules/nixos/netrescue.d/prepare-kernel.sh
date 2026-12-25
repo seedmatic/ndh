@@ -31,4 +31,10 @@ ln -sfn "$runtimeRoot/kernel/kernel" "$view/kernel"
 ln -sfn "$runtimeRoot/kernel/kernel-modules" "$view/kernel-modules"
 cat /proc/cmdline >"$view/kernel-params"
 ln -sfn "$runtimeRoot/booted-system" /sysroot/run/booted-system
+
+# The installed userspace must not update the read-only ESP during rescue.
+seedOverride=/sysroot/run/systemd/system/systemd-boot-random-seed.service.d
+mkdir -p "$seedOverride"
+printf '[Unit]\nConditionPathExists=!/run/ndh-netrescue/booted-system\n' >"$seedOverride/90-ndh-netrescue.conf"
+
 printf 'netrescue: retained kernel %s and its modules for stage 2\n' "$kernel" >&2
