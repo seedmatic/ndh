@@ -2398,14 +2398,15 @@ in
         && marker.target == target
         && marker.variant == variant
         && builtins.attrNames marker.machines == [ target ];
+      fixtureBase = builtins.head (builtins.attrNames self.netbootTargets);
       fixtureSelf = self // {
         netbootTargets = self.netbootTargets // {
-          fixture = self.netbootTargets.${self.netbootDefaultTarget} // {
+          fixture = self.netbootTargets.${fixtureBase} // {
             configurations.netinstall = "fixture-netinstall";
-            link = self.netbootTargets.${self.netbootDefaultTarget}.link // {
+            link = self.netbootTargets.${fixtureBase}.link // {
               client = {
                 mac = "02:00:00:00:00:42";
-                ip = self.netbootTargets.${self.netbootDefaultTarget}.link.client.ip;
+                ip = self.netbootTargets.${fixtureBase}.link.client.ip;
               };
             };
           };
@@ -2436,11 +2437,10 @@ in
       !(self.darwinConfigurations.${server.name}.config.services.netbootServer.enable or false)
       && lib.all (
         variant:
-        self.darwinConfigurations."${server.name}-${variant}".config.ndh.rescueMode.target
-        == self.netbootDefaultTarget
+        !(self.darwinConfigurations ? "${server.name}-${variant}")
         && lib.all (target: checkVariant server target variant) (builtins.attrNames self.netbootTargets)
       ) variants
-    ) servers) "netboot-server-variants: target selection or default aliases disagree";
+    ) servers) "netboot-server-variants: target selection disagrees, or a target-less alias exists";
     assert lib.assertMsg (
       fixture.services.netbootServer.clientMac == fixtureSelf.netbootTargets.fixture.link.client.mac
       &&

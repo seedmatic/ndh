@@ -1,5 +1,4 @@
 {
-  defaultTarget = "kiwi";
   targets.kiwi = {
     system = "x86_64-linux";
     segment = "kiwi-netboot";

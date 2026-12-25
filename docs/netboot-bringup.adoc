@@ -21,20 +21,18 @@ language feature. The *server* and the *target* have separate configurations:
   existing disk layout; Kiwi imports its `tank` pool read-only and uses a temporary writable overlay.
 * `nixosConfigurations.<target>-netinstall` embeds the store and can boot before a disk is installed.
 
-The shorter server names `<server>-netrescue` and `<server>-netinstall` select the default target
-(`kiwi`) for compatibility. Both `bioskop` and `nikopol` expose the explicit and short forms.
+There is no target-less `<server>-netrescue` / `<server>-netinstall`: the target is always named, so a
+switch cannot pick a machine by default. Both `bioskop` and `nikopol` expose the explicit forms.
 
 [source,shell]
 ----
 ndh-switch --netrescue --netboot-target kiwi bioskop <full-pushed-merged-sha>
 ndh-switch --netinstall --netboot-target kiwi nikopol <full-pushed-merged-sha>
-# Existing commands still select the default target.
-ndh-switch --netrescue bioskop <full-pushed-merged-sha>
 # Returning to the plain generation stops serving netboot.
 ndh-switch bioskop <full-pushed-merged-sha>
 ----
 
-`--netboot-target` requires a netboot variant. The target is checked against the registry at the
+`--netrescue` and `--netinstall` require `--netboot-target`, and the reverse. The target is checked against the registry at the
 requested revision before switching; an unknown target or a failed lookup refuses the switch.
 
 `flake/netboot-targets.nix` is the extensible target registry; Kiwi is currently its only entry.

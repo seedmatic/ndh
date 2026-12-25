@@ -29,7 +29,7 @@ refuse() {
 }
 
 usage() {
-  echo "usage: ndh-switch [--dry-run] [--netrescue|--netinstall [--netboot-target TARGET]] <machine> <rev>   (machines: $(yq -r '[.[].name] | join(" ")' "$machines"))" >&2
+  echo "usage: ndh-switch [--dry-run] [--netrescue|--netinstall --netboot-target TARGET] <machine> <rev>   (machines: $(yq -r '[.[].name] | join(" ")' "$machines"))" >&2
   exit 2
 }
 
@@ -50,6 +50,7 @@ done
 (($# == 2)) || usage
 machine=$1 rev=$2
 [[ -z $netboot_target || -n $variant ]] || refuse "--netboot-target requires --netrescue or --netinstall"
+[[ -z $variant || -n $netboot_target ]] || refuse "--$variant requires --netboot-target TARGET (no default target)"
 
 host=$(uname -n)
 host=${host%%.*}
@@ -72,7 +73,7 @@ done
 
 flake="github:seedmatic/ndh/$rev"
 kind=$(yq -r .kind <<<"$entry")
-# netrescue / netinstall are variant generations (flake outputs <machine>-netrescue, <machine>-netinstall) of a darwin
+# netrescue / netinstall are variant generations (flake outputs <server>-<variant>-<target>) of a darwin
 # host; the next plain switch, or a return to an earlier generation, drops them.
 [[ -z $variant ]] || [[ $kind == darwin ]] || refuse "--$variant is for darwin hosts, not $machine ($kind)"
 target=$machine
