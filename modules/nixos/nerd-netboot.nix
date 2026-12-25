@@ -33,7 +33,10 @@
 
   boot = {
     kernelPackages = pkgs.linuxPackages_6_12;
-    supportedFilesystems = [ "zfs" ];
+    supportedFilesystems = [
+      "zfs"
+      "vfat"
+    ];
     # netboot.nix builds its own initrd (squashfs store appended); bundle that one. A profile that
     # mounts the store elsewhere (netboot-erofs-zvol-store.nix) overrides netbootRamdisk.
     uki.settings.UKI.Initrd = "${config.system.build.netbootRamdisk}/initrd";
@@ -41,6 +44,7 @@
     # so the profile's initrd ssh is reachable. networking.useDHCP stays off (NetworkManager owns stage 2),
     # hence no generated network: declared here, and flushed before NetworkManager takes over.
     initrd.network.flushBeforeStage2 = true;
+    initrd.supportedFilesystems.vfat = true;
     initrd.systemd.emergencyAccess = true;
     # Stage 1 cannot use the installed system's /run/current-system profile.
     initrd.systemd.initrdBin = with pkgs; [

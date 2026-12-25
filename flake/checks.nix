@@ -2423,8 +2423,13 @@ in
             && (
               let
                 installCfg = self.nixosConfigurations.${entry.configurations.netinstall}.config;
+                espFormat =
+                  (import ../modules/nixos/netinstall-disko.nix { inherit lib; })
+                  .disko.devices.disk.main.content.partitions.ESP.content.format;
               in
               installCfg.system.build.netbootRamdisk.contentsJSON == "[]"
+              && (installCfg.boot.initrd.supportedFilesystems.${espFormat} or false)
+              && lib.elem espFormat installCfg.boot.initrd.kernelModules
               && builtins.attrNames installCfg.fileSystems == [ "/" ]
               &&
                 installCfg.boot.initrd.systemd.contents."/etc/ndh/netinstall-system".text

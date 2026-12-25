@@ -44,6 +44,7 @@ if mountpoint -q /mnt; then
 fi
 [[ ! -e $script_dir/state ]] || die "bundle has already been used; inspect the previous installation"
 modprobe zfs
+modprobe vfat
 pools=$(zpool list -H -o name)
 [[ -z $pools ]] || die "export all pools before installing; never overwrite an active rescue store"
 while IFS=$'\t' read -r layer _volume size _hash capacity; do
