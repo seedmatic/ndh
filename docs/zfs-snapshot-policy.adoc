@@ -2,9 +2,14 @@
 :toc: left
 :toclevels: 2
 
-== Current state: snapshots not managed
+== Current state: no scheduled snapshot policy
 
-The NixOS module set does not currently manage ZFS snapshots on any host.
+The NixOS module set does not currently manage scheduled ZFS snapshots on any host.
+
+Netrescue takes three boot-scoped snapshots of `tank/root`, `tank/nix` and `tank/home`
+to freeze its diagnostic overlay lowers while the live datasets remain writable for
+maintenance. They are not backups or a retention schedule; the operator removes them
+after leaving rescue. See link:netboot-bringup.adoc[the netrescue maintenance procedure].
 
 The `zfsOverlays.sanoid.*` option tree and the `services.sanoid` invocation
 that lived in `modules/nixos/zfs.nix` were removed once we settled on a

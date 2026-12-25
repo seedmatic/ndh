@@ -2407,6 +2407,11 @@ in
     let
       cfg = self.nixosConfigurations.kiwi-netrescue.config;
       layers = import ../modules/nixos/netinstall-store-layers.nix;
+      datasets = [
+        "root"
+        "nix"
+        "home"
+      ];
       installedStore = "/nix/.ro-store.installed";
       bind =
         lib.findFirst (mount: mount.where == "/sysroot${installedStore}")
@@ -2414,6 +2419,13 @@ in
           cfg.boot.initrd.systemd.mounts;
       lowers = [ installedStore ] ++ lib.reverseList (map (layer: layer.roMountPoint) layers.layers);
       lowerOption = "lowerdir=" + lib.concatStringsSep ":" (map (path: "/sysroot${path}") lowers);
+      mountAt =
+        where:
+        lib.findFirst (
+          mount: mount.where == where
+        ) (throw "netrescue-installed-store: missing mount ${where}") cfg.boot.initrd.systemd.mounts;
+      esp = mountAt "/run/ndh-netrescue/datasets/boot";
+      bootBind = mountAt "/sysroot/boot";
     in
     assert cfg.fileSystems.${layers.storeMountPoint}.overlay.lowerdir == lowers;
     assert lib.elem lowerOption cfg.fileSystems.${layers.storeMountPoint}.options;
@@ -2426,8 +2438,69 @@ in
     assert lib.elem "sysroot-nix-store.mount" bind.before;
     assert bind.unitConfig.IgnoreOnIsolate;
     assert cfg.fileSystems.${layers.rwMountPoint}.fsType == "tmpfs";
-    assert lib.hasInfix "-o readonly=on" cfg.boot.initrd.systemd.services.netboot-zpool-import.script;
+    assert lib.hasInfix "-o readonly=off" cfg.boot.initrd.systemd.services.netboot-zpool-import.script;
+    assert lib.all (
+      dataset:
+      let
+        diagnostic = mountAt "/run/ndh-netrescue/lower-${dataset}";
+        writable = mountAt "/run/ndh-netrescue/datasets/${dataset}";
+      in
+      diagnostic.what == "tank/${dataset}@ndh-netrescue-%b"
+      && diagnostic.type == "zfs"
+      && diagnostic.options == "ro"
+      && writable.what == "tank/${dataset}"
+      && writable.type == "zfs"
+      && writable.options == "rw"
+      && lib.elem "netboot-zpool-import.service" diagnostic.requires
+      && lib.elem "netboot-zpool-import.service" diagnostic.after
+      && lib.elem "netboot-zpool-import.service" writable.requires
+      && lib.elem "netboot-zpool-import.service" writable.after
+      && lib.elem "sysroot.mount" diagnostic.before
+      && lib.elem "sysroot.mount" writable.before
+      && diagnostic.unitConfig.IgnoreOnIsolate
+      && writable.unitConfig.IgnoreOnIsolate
+    ) datasets;
+    assert cfg.fileSystems."/boot".device == esp.where;
+    assert cfg.fileSystems."/boot".fsType == "none";
+    assert lib.elem "ro" cfg.fileSystems."/boot".options;
+    assert lib.elem "bind" cfg.fileSystems."/boot".options;
+    assert esp.what == "/dev/disk/by-partlabel/kiwi-ESP";
+    assert esp.type == "vfat";
+    assert lib.elem "rw" (lib.splitString "," esp.options);
+    assert lib.elem "sysroot-boot.mount" esp.requiredBy;
+    assert lib.elem "sysroot-boot.mount" esp.before;
+    assert esp.unitConfig.IgnoreOnIsolate;
+    assert bootBind.what == esp.where;
+    assert bootBind.type == "none";
+    assert bootBind.options == "bind,ro";
+    assert lib.elem "run-ndh\\x2dnetrescue-datasets-boot.mount" bootBind.requires;
+    assert lib.elem "run-ndh\\x2dnetrescue-datasets-boot.mount" bootBind.after;
+    assert lib.elem "initrd-root-fs.target" bootBind.requiredBy;
+    assert lib.elem "initrd-root-fs.target" bootBind.before;
+    assert bootBind.unitConfig.IgnoreOnIsolate;
     pkgs.runCommand "netrescue-installed-store" { } ''
+      printf '%s\n' '01234567-89ab-cdef-0123-456789abcdef' > boot-id
+      zpool() {
+        if [[ "$*" != "import -N -f -o readonly=off tank" ]]; then
+          printf 'Unexpected rescue import arguments: %s\n' "$*" >&2
+          return 1
+        fi
+      }
+      zfs() {
+        printf '%s\n' "$@" > snapshot-args
+      }
+      ${lib.replaceStrings [ "/proc/sys/kernel/random/boot_id" ] [ "boot-id" ]
+        cfg.boot.initrd.systemd.services.netboot-zpool-import.script
+      }
+      cat > expected-snapshot-args <<'EOF'
+      snapshot
+      ${lib.concatMapStringsSep "\n" (
+        dataset:
+        lib.replaceStrings [ "%b" ] [ "0123456789abcdef0123456789abcdef" ]
+          (mountAt "/run/ndh-netrescue/lower-${dataset}").what
+      ) datasets}
+      EOF
+      diff -u expected-snapshot-args snapshot-args
       touch "$out"
     '';
   kiwi-initrd-ssh =
@@ -2561,6 +2634,12 @@ in
                 rescueCfg = self.nixosConfigurations.${entry.configurations.netrescue}.config;
                 importService = rescueCfg.boot.initrd.systemd.services.netboot-zpool-import;
                 datasetMounts = lib.filter (mount: mount.type == "zfs") rescueCfg.boot.initrd.systemd.mounts;
+                diagnosticMounts = lib.filter (
+                  mount: lib.hasPrefix "/run/ndh-netrescue/lower-" mount.where
+                ) datasetMounts;
+                maintenanceMounts = lib.filter (
+                  mount: lib.hasPrefix "/run/ndh-netrescue/datasets/" mount.where
+                ) datasetMounts;
                 kernelService = rescueCfg.boot.initrd.systemd.services.netboot-rescue-kernel;
                 initrdSources = map (path: toString path.source) (
                   lib.filter (
@@ -2588,11 +2667,16 @@ in
                 "/home"
               ]
               && lib.elem "ro" rescueCfg.fileSystems."/boot".options
-              && lib.length datasetMounts == 3
+              && lib.length datasetMounts == 6
+              && lib.length diagnosticMounts == 3
+              && lib.length maintenanceMounts == 3
+              && lib.all (
+                mount: mount.options == "ro" && lib.hasSuffix "@ndh-netrescue-%b" mount.what
+              ) diagnosticMounts
+              && lib.all (mount: mount.options == "rw" && !(lib.hasInfix "@" mount.what)) maintenanceMounts
               && lib.all (
                 mount:
-                mount.options == "ro"
-                && mount.unitConfig.IgnoreOnIsolate
+                mount.unitConfig.IgnoreOnIsolate
                 && lib.elem "netboot-zpool-import.service" mount.requires
                 && lib.elem "netboot-zpool-import.service" mount.after
                 && lib.elem "sysroot.mount" mount.requiredBy

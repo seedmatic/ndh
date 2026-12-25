@@ -4,7 +4,8 @@
 # writes the canonical netinstall-store-layers.nix stack into zvols); the installer
 # netboot instead stays in its tool-equipped initrd until installation completes.
 #
-# Boot the installed profile with temporary uppers: a rescue boot must not write to the pool.
+# Boot the installed profile with temporary uppers over snapshots; retain writable
+# dataset mounts for explicit maintenance without changing the rescue's lowers.
 {
   config,
   lib,
@@ -25,6 +26,9 @@ let
   poolDeviceUnit = "${utils.escapeSystemdPath poolDevice}.device";
 
   rescueRoot = "/run/ndh-netrescue";
+  datasetMountRoot = "${rescueRoot}/datasets";
+  snapshotPrefix = "ndh-netrescue-";
+  esp = diskLayout.disko.devices.disk.main.content.partitions.ESP;
   installedStoreMountPoint = "/nix/.ro-store.installed";
   installedUpper = "${rescueRoot}/lower-nix${lib.removePrefix "/nix" storeLayers.rwMountPoint}/upper";
   lowerdirs = [
@@ -94,9 +98,9 @@ in
     rescueKernel
   ];
 
-  # Import first; the read-only datasets and labeled EROFS zvols are mounted separately.
+  # Freeze mutable lowers before exposing the live datasets for maintenance.
   boot.initrd.systemd.services.netboot-zpool-import = {
-    description = "Import ${poolName} for the EROFS store zvols";
+    description = "Import ${poolName} and snapshot the installed rescue datasets";
     wantedBy = [ "initrd.target" ];
     # Wait on the physical partition, not on zvols created by this import.
     requires = [ poolDeviceUnit ];
@@ -116,13 +120,19 @@ in
       RemainAfterExit = true;
     };
     script = ''
-      zpool import -N -f -o readonly=on ${poolName}
+      zpool import -N -f -o readonly=off ${poolName}
+      bootId=$(< /proc/sys/kernel/random/boot_id)
+      snapshot="${snapshotPrefix}''${bootId//-/}"
+      zfs snapshot ${
+        lib.concatMapStringsSep " " (dataset: ''"${poolName}/${dataset}@$snapshot"'') datasets
+      }
+      printf 'netrescue: diagnostic snapshot %s\n' "$snapshot"
     '';
   };
 
   boot.initrd.systemd.mounts =
     map (dataset: {
-      what = "${poolName}/${dataset}";
+      what = "${poolName}/${dataset}@${snapshotPrefix}%b";
       where = "${rescueRoot}/lower-${dataset}";
       type = "zfs";
       options = "ro";
@@ -135,7 +145,48 @@ in
         IgnoreOnIsolate = true;
       };
     }) datasets
+    ++ map (dataset: {
+      what = "${poolName}/${dataset}";
+      where = "${datasetMountRoot}/${dataset}";
+      type = "zfs";
+      options = "rw";
+      requires = [ "netboot-zpool-import.service" ];
+      after = [ "netboot-zpool-import.service" ];
+      requiredBy = [ "sysroot.mount" ];
+      before = [ "sysroot.mount" ];
+      unitConfig = {
+        DefaultDependencies = false;
+        IgnoreOnIsolate = true;
+      };
+    }) datasets
     ++ [
+      {
+        what = "/dev/disk/by-partlabel/${esp.label}";
+        where = "${datasetMountRoot}/boot";
+        type = esp.content.format;
+        options = lib.concatStringsSep "," (esp.content.mountOptions ++ [ "rw" ]);
+        requiredBy = [ "sysroot-boot.mount" ];
+        before = [ "sysroot-boot.mount" ];
+        unitConfig = {
+          DefaultDependencies = false;
+          IgnoreOnIsolate = true;
+        };
+      }
+      {
+        # This bind must use the initrd's /run, not a source beneath /sysroot.
+        what = "${datasetMountRoot}/boot";
+        where = "/sysroot/boot";
+        type = "none";
+        options = "bind,ro";
+        requires = [ "${utils.escapeSystemdPath "${datasetMountRoot}/boot"}.mount" ];
+        after = [ "${utils.escapeSystemdPath "${datasetMountRoot}/boot"}.mount" ];
+        requiredBy = [ "initrd-root-fs.target" ];
+        before = [ "initrd-root-fs.target" ];
+        unitConfig = {
+          DefaultDependencies = false;
+          IgnoreOnIsolate = true;
+        };
+      }
       {
         what = installedUpper;
         where = "/sysroot${installedStoreMountPoint}";
@@ -219,7 +270,7 @@ in
   };
 
   # The whole attrset is forced: netboot.nix declares /nix/.ro-store (the squashfs) and an attribute
-  # cannot be removed otherwise. Installed datasets are read-only lowers, not writable mounts.
+  # cannot be removed otherwise. Diagnostic lowers are immutable dataset snapshots.
   fileSystems = lib.mkForce (
     (lib.listToAttrs (
       map (layer: {
@@ -237,9 +288,10 @@ in
       "/nix" = rescueOverlay "nix";
       "/home" = rescueOverlay "home";
       "/boot" = {
-        device = "/dev/disk/by-partlabel/${diskLayout.disko.devices.disk.main.content.partitions.ESP.label}";
-        fsType = diskLayout.disko.devices.disk.main.content.partitions.ESP.content.format;
-        options = diskLayout.disko.devices.disk.main.content.partitions.ESP.content.mountOptions ++ [
+        device = "${datasetMountRoot}/boot";
+        fsType = "none";
+        options = [
+          "bind"
           "ro"
         ];
         neededForBoot = true;
