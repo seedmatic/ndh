@@ -1,5 +1,5 @@
-# Rescue netboot whose /nix/store comes from the EROFS layers already sitting in
-# zvols of the installed `tank` pool, instead of the squashfs netboot.nix appends
+# Rescue netboot whose /nix/store comes from the installed writable upper and EROFS
+# zvols of the `tank` pool, instead of the squashfs netboot.nix appends
 # to the initrd. Only valid on a machine whose pool exists (netinstall-image.nix
 # writes the canonical netinstall-store-layers.nix stack into zvols); the installer
 # netboot instead stays in its tool-equipped initrd until installation completes.
@@ -24,8 +24,13 @@ let
   poolDevice = "/dev/disk/by-partlabel/${diskLayout.disko.devices.disk.main.content.partitions.zfs.label}";
   poolDeviceUnit = "${utils.escapeSystemdPath poolDevice}.device";
 
-  lowerdirs = lib.reverseList (map (layer: layer.roMountPoint) storeLayers.layers);
   rescueRoot = "/run/ndh-netrescue";
+  installedStoreMountPoint = "/nix/.ro-store.installed";
+  installedUpper = "${rescueRoot}/lower-nix${lib.removePrefix "/nix" storeLayers.rwMountPoint}/upper";
+  lowerdirs = [
+    installedStoreMountPoint
+  ]
+  ++ lib.reverseList (map (layer: layer.roMountPoint) storeLayers.layers);
   datasets = [
     "root"
     "nix"
@@ -131,6 +136,26 @@ in
       };
     }) datasets
     ++ [
+      {
+        what = installedUpper;
+        where = "/sysroot${installedStoreMountPoint}";
+        type = "none";
+        options = "bind,ro";
+        requires = [
+          "${utils.escapeSystemdPath "${rescueRoot}/lower-nix"}.mount"
+          "sysroot-nix.mount"
+        ];
+        after = [
+          "${utils.escapeSystemdPath "${rescueRoot}/lower-nix"}.mount"
+          "sysroot-nix.mount"
+        ];
+        requiredBy = [ "sysroot-nix-store.mount" ];
+        before = [ "sysroot-nix-store.mount" ];
+        unitConfig = {
+          DefaultDependencies = false;
+          IgnoreOnIsolate = true;
+        };
+      }
       {
         what = "tmpfs";
         where = "${rescueRoot}/rw";

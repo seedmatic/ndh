@@ -2403,6 +2403,33 @@ in
         python3 ${../modules/nixos/netrescue.d}/test_find_system.py
         touch "$out"
       '';
+  netrescue-installed-store =
+    let
+      cfg = self.nixosConfigurations.kiwi-netrescue.config;
+      layers = import ../modules/nixos/netinstall-store-layers.nix;
+      installedStore = "/nix/.ro-store.installed";
+      bind =
+        lib.findFirst (mount: mount.where == "/sysroot${installedStore}")
+          (throw "netrescue-installed-store: missing read-only installed upper mount")
+          cfg.boot.initrd.systemd.mounts;
+      lowers = [ installedStore ] ++ lib.reverseList (map (layer: layer.roMountPoint) layers.layers);
+      lowerOption = "lowerdir=" + lib.concatStringsSep ":" (map (path: "/sysroot${path}") lowers);
+    in
+    assert cfg.fileSystems.${layers.storeMountPoint}.overlay.lowerdir == lowers;
+    assert lib.elem lowerOption cfg.fileSystems.${layers.storeMountPoint}.options;
+    assert
+      bind.what == "/run/ndh-netrescue/lower-nix${lib.removePrefix "/nix" layers.rwMountPoint}/upper";
+    assert lib.elem "ro" (lib.splitString "," bind.options);
+    assert lib.elem "bind" (lib.splitString "," bind.options);
+    assert lib.elem "sysroot-nix.mount" bind.requires;
+    assert lib.elem "sysroot-nix.mount" bind.after;
+    assert lib.elem "sysroot-nix-store.mount" bind.before;
+    assert bind.unitConfig.IgnoreOnIsolate;
+    assert cfg.fileSystems.${layers.rwMountPoint}.fsType == "tmpfs";
+    assert lib.hasInfix "-o readonly=on" cfg.boot.initrd.systemd.services.netboot-zpool-import.script;
+    pkgs.runCommand "netrescue-installed-store" { } ''
+      touch "$out"
+    '';
   kiwi-initrd-ssh =
     let
       hasEphemeralSsh =
