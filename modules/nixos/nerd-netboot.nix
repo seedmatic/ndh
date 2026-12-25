@@ -50,6 +50,7 @@
       gawk
       findutils
       util-linux
+      procps
       parted
       gptfdisk
       dosfstools
