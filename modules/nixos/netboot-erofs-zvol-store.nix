@@ -4,22 +4,50 @@
 # writes the canonical netinstall-store-layers.nix stack into zvols); the installer
 # netboot instead stays in its tool-equipped initrd until installation completes.
 #
-# The upper stays netboot.nix's tmpfs: a rescue boot must not write to the pool.
+# Boot the installed profile with temporary uppers: a rescue boot must not write to the pool.
 {
   config,
   lib,
   pkgs,
   utils,
+  ndhStoreApi,
+  netrescueEspLabel,
   ...
 }:
 let
   storeLayers = import ./netinstall-store-layers.nix;
   poolName = "tank";
-  diskLayout = import ./netinstall-disko.nix { inherit lib poolName; };
+  diskLayout = import ./netinstall-disko.nix {
+    inherit lib poolName;
+    espLabel = netrescueEspLabel;
+  };
   poolDevice = "/dev/disk/by-partlabel/${diskLayout.disko.devices.disk.main.content.partitions.zfs.label}";
   poolDeviceUnit = "${utils.escapeSystemdPath poolDevice}.device";
 
   lowerdirs = lib.reverseList (map (layer: layer.roMountPoint) storeLayers.layers);
+  rescueRoot = "/run/ndh-netrescue";
+  datasets = [
+    "root"
+    "nix"
+    "home"
+  ];
+  scratchUnit = "${utils.escapeSystemdPath "${rescueRoot}/rw"}.mount";
+  rescueOverlay = dataset: {
+    device = "overlay";
+    fsType = "overlay";
+    # These paths belong to the initrd's /run, subsequently propagated into /sysroot/run.
+    options = [
+      "lowerdir=${rescueRoot}/lower-${dataset}"
+      "upperdir=${rescueRoot}/rw/${dataset}/upper"
+      "workdir=${rescueRoot}/rw/${dataset}/work"
+    ];
+    neededForBoot = true;
+  };
+  findInstalledSystem = ndhStoreApi.installScript {
+    name = "netrescue-find-system";
+    source = ./netrescue.d/find-system.sh;
+    mode = "0555";
+  };
 in
 {
   boot.initrd.supportedFilesystems = {
@@ -38,7 +66,7 @@ in
     "zfs"
   ];
 
-  # Import the pool without mounting datasets: only the zvol device nodes are needed, found by erofs label.
+  # Import first; the read-only datasets and labeled EROFS zvols are mounted separately.
   boot.initrd.systemd.services.netboot-zpool-import = {
     description = "Import ${poolName} for the EROFS store zvols";
     wantedBy = [ "initrd.target" ];
@@ -50,7 +78,11 @@ in
       "systemd-udev-settle.service"
       poolDeviceUnit
     ];
-    unitConfig.DefaultDependencies = false;
+    unitConfig = {
+      DefaultDependencies = false;
+      # The lower mounts require this service even while initrd cleanup isolates switch-root.
+      IgnoreOnIsolate = true;
+    };
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
@@ -60,8 +92,66 @@ in
     '';
   };
 
+  boot.initrd.systemd.mounts =
+    map (dataset: {
+      what = "${poolName}/${dataset}";
+      where = "${rescueRoot}/lower-${dataset}";
+      type = "zfs";
+      options = "ro";
+      requires = [ "netboot-zpool-import.service" ];
+      after = [ "netboot-zpool-import.service" ];
+      requiredBy = [ "sysroot.mount" ];
+      before = [ "sysroot.mount" ];
+      unitConfig = {
+        DefaultDependencies = false;
+        IgnoreOnIsolate = true;
+      };
+    }) datasets
+    ++ [
+      {
+        what = "tmpfs";
+        where = "${rescueRoot}/rw";
+        type = "tmpfs";
+        options = "mode=0700";
+        requiredBy = [ "sysroot.mount" ];
+        before = [ "sysroot.mount" ];
+        unitConfig = {
+          DefaultDependencies = false;
+          IgnoreOnIsolate = true;
+        };
+      }
+    ];
+
+  boot.initrd.systemd.services.netboot-root-overlays = {
+    description = "Prepare temporary uppers for the installed rescue system";
+    requires = [ scratchUnit ];
+    after = [ scratchUnit ];
+    requiredBy = [ "sysroot.mount" ];
+    before = [ "sysroot.mount" ];
+    unitConfig.DefaultDependencies = false;
+    serviceConfig.Type = "oneshot";
+    script = lib.concatMapStringsSep "\n" (dataset: ''
+      mkdir -p ${rescueRoot}/rw/${dataset}/upper ${rescueRoot}/rw/${dataset}/work
+    '') datasets;
+  };
+
+  boot.initrd.systemd.services.initrd-find-nixos-closure = {
+    unitConfig.RequiresMountsFor = lib.mkForce [
+      "/sysroot/nix/store"
+      "/sysroot/nix/var/nix/profiles"
+    ];
+    path = [
+      config.boot.initrd.systemd.package.util-linux
+      config.system.nixos-init.package
+      pkgs.coreutils
+    ];
+    script = lib.mkForce ''
+      source ${findInstalledSystem}
+    '';
+  };
+
   # The whole attrset is forced: netboot.nix declares /nix/.ro-store (the squashfs) and an attribute
-  # cannot be removed otherwise. Its tmpfs / and rw-store are restated here.
+  # cannot be removed otherwise. Installed datasets are read-only lowers, not writable mounts.
   fileSystems = lib.mkForce (
     (lib.listToAttrs (
       map (layer: {
@@ -75,9 +165,16 @@ in
       }) storeLayers.layers
     ))
     // {
-      "/" = {
-        fsType = "tmpfs";
-        options = [ "mode=0755" ];
+      "/" = rescueOverlay "root";
+      "/nix" = rescueOverlay "nix";
+      "/home" = rescueOverlay "home";
+      "/boot" = {
+        device = "/dev/disk/by-partlabel/${diskLayout.disko.devices.disk.main.content.partitions.ESP.label}";
+        fsType = diskLayout.disko.devices.disk.main.content.partitions.ESP.content.format;
+        options = diskLayout.disko.devices.disk.main.content.partitions.ESP.content.mountOptions ++ [
+          "ro"
+        ];
+        neededForBoot = true;
       };
       ${storeLayers.rwMountPoint} = {
         fsType = "tmpfs";

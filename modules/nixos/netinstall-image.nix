@@ -1,6 +1,6 @@
 # Shared netinstall artifacts and disk-image materialization for EROFS/ZFS hosts.
 #
-# NixOS and iMac closures are shared; the host delta includes its rescue closure.
+# NixOS and iMac closures are shared; the host delta contains the installed system.
 {
   lib,
   hostPkgs,
@@ -9,8 +9,6 @@
   guestSystem,
   nixosSystemPath,
   imacSystemPath,
-  # The target rescue configuration belongs in its host layer.
-  netbootSystemPath,
   # Path to nix-bash-trampoline.sh, forwarded to the erofs packer.
   nixBashTrampoline,
   # External image callers supply a distinct pool and ESP label.
@@ -58,7 +56,6 @@ let
   hostClosureInfo = hostPkgs.closureInfo {
     rootPaths = [
       installSystemPath
-      netbootSystemPath
       installationTools
     ];
   };
@@ -69,7 +66,6 @@ let
     rootPaths = [
       nixosSystemPath
       imacSystemPath
-      netbootSystemPath
       installSystemPath
       installationTools
     ];
