@@ -20,7 +20,7 @@ usage: qemu-host <machine> <mode> [--disk FILE|/dev/diskN] [--headless]
                               the kernel's netconsole stream lands in the rescue generation's log for it
   --disk      internal disk (default: a sparse raw image in the machine's state dir, created on first run)
   --headless  no window (serial and monitor stay on their sockets)
-Runs only on the rescue generation of this darwin host: ndh-switch --rescue <host> <rev>.
+Runs only on the rescue generation of this darwin host: ndh-switch --netrescue|--netinstall <host> <rev>.
 EOF
   exit 2
 }
@@ -64,7 +64,7 @@ while (($#)); do
   esac
 done
 
-[[ -r $marker ]] || die "this host is not on its rescue generation ($marker missing): ndh-switch --rescue <host> <rev>"
+[[ -r $marker ]] || die "this host is not on its rescue generation ($marker missing): ndh-switch --netrescue|--netinstall <host> <rev>"
 
 profile() { yq -r ".\"$machine\".$1" "$profiles"; }
 

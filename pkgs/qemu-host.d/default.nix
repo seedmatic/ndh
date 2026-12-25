@@ -1,6 +1,6 @@
 # Operator-side emulator of the fleet's Intel iMacs (`nix run .#qemu-host -- <host> <mode>`), darwin only.
 # The machines are the hosts with a hosts/<name>/imac.nix; their facts are baked in as
-# profiles.json. The tool runs only on the rescue generation of the darwin host (`ndh-switch --rescue`),
+# profiles.json. The tool runs only on the rescue generation of the darwin host (`ndh-switch --netrescue|--netinstall`),
 # whose marker /etc/ndh/rescue-mode.json (modules/darwin/rescue-mode.nix) gives the link to emulate.
 {
   pkgs,

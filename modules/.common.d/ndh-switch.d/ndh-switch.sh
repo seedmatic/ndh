@@ -14,7 +14,7 @@ set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/ndh-switch"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/ndh-switch/ndh.git"
-machine="" rev="" dry=0 rescue=0
+machine="" rev="" dry=0 variant=""
 
 log() { # $1 = outcome
   mkdir -p "$state"
@@ -29,12 +29,12 @@ refuse() {
 }
 
 usage() {
-  echo "usage: ndh-switch [--dry-run] [--rescue] <machine> <rev>   (machines: $(yq -r '[.[].name] | join(" ")' "$machines"))" >&2
+  echo "usage: ndh-switch [--dry-run] [--netrescue|--netinstall] <machine> <rev>   (machines: $(yq -r '[.[].name] | join(" ")' "$machines"))" >&2
   exit 2
 }
 
-while [[ ${1:-} == --dry-run || ${1:-} == --rescue ]]; do
-  [[ $1 == --dry-run ]] && dry=1 || rescue=1
+while [[ ${1:-} == --dry-run || ${1:-} == --netrescue || ${1:-} == --netinstall ]]; do
+  [[ $1 == --dry-run ]] && dry=1 || variant=${1#--}
   shift
 done
 (($# == 2)) || usage
@@ -61,11 +61,11 @@ done
 
 flake="github:seedmatic/ndh/$rev"
 kind=$(yq -r .kind <<<"$entry")
-# Rescue mode is a variant generation (flake output <machine>-rescue) of a darwin host; the next plain switch, or a
-# return to an earlier generation, drops it.
-((!rescue)) || [[ $kind == darwin ]] || refuse "--rescue is for darwin hosts, not $machine ($kind)"
+# netrescue / netinstall are variant generations (flake outputs <machine>-netrescue, <machine>-netinstall) of a darwin
+# host; the next plain switch, or a return to an earlier generation, drops them.
+[[ -z $variant ]] || [[ $kind == darwin ]] || refuse "--$variant is for darwin hosts, not $machine ($kind)"
 target=$machine
-((!rescue)) || target=$machine-rescue
+[[ -z $variant ]] || target=$machine-$variant
 ssh_name=$(yq -r .ssh <<<"$entry")
 mapfile -t ssh_opts < <(yq -r '.ssh_opts[]' <<<"$entry")
 
