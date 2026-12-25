@@ -166,7 +166,6 @@
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4toLpOEFkjFTRTXMA8v6WuagNmdKly3jttU/zRjkp1 nix-store@mammoth-skate"
       ];
-      users.users.root.initialPassword = config.networking.hostName;
       # Debug: unlock root for rescue shell (sulogin) in emergency mode.
       # TODO: remove for production (use hashedPassword or SSH keys only).
       users.users.root.password = "kiwi";

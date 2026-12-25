@@ -46,7 +46,8 @@ These are ordinary flake configurations composed with NixOS/nix-darwin modules, 
 language feature. The *server* and the *target* have separate configurations:
 
 * `darwinConfigurations.<server>-netrescue-<target>` serves the target's rescue UKI.
-* `darwinConfigurations.<server>-netinstall-<target>` serves its self-contained installer UKI.
+* `darwinConfigurations.<server>-netinstall-<target>` builds the exact install bundle and serves its
+  self-contained installer UKI. Bundle build failures prevent activation.
 * `nixosConfigurations.<target>-netrescue` uses the target's installed store layers. It requires an
   existing disk layout; Kiwi imports its `tank` pool read-only and uses a temporary writable overlay.
 * `nixosConfigurations.<target>-netinstall` embeds the store and can boot before a disk is installed.
@@ -78,6 +79,12 @@ The selected target supplies the UKI, MAC filter, DHCP reservation and netconsol
 uses an isolated private link; do not activate two servers on the same physical netboot segment.
 This does not make arbitrary fleet machines netboot-capable: another target still needs its own
 working boot profile and, for `netrescue`, compatible installed store layers.
+
+For netinstall, the marker also records `install.bundle` and `install.system`.
+`/etc/ndh/netinstall-bundle` points to that generation's immutable bundle on Darwin.
+The guest's `/etc/ndh/netinstall-system` pins the same installed system path; the installer refuses
+other versions before formatting. The EROFS images stay on the Darwin host, not in the guest's initrd.
+Netrescue and plain host generations do not depend on an install bundle.
 
 == Shared iMac Modules
 
@@ -264,12 +271,15 @@ The target system is the normal `kiwi` configuration, with pool `tank` and ESP l
 SOPS identity provisioning is not part of this step and still needs addressing before relying on
 the installed system's secrets.
 
-Build the bundle on Darwin using the configured Linux builder:
+Activate the target's netinstall generation to build and pin the bundle using the configured Linux
+builder. Then use the active bundle, not an arbitrary `result` from another revision:
 
 [source,shell]
 ----
-nix build .#packages.aarch64-linux.kiwi-install-bundle --out-link result-kiwi-install
-# Alternatively, use packages.x86_64-linux.kiwi-install-bundle with an x86_64 builder.
+ndh-switch --netinstall --netboot-target kiwi nikopol <full-pushed-merged-sha>
+bundle=$(realpath /etc/ndh/netinstall-bundle)
+# Optional standalone build; it does not activate a matching netinstall UKI.
+# nix build .#packages.aarch64-linux.kiwi-install-bundle --out-link result-kiwi-install
 ----
 
 First boot the guest using the activated `netinstall` server generation. Wait for stage 2 and
@@ -283,9 +293,9 @@ Transfer only the small installation metadata, then stream the EROFS archive dir
 [source,shell]
 ----
 set -o pipefail
-bundle=$(realpath ./result-kiwi-install)
+bundle=$(realpath /etc/ndh/netinstall-bundle)
 target=root@rescue.kiwi
-tar -cf - -C "$bundle" install.sh receive.sh finalize.sh format.sh manifest.env layers.tsv registration |
+tar -cf - -C "$bundle" install.sh receive.sh finalize.sh format.sh manifest.env layers.tsv registration system-path |
   ssh "$target" 'install -d -m 0700 /run/kiwi-install && tar -xf - -C /run/kiwi-install'
 
 # DESTRUCTIVE: erases /dev/sda. Confirm this is the guest's intended internal disk first.
@@ -298,7 +308,8 @@ address and the operator authentication key. Do not disable host-key verificatio
 The host-side `-h` follows the bundle's image symlinks. Guest GNU tar passes each member to
 `receive.sh` on stdin, without creating a multi-gigabyte file in the guest's tmpfs.
 
-The installer refuses stage 1, a missing confirmation, a non-disk target, mounted target filesystems,
+The installer refuses stage 1, an unpinned guest or mismatched system version, a missing confirmation,
+a non-disk target, mounted target filesystems,
 an occupied `/mnt`, imported zpools or oversized layer metadata before formatting.
 It then formats the disk, writes and verifies all three layers, mounts the target overlay, registers
 the union in the target Nix database and runs `nixos-install --system` without network substitution.

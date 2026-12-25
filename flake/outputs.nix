@@ -1621,7 +1621,15 @@ rec {
                         clientIp = link.client.ip;
                       };
                     }
-                  ];
+                  ]
+                  ++ nixpkgs.lib.optional (variant == "netinstall" && target ? install) {
+                    # Pin identity without pulling the installed closure into the RAM-backed store.
+                    environment.etc."ndh/netinstall-system".text =
+                      builtins.unsafeDiscardStringContext (
+                        toString self.nixosConfigurations.${target.install.configuration}.config.system.build.toplevel
+                      )
+                      + "\n";
+                  };
                 }
               )
             ) netbootVariants

@@ -94,6 +94,38 @@ class InstallTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"--confirm must repeat", result.stderr)
 
+    def check_install_version(self, expected_system):
+        for name in ["manifest.env", "format.sh", "finalize.sh", "registration"]:
+            (self.root / name).write_text("fixture\n")
+        (self.root / "system-path").write_text("/nix/store/current-system\n")
+        if expected_system is not None:
+            (self.root / "expected-system").write_text(expected_system + "\n")
+        # Stop before privileged operations; exercise the real version preflight.
+        script = (SCRIPTS / "install.sh").read_text().replace(
+            "netinstall_system=/etc/ndh/netinstall-system",
+            f'netinstall_system="{self.root / "expected-system"}"',
+        ).replace('[[ $EUID == 0 ]] || die "run as root"', "exit 0")
+        installer = self.root / "install.sh"
+        installer.write_text(script)
+        return subprocess.run(
+            ["bash", str(installer), "--disk", "/dev/sda", "--confirm", "/dev/sda"],
+            capture_output=True,
+        )
+
+    def test_matching_install_version_passes_preflight(self):
+        result = self.check_install_version("/nix/store/current-system")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+
+    def test_wrong_install_version_is_refused(self):
+        result = self.check_install_version("/nix/store/another-system")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"does not match this netinstall", result.stderr)
+
+    def test_unpinned_guest_is_refused(self):
+        result = self.check_install_version(None)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"not a version-pinned netinstall", result.stderr)
+
     def test_other_layer_names_use_the_same_receiver(self):
         manifest = self.root / "layers.tsv"
         manifest.write_text(manifest.read_text().replace("nixos\t", "other-host\t"))

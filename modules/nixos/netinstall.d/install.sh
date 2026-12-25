@@ -14,15 +14,21 @@ fi
 [[ $# == 4 && $1 == --disk && $3 == --confirm ]] ||
   die "usage: install.sh --disk DEVICE --confirm DEVICE < layers.tar"
 [[ $2 == "$4" ]] || die "--confirm must repeat the disk path exactly"
-[[ $EUID == 0 ]] || die "run as root"
 [[ ! -e /etc/initrd-release ]] || die "wait for stage 2 of netinstall"
-exec 9>/run/ndh-netinstall.lock
-flock -n 9 || die "another installation is running"
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-for file in manifest.env layers.tsv format.sh receive.sh finalize.sh registration; do
+for file in manifest.env layers.tsv format.sh receive.sh finalize.sh registration system-path; do
   [[ -s $script_dir/$file ]] || die "missing bundle metadata: $file"
 done
+netinstall_system=/etc/ndh/netinstall-system
+[[ -s $netinstall_system ]] || die "this guest is not a version-pinned netinstall; boot the matching netinstall UKI"
+expected_system=$(cat "$netinstall_system")
+bundled_system=$(cat "$script_dir/system-path")
+[[ -n $expected_system && $bundled_system == "$expected_system" ]] ||
+  die "bundle system $bundled_system does not match this netinstall's $expected_system"
+[[ $EUID == 0 ]] || die "run as root"
+exec 9>/run/ndh-netinstall.lock
+flock -n 9 || die "another installation is running"
 # shellcheck source=/dev/null
 source "$script_dir/manifest.env"
 : "${expected_disk:?manifest is missing expected_disk}"
