@@ -159,6 +159,15 @@ An external bringup image uses pool `kiwi` by default, not the `tank` expected b
 
 == Stage-1 SSH on Kiwi
 
+Both variants include the same bootstrap tools through `boot.initrd.systemd.initrdBin` in
+`nerd-netboot.nix`. The emergency shell and initrd SSH use `/bin:/sbin`, not
+`/run/current-system/sw/bin`: the latter belongs to the stage-2 system and is absent in stage 1.
+GNU tar, grep, sed, awk, find, util-linux (including lsblk, blkid and blockdev), parted, sgdisk,
+the FAT formatting tools and zvol_wait are available without mounting the installed EROFS store.
+This is the bootstrap toolset, not the full installed system profile; Nix remains outside the initrd.
+Do not point `/run/current-system` at `/sysroot` to expose the installed tools: their absolute store
+dependencies do not become accessible in the initrd merely by adding a profile to PATH.
+
 Both Kiwi netboot variants authorize the operator's public key from the root authorized keys
 in the initrd. Before starting `sshd`, stage 1 generates an ephemeral Ed25519 host key in
 `/run/netboot-ssh`, with a private runtime directory. It survives daemon restarts but not a reboot.

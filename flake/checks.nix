@@ -2443,6 +2443,19 @@ in
                     self.nixosConfigurations.${entry.configurations.netrescue}.config.boot.initrd.availableKernelModules
                 )
                 self.nixosConfigurations.${entry.configurations.netinstall}.config.boot.initrd.availableKernelModules
+            &&
+              lib.all
+                (
+                  tool:
+                  lib.elem tool (
+                    map lib.getName
+                      self.nixosConfigurations.${entry.configurations.netrescue}.config.boot.initrd.systemd.initrdBin
+                  )
+                )
+                (
+                  map lib.getName
+                    self.nixosConfigurations.${entry.configurations.netinstall}.config.boot.initrd.systemd.initrdBin
+                )
         );
       fixtureBase = builtins.head (builtins.attrNames self.netbootTargets);
       fixtureBundle = pkgs.runCommand "fixture-install-bundle" {
