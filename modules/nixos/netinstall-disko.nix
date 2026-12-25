@@ -1,4 +1,4 @@
-# Shared netinstall disk layout: ESP, root/home/nix datasets and two EROFS zvols.
+# Shared netinstall disk layout: ESP, root/home/nix datasets and shared EROFS zvols.
 {
   lib,
   disk ? "/dev/sda",
@@ -84,6 +84,8 @@ in
             value = {
               type = "zfs_volume";
               size = toString layer.sizeBytes;
+              # Read-only EROFS layers must not reserve unused capacity needed by the writable store.
+              extraArgs = [ "-s" ];
             };
           }) storeLayers.layers
         );
