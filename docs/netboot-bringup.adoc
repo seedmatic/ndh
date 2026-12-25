@@ -172,6 +172,8 @@ Both variants include the same bootstrap tools through `boot.initrd.systemd.init
 GNU tar, grep, sed, awk, find, util-linux (including lsblk, blkid and blockdev),
 procps (including ps and top), parted, sgdisk,
 the FAT formatting tools and zvol_wait are available without mounting the installed EROFS store.
+Both initrds also include the VFAT kernel driver and its default NLS modules for mounting the ESP;
+having mkfs.vfat alone does not provide kernel filesystem support.
 This is the bootstrap toolset, not the full installed system profile; Nix remains outside the initrd.
 Do not point `/run/current-system` at `/sysroot` to expose the installed tools: their absolute store
 dependencies do not become accessible in the initrd merely by adding a profile to PATH.
@@ -346,6 +348,9 @@ an occupied `/mnt`, imported zpools or oversized layer metadata before formattin
 It then formats the disk, writes and verifies all three layers, mounts the target overlay, registers
 the union in the target Nix database and runs `nixos-install --system` without network substitution.
 Missing, duplicate, unexpected or incorrectly sized layers and checksum failures abort finalization.
+ZFS and VFAT module loading is checked before formatting, rather than discovering a missing ESP
+driver after transferring the layers. On failure, do not rerun install.sh or reformat the disk:
+preserve the pool, mounted datasets and completion markers before attempting finalization again.
 It does not reboot automatically. Inspect `/mnt/boot` and the installed system profile before rebooting.
 After an error, inspect the pool and mounts rather than retrying blindly: formatting is not reversible.
 

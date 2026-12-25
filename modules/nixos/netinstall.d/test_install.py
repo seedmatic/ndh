@@ -136,6 +136,45 @@ class InstallTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"not a version-pinned netinstall", result.stderr)
 
+    def test_missing_vfat_driver_aborts_before_formatting(self):
+        (self.root / "state").rmdir()
+        for name in ["receive.sh", "finalize.sh", "registration"]:
+            (self.root / name).write_text("fixture\n")
+        (self.root / "manifest.env").write_text(f"expected_disk={self.volume.resolve()}\n")
+        (self.root / "system-path").write_text("/nix/store/current-system\n")
+        (self.root / "expected-system").write_text("/nix/store/current-system\n")
+        (self.root / "format.sh").write_text(
+            f'touch "{self.root / "formatted"}"\nexit 1\n'
+        )
+        for name, body in {
+            "flock": "exit 0",
+            "mountpoint": "exit 1",
+            "lsblk": 'if [[ $1 == -dn ]]; then echo disk; fi',
+            "zpool": "exit 0",
+            "modprobe": 'if [[ $1 == vfat ]]; then echo "vfat unavailable" >&2; exit 1; fi',
+        }.items():
+            tool = self.root / "bin" / name
+            tool.write_text("#!/usr/bin/env bash\n" + body + "\n")
+            tool.chmod(0o755)
+        script = (SCRIPTS / "install.sh").read_text().replace(
+            "netinstall_system=/etc/ndh/netinstall-system",
+            f'netinstall_system="{self.root / "expected-system"}"',
+        ).replace(
+            '[[ $EUID == 0 ]] || die "run as root"', "true"
+        ).replace(
+            "/run/ndh-netinstall.lock", str(self.root / "install.lock")
+        ).replace("[[ -b $disk ]]", "[[ -f $disk ]]")
+        installer = self.root / "install.sh"
+        installer.write_text(script)
+        result = subprocess.run(
+            ["bash", str(installer), "--disk", str(self.volume),
+             "--confirm", str(self.volume)],
+            env=self.env, capture_output=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"vfat unavailable", result.stderr)
+        self.assertFalse((self.root / "formatted").exists())
+
     def finalize(self, stage1):
         tools = self.root / "bin"
         for command in ["bash", "cat"]:
