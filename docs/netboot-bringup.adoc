@@ -23,12 +23,12 @@ This document describes the current code, not an end-to-end installation already
 |The `netboot-server-variants` flake check passes; no target-less server aliases remain.
 
 |Kiwi netrescue
-|Initrd without the appended squashfs; read-only `tank` import and two EROFS lower layers.
+|Initrd without the appended squashfs; read-only `tank` import and three EROFS lower layers.
 |Nix evaluation passes. Device labels, mount ordering and store closure availability still need a boot test.
 
 |Kiwi netinstall
-|Self-contained netboot image with the stock squashfs and `disko` available.
-|No automatic partitioning, persistent key provisioning or host installation is implemented.
+|Self-contained netboot image with the stock squashfs and `disko`; a separate streamed installation bundle.
+|Installation is explicitly invoked over SSH, not started at boot. Persistent identity provisioning and an end-to-end install remain unvalidated.
 
 |Stage-1 SSH
 |Operator public key and ephemeral host-key generation before `sshd`, in both Kiwi variants.
@@ -79,6 +79,27 @@ uses an isolated private link; do not activate two servers on the same physical 
 This does not make arbitrary fleet machines netboot-capable: another target still needs its own
 working boot profile and, for `netrescue`, compatible installed store layers.
 
+== Shared iMac Modules
+
+Kiwi is the first netinstall target, not a separate installer implementation.
+All targets of this type share `netinstall-disko.nix` (ESP, ZFS datasets and zvols),
+`netinstall-store-layers.nix` (the EROFS stack), `netinstall-image.nix` (packing, bundles and VM
+materialization), and `netinstall.d/` (guest streaming and finalization).
+`imac.nix` and `imac-hardware.nix` carry the shared installed configuration.
+The existing Kiwi modules remain compatibility wrappers around these common modules.
+
+The stack is *nixos → iMac → host → upper*:
+
+* `nixos-base` supplies the architecture's generic NixOS netboot closure.
+* `imac-base` supplies shared hardware, desktop and services; its layer excludes the NixOS base closure.
+* The host layer supplies the installed host and its target-specific netrescue closure, excluding
+  both shared bases. Hostname, ZFS host ID and network placement remain host-specific.
+* The upper is writable: tmpfs during netrescue, ZFS-backed in the installed system.
+
+Targets register their installed configuration through `install.configuration` in
+`flake/netboot-targets.nix`. `<target>-install-bundle` packages are generated from that registry;
+adding a target does not require another copy of the installer or disk layout.
+
 == Store layout: rescue versus install
 
 `modules/nixos/nerd-netboot.nix` imports nixpkgs' `netboot-minimal.nix`. Both variants explicitly set
@@ -95,22 +116,24 @@ the initial ramdisk, without the appended squashfs. It imports `tank` with
 [cols="2,2,3"]
 |===
 |Zvol |EROFS label |Read-only mount
-|`tank/nix-store-min` |`nix-minimal` |`/nix/.ro-store.minimal`
+|`tank/nix-store-nixos` |`nix-nixos` |`/nix/.ro-store.nixos`
+|`tank/nix-store-imac` |`nix-imac` |`/nix/.ro-store.imac`
 |`tank/nix-store-host` |`nix-host` |`/nix/.ro-store.host`
 |===
 
 The overlay at `/nix/store` uses
-`lowerdir=/nix/.ro-store.host:/nix/.ro-store.minimal`: the host layer has precedence.
+`lowerdir=/nix/.ro-store.host:/nix/.ro-store.imac:/nix/.ro-store.nixos`: the host layer has precedence.
 Its upper and work directories are `/nix/.rw-store/store` and `/nix/.rw-store/work` on tmpfs;
 the root filesystem is also tmpfs. The old squashfs mount `/nix/.ro-store` is not retained.
 The module forces the whole `fileSystems` attrset because overriding a mount's options would not
 remove the inherited squashfs entry.
 
-The labels and mount names come from `modules/nixos/kiwi-erofs-layers.nix`.
-`kiwi-disk-image.nix` packs the netrescue closure as the minimal layer and the installed-system
-delta as the host layer, writes them into zvols and registers the union in the target Nix database.
+The labels, mount names and zvol capacities come from `modules/nixos/netinstall-store-layers.nix`.
+`netinstall-image.nix` packs the shared NixOS and iMac layers plus the host delta, writes them
+into zvols and registers the union in the target Nix database.
 An empty zpool or unpopulated zvols are not sufficient. An old disk image may also lack store paths
 required by a newly rebuilt rescue UKI; verify compatibility or rebuild the disk image.
+An old two-layer disk lacks the iMac zvol and cannot boot this new rescue layout.
 An external bringup image uses pool `kiwi` by default, not the `tank` expected by netrescue.
 
 == Stage-1 SSH on Kiwi
@@ -227,9 +250,61 @@ It keeps per-machine disk/NVRAM state under `$XDG_STATE_HOME/ndh/qemu-host/kiwi`
 
 The command prints serial/monitor socket paths and the netconsole log.
 Check DHCP and TFTP, then host-key generation and an authenticated stage-1 SSH login.
-For netrescue, additionally verify both EROFS mounts, overlay ordering and the read-only pool
+For netrescue, additionally verify all three EROFS mounts, overlay ordering and the read-only pool
 import. Keep physical disks out of this first test.
 OVMF/TCG exercises the guest and serving path, not Apple's real N-boot firmware limits.
+
+== Installing the Internal Disk from Netinstall
+
+The separate `kiwi-install-bundle` package reuses `netinstall-image.nix`'s EROFS packing and target
+finalization, without running its disk-image VM or enabling the EFI debug shell.
+It contains the three EROFS images, their sizes and SHA-256 hashes, the union registration, the target
+system path, a prebuilt disko formatter and the guest installation scripts.
+The target system is the normal `kiwi` configuration, with pool `tank` and ESP label `kiwi-ESP`.
+SOPS identity provisioning is not part of this step and still needs addressing before relying on
+the installed system's secrets.
+
+Build the bundle on Darwin using the configured Linux builder:
+
+[source,shell]
+----
+nix build .#packages.aarch64-linux.kiwi-install-bundle --out-link result-kiwi-install
+# Alternatively, use packages.x86_64-linux.kiwi-install-bundle with an x86_64 builder.
+----
+
+First boot the guest using the activated `netinstall` server generation. Wait for stage 2 and
+verify its SSH host fingerprint: stage 1 and stage 2 use different temporary host keys.
+Inspect the disk with `lsblk -o NAME,SIZE,MODEL,SERIAL,MOUNTPOINTS` over SSH.
+The bundle is built for `/dev/sda`, matching the emulator's internal AHCI disk and Kiwi's current
+layout. It refuses a different disk; do not substitute an unverified path.
+
+Transfer only the small installation metadata, then stream the EROFS archive directly to the zvols:
+
+[source,shell]
+----
+set -o pipefail
+bundle=$(realpath ./result-kiwi-install)
+target=root@rescue.kiwi
+tar -cf - -C "$bundle" install.sh receive.sh finalize.sh format.sh manifest.env layers.tsv registration |
+  ssh "$target" 'install -d -m 0700 /run/kiwi-install && tar -xf - -C /run/kiwi-install'
+
+# DESTRUCTIVE: erases /dev/sda. Confirm this is the guest's intended internal disk first.
+tar -chf - -C "$bundle" -T "$bundle/layer-files" |
+  ssh "$target" 'bash /run/kiwi-install/install.sh --disk /dev/sda --confirm /dev/sda'
+----
+
+`rescue.kiwi` is the operator's SSH alias; configure it to use the selected target's reserved
+address and the operator authentication key. Do not disable host-key verification.
+The host-side `-h` follows the bundle's image symlinks. Guest GNU tar passes each member to
+`receive.sh` on stdin, without creating a multi-gigabyte file in the guest's tmpfs.
+
+The installer refuses stage 1, a missing confirmation, a non-disk target, mounted target filesystems,
+an occupied `/mnt`, imported zpools or oversized layer metadata before formatting.
+It then formats the disk, writes and verifies all three layers, mounts the target overlay, registers
+the union in the target Nix database and runs `nixos-install --system` without network substitution.
+Missing, duplicate, unexpected or incorrectly sized layers and checksum failures abort finalization.
+It does not reboot automatically. Inspect `/mnt/boot` and the installed system profile before rebooting.
+After an error, inspect the pool and mounts rather than retrying blindly: formatting is not reversible.
 
 == Current Kiwi link
 
@@ -308,7 +383,7 @@ sequenceDiagram
     and Store mounts
         alt netrescue
             INST->>INST: Import tank read-only and mount labeled EROFS layers
-            INST->>INST: Overlay host above minimal with a tmpfs upper
+            INST->>INST: Overlay host above iMac above NixOS with a tmpfs upper
         else netinstall
             INST->>INST: Mount embedded squashfs, no existing tank required
         end
@@ -385,7 +460,7 @@ Apple's daemon; that requires an explicit `launchctl enable system/com.apple.tft
 * A previous Darwin system/UKI build and deployed TFTP hash comparison were recorded. Rebuild and
   compare the selected variant after the SSH change; these observations do not validate the new UKI.
 * Authenticated SSH in stage 1 with the ephemeral key, including daemon restart and reboot behavior.
-* Read-only `tank` import, by-label zvol discovery, both EROFS mounts and complete rescue store closure.
+* Read-only `tank` import, by-label zvol discovery, all three EROFS mounts and complete rescue store closure.
 * Netinstall boot with an empty disk and transition to stage 2 without a pre-existing pool.
 * A complete physical Kiwi boot, Apple's firmware EFI/TFTP size limits and transfer time.
   Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ.
@@ -406,8 +481,9 @@ Still to decide and implement:
 
 * How the persistent identity reaches the guest and is installed at the path its SOPS configuration uses.
 * Whether provisioning should stay in stage 1 or use an authenticated operator push after stage 2.
-* How the selected Darwin server supplies the pinned host configuration and Nix closure/cache.
-* How disk selection, destructive-operation confirmation, `disko` and `nixos-install` are orchestrated.
+* How the selected Darwin server supplies future configuration updates and Nix closure/cache access.
+  Initial installation now uses the coherent streamed bundle described above.
+* End-to-end validation of the explicit disk confirmation and disko/nixos-install procedure.
 * How installation completion and the subsequent internal-disk boot are verified.
 
 A stage-1 TFTP secret download was discussed earlier, but no such client unit or Darwin key deposit

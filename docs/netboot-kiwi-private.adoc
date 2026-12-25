@@ -12,11 +12,12 @@ The former NixOS module (dnsmasq proxyDHCP and `/srv/tftp`) has been removed.
 == Current Status (2026-12-25)
 
 * *`kiwi-netrescue`*: no appended store squashfs in the initrd; read-only `tank` import;
-`/nix/store` overlay with `/nix/.ro-store.host` above `/nix/.ro-store.minimal`
-and upper/work directories on tmpfs. Volumes are discovered by EROFS labels `nix-host` and `nix-minimal`.
+`/nix/store` overlay ordered host, iMac, NixOS, with upper/work directories on tmpfs.
+Volumes are discovered by EROFS labels `nix-host`, `nix-imac` and `nix-nixos`.
 The disk must contain populated zvols, not just an empty pool.
 * *`kiwi-netinstall`*: keeps the embedded squashfs to boot without a prepared disk.
-`disko` is available, but no automatic partitioning or `nixos-install` orchestration is implemented.
+`disko` is available. A separate `kiwi-install-bundle` can be invoked explicitly over SSH;
+no partitioning or installation starts automatically at boot.
 * *Stage-1 SSH in both variants*: operator public key inherited from root in
 `modules/nixos/nerd-netboot.nix`; Ed25519 host key generated before `sshd` in
 `/run/netboot-ssh`, a private `0700` directory. It survives daemon restarts, not reboots.
@@ -132,7 +133,7 @@ in xref:netboot-bringup.adoc[].
 ----
 # Netinstall: a sparse disk is created on first run if --disk is omitted.
 nix run .#qemu-host -- kiwi netboot
-# Netrescue: a working copy of an internal image with tank and both EROFS layers.
+# Netrescue: a working copy of an internal image with tank and all three EROFS layers.
 nix run .#qemu-host -- kiwi netboot --disk ./kiwi-tank.raw
 ----
 +
@@ -149,7 +150,7 @@ ssh -i <operator-private-key> -o UserKnownHostsFile=<rescue-known-hosts> root@<k
 +
 Use the marker's reserved address and verify the fingerprint through the console.
 It changes on every boot; do not globally disable host-key verification.
-. For netrescue, check the read-only `tank` import, both EROFS labels and the overlay.
+. For netrescue, check the read-only `tank` import, all three EROFS labels and the overlay.
 For netinstall, check boot without an existing pool. Stage-1 SSH stops at the transition to stage 2.
 . Only then test real Apple N-boot (hold N), BSDP LIST/SELECT/ACK and TFTP:
 OVMF does not validate physical firmware limits.
@@ -160,8 +161,16 @@ Resume brainstorming on the persistent SSH/SOPS key, delivery to the guest and r
 of existing keyring/host-key and sops-nix bootstrap mechanisms. The temporary rescue key does not
 replace the installed identity (`/etc/ssh/ssh_host_ed25519_key` for SOPS on Kiwi).
 
-Also pending: configuration/closure delivery through the Darwin host, confirmation
-of the disk to erase, disko/nixos-install orchestration and internal-disk boot verification.
+Initial installation now has a separate `kiwi-install-bundle`, exposed for aarch64-linux and
+x86_64-linux builders. It supplies coherent EROFS layers and metadata plus a prebuilt formatter.
+The shared stack is nixos → iMac → host → upper; only the host content varies between targets.
+Common disk, image and installer modules serve all registered iMac targets; Kiwi is the first.
+The SSH procedure streams the images directly into the zvols, confirms `/dev/sda`, verifies hashes
+and reuses the disk-image finalizer. See xref:netboot-bringup.adoc[] for the destructive commands.
+Run only in stage 2 of netinstall, never from a rescue using the target pool.
+
+Still pending: end-to-end installation and internal-disk boot verification, persistent key delivery
+and configuration/closure updates through the Darwin host.
 A stage-1 TFTP key download was discussed, but neither the client nor the Darwin-side
 key deposit exists. Do not confuse that proposal with the implemented ephemeral SSH identity.
 
