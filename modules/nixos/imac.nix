@@ -39,6 +39,7 @@
     ./boot-kernel-params.nix
     ./netinstall-erofs-store-mount.nix
     ./initrd-emergency.nix
+    ./initrd-ephemeral-ssh.nix
   ]
   ++ map (option: lib.mkRenamedOptionModule [ "kiwi" option ] [ "imac" option ]) [
     "poolName"
@@ -123,16 +124,16 @@
 
           # Réseau dans l'initrd (pour SSH au stage1)
           network = {
-            enable = true;
+            flushBeforeStage2 = true;
             ssh = {
-              enable = true;
-              port = 22;
-              ignoreEmptyHostKeys = true;
-              extraConfig = "HostKey /home/nxmatic/initrd-keys/ssh_host_ed25519_key";
               authorizedKeys = [
                 "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
               ];
             };
+          };
+          systemd.network.networks."10-wired" = {
+            matchConfig.Type = "ether";
+            networkConfig.DHCP = "ipv4";
           };
         };
 

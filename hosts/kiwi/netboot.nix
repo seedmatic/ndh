@@ -1,12 +1,13 @@
 # kiwi (iMac8,1) profile layered on modules/nixos/nerd-netboot.nix.
 {
-  config,
   lib,
-  pkgs,
   ...
 }:
 {
-  imports = [ ../../modules/nixos/boot-kernel-params.nix ];
+  imports = [
+    ../../modules/nixos/boot-kernel-params.nix
+    ../../modules/nixos/initrd-ephemeral-ssh.nix
+  ];
 
   networking.hostName = "kiwi-netboot";
 
@@ -33,26 +34,4 @@
   # sky2 and netconsole are now built into the kernel (see netconsole.nix kernelPatches);
   # no NIC modules to load in initrd.
 
-  boot.initrd.network.enable = true;
-  boot.initrd.network.ssh = {
-    enable = true;
-    port = 22;
-    # The public UKI carries no private key; sshd generates its identity in RAM.
-    ignoreEmptyHostKeys = true;
-    extraConfig = "HostKey /run/netboot-ssh/ssh_host_ed25519_key";
-  };
-  boot.initrd.systemd.extraBin.ssh-keygen = "${config.programs.ssh.package}/bin/ssh-keygen";
-  boot.initrd.systemd.services.sshd = {
-    preStart = ''
-      if [ ! -e /run/netboot-ssh/ssh_host_ed25519_key ]; then
-        ${config.programs.ssh.package}/bin/ssh-keygen -q -t ed25519 -N "" \
-          -f /run/netboot-ssh/ssh_host_ed25519_key
-      fi
-    '';
-    serviceConfig = {
-      RuntimeDirectory = "netboot-ssh";
-      RuntimeDirectoryMode = "0700";
-      RuntimeDirectoryPreserve = "restart";
-    };
-  };
 }
