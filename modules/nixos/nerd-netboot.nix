@@ -41,6 +41,7 @@
     # so the profile's initrd ssh is reachable. networking.useDHCP stays off (NetworkManager owns stage 2),
     # hence no generated network: declared here, and flushed before NetworkManager takes over.
     initrd.network.flushBeforeStage2 = true;
+    initrd.systemd.emergencyAccess = true;
     initrd.systemd.network.networks."10-wired" = {
       matchConfig.Type = "ether";
       networkConfig.DHCP = "ipv4";
@@ -50,6 +51,10 @@
   users.users.root.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
   ];
+
+  # Keep the local stage-2 recovery console usable even when root is locked.
+  systemd.services.emergency.environment.SYSTEMD_SULOGIN_FORCE = "1";
+  systemd.services.rescue.environment.SYSTEMD_SULOGIN_FORCE = "1";
 
   environment.systemPackages = [ pkgs.disko ];
 
