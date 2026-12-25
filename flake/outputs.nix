@@ -1056,7 +1056,7 @@ let
       hostPkgs = pkgsFor { system = "x86_64-linux"; };
       guestPkgs = pkgsFor { system = "x86_64-linux"; };
       sopsNix = inputs.sops-nix;
-      netbootSystemPath = self.nixosConfigurations.kiwi-netboot.config.system.build.toplevel;
+      netbootSystemPath = self.nixosConfigurations.kiwi-netrescue.config.system.build.toplevel;
       nixBashTrampoline = ndhNixBashTrampolineLinux;
       inherit poolName espLabel name;
       shellBoot = true;
@@ -1293,7 +1293,7 @@ rec {
                 hostPkgs = pkgsFor { system = "aarch64-linux"; };
                 guestPkgs = pkgsFor { system = "x86_64-linux"; };
                 sopsNix = inputs.sops-nix;
-                netbootSystemPath = self.nixosConfigurations.kiwi-netboot.config.system.build.toplevel;
+                netbootSystemPath = self.nixosConfigurations.kiwi-netrescue.config.system.build.toplevel;
                 nixBashTrampoline = ndhNixBashTrampolineLinux;
                 inherit poolName espLabel name;
                 shellBoot = true;
@@ -1345,7 +1345,7 @@ rec {
         (import ../pkgs/rescue-boot-partition.d {
           pkgs = pkgsLinux;
           inherit pkgsLinux;
-          uki = self.nixosConfigurations.kiwi-netboot.config.system.build.uki;
+          uki = self.nixosConfigurations.kiwi-netrescue.config.system.build.uki;
           hostName = "kiwi";
         }).content;
 
@@ -1481,7 +1481,8 @@ rec {
   # Each machine's own names, the principals of its ONE host certificate (keys-reconcile signs it from these).
   fleetHostNamesByMachine = fleetHostCertificates.names;
 
-  # <host>-rescue: the host plus the NetBoot server (ndh-switch --rescue <host> <rev>); off in the plain host.
+  # <host>-netrescue / <host>-netinstall: the host plus the NetBoot server, serving kiwi's rescue (EROFS zvols of the
+  # installed pool) or its installer (ndh-switch --netrescue|--netinstall <host> <rev>); off in the plain host.
   darwinConfigurations =
     let
       merged = builtins.foldl' (acc: hostOutput: acc // hostOutput.darwinConfigurations) { } (
@@ -1489,12 +1490,28 @@ rec {
       );
     in
     merged
-    // nixpkgs.lib.mapAttrs' (
-      name: c:
-      nixpkgs.lib.nameValuePair "${name}-rescue" (
-        c.extendModules { modules = [ ../modules/darwin/rescue-mode.nix ]; }
-      )
-    ) merged;
+    //
+      builtins.foldl'
+        (
+          acc: variant:
+          acc
+          // nixpkgs.lib.mapAttrs' (
+            name: c:
+            nixpkgs.lib.nameValuePair "${name}-${variant}" (
+              c.extendModules {
+                modules = [
+                  ../modules/darwin/rescue-mode.nix
+                  { ndh.rescueMode.netboot = "kiwi-${variant}"; }
+                ];
+              }
+            )
+          ) merged
+        )
+        { }
+        [
+          "netrescue"
+          "netinstall"
+        ];
 
   # Per-host nixosConfigurations expose `${name}-bringup` (per-host bringup
   # binding), `${name}-tart` (canonical runtime), and `${name}-nixos`
@@ -1524,12 +1541,31 @@ rec {
             kiwiNetconsole
           ];
         };
-      kiwiNetboot = nixpkgs.lib.nixosSystem {
+      kiwiNetrescue = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         pkgs = pkgsFor { system = "x86_64-linux"; };
         modules = [
           ../modules/nixos/nerd-netboot.nix
           ../modules/nixos/netboot-erofs-zvol-store.nix
+          ../hosts/kiwi/netboot.nix
+          (
+            let
+              link = mkNetbootLink catalogData;
+            in
+            {
+              ndh.netconsole = {
+                serverIp = link.broadcastIp;
+                clientIp = link.kiwi.ip;
+              };
+            }
+          )
+        ];
+      };
+      kiwiNetinstall = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [
+          ../modules/nixos/nerd-netboot.nix
           ../hosts/kiwi/netboot.nix
           (
             let
@@ -1550,7 +1586,8 @@ rec {
       kiwi = mkKiwiSystem "tank" "kiwi-ESP";
       # Netboot installer for kiwi: system.build.uki is the single EFI binary
       # served by the darwin netboot server (services.netbootServer.ukiImage).
-      kiwi-netboot = kiwiNetboot;
+      kiwi-netrescue = kiwiNetrescue;
+      kiwi-netinstall = kiwiNetinstall;
       # Bringup configuration for the external disk (pool "kiwi", ESP
       # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
       # update the system without a pool-name mismatch against the internal

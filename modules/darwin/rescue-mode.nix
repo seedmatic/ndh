@@ -13,7 +13,7 @@
 let
   link = self.netbootLink;
   server = config.services.netbootServer;
-  netboot = self.nixosConfigurations.kiwi-netboot.config;
+  netboot = self.nixosConfigurations.${config.ndh.rescueMode.netboot}.config;
   # The host's one rescue interface for its emulated machines (rescue-mode.d/ndhrescue.sh): a vmnet
   # host-mode network without macOS DHCP (a network identifier is set), so bsdp-server is its only DHCP.
   # macOS names the bridge itself (bridgeN, no rename: `ifconfig name` is refused), so the script takes
@@ -42,7 +42,10 @@ let
   socat = "${pkgs.socat}/bin/socat1";
 in
 {
-  imports = [ ./netboot-server.nix ];
+  imports = [
+    ./netboot-server.nix
+    ./rescue-mode-options.nix
+  ];
 
   services.netbootServer = {
     enable = true;
