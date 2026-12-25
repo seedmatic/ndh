@@ -254,17 +254,33 @@ mkdir -p /mnt/nix/store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
 mount -t overlay overlay \
   -o lowerdir=/mnt/nix/.ro-store.host:/mnt/nix/.ro-store.imac:/mnt/nix/.ro-store.nixos,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work \
   /mnt/nix/store
+if [ ! -S /run/systemd/resolve/io.systemd.Resolve ]; then
+  echo "The rescue resolver is unavailable; check systemctl status systemd-resolved" >&2
+  exit 1
+fi
+mkdir -p /mnt/run
+mount -t tmpfs -o mode=0755 tmpfs /mnt/run
+mkdir -p /mnt/run/systemd/resolve
+mount -o bind,ro /run/systemd/resolve /mnt/run/systemd/resolve
 df -h /mnt/nix
 nixos-enter --root /mnt
 ----
 
 The maintenance store uses the three immutable EROFS lowers and the live persistent
 upper/work directories, not the rescue's snapshot-as-lower or tmpfs upper.
+Kiwi uses `systemd-resolved`. `nixos-enter` shares the rescue's network namespace,
+but does not inherit its `/run`; its resolver-file setup does not expose the
+`io.systemd.Resolve` socket and handles only one level of resolver symlinks.
+The temporary `/mnt/run` and read-only bind of the resolver's runtime directory
+provide both its socket and resolver files without changing Nix-managed symlinks,
+starting another resolver, or sharing the rescue's Nix daemon socket.
+Socket connections still work through the read-only bind.
 Inside `nixos-enter`, rebuild the disk boot generation without switching the running
 rescue system. Use the target's local Nix database, not the rescue daemon:
 
 [source,shell]
 ----
+getent ahostsv4 github.com
 export NIX_REMOTE=local
 nixos-rebuild boot --refresh --flake github:seedmatic/ndh/develop#kiwi -L -v
 exit
