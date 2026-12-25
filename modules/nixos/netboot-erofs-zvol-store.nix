@@ -9,11 +9,15 @@
   config,
   lib,
   pkgs,
+  utils,
   ...
 }:
 let
   storeLayers = import ./netinstall-store-layers.nix;
   poolName = "tank";
+  diskLayout = import ./netinstall-disko.nix { inherit lib poolName; };
+  poolDevice = "/dev/disk/by-partlabel/${diskLayout.disko.devices.disk.main.content.partitions.zfs.label}";
+  poolDeviceUnit = "${utils.escapeSystemdPath poolDevice}.device";
 
   lowerdirs = lib.reverseList (map (layer: layer.roMountPoint) storeLayers.layers);
 in
@@ -38,8 +42,14 @@ in
   boot.initrd.systemd.services.netboot-zpool-import = {
     description = "Import ${poolName} for the EROFS store zvols";
     wantedBy = [ "initrd.target" ];
-    # The zvol mounts wait on their device units, which appear once the import is done.
-    after = [ "systemd-udev-settle.service" ];
+    # Wait on the physical partition, not on zvols created by this import.
+    requires = [ poolDeviceUnit ];
+    wants = [ "systemd-udev-settle.service" ];
+    after = [
+      "systemd-modules-load.service"
+      "systemd-udev-settle.service"
+      poolDeviceUnit
+    ];
     unitConfig.DefaultDependencies = false;
     serviceConfig = {
       Type = "oneshot";
