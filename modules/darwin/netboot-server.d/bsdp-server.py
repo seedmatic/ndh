@@ -101,7 +101,6 @@ def build_offer(xid, ciaddr, chaddr, yiaddr_ip):
     opts += bytes([54, 4]) + socket.inet_aton(SERVER_IP)
     opts += bytes([51, 4]) + struct.pack("!I", @leaseTime@)
     opts += bytes([1, 4]) + socket.inet_aton("255.255.255.0")
-    opts += bytes([3, 4]) + socket.inet_aton(SERVER_IP)
     opts += bytes([28, 4]) + socket.inet_aton("@subnetPrefix@.255")
     bsdp = build_bsdp_list()
     opts += bytes([43, len(bsdp)]) + bsdp
@@ -134,7 +133,6 @@ def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type):
     opts += bytes([54, 4]) + socket.inet_aton(SERVER_IP)
     opts += bytes([51, 4]) + struct.pack("!I", @leaseTime@)
     opts += bytes([1, 4]) + socket.inet_aton("255.255.255.0")
-    opts += bytes([3, 4]) + socket.inet_aton(SERVER_IP)
     opts += bytes([28, 4]) + socket.inet_aton("@subnetPrefix@.255")
     if bsdp_type == 1:
         bsdp = build_bsdp_list()
