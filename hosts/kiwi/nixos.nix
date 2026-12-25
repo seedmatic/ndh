@@ -161,6 +161,10 @@
       # TODO: remove for production (use hashedPassword or SSH keys only).
       users.users.root.password = "kiwi";
 
+      # The initrd policy does not apply to the stage-2 recovery console.
+      systemd.services.emergency.environment.SYSTEMD_SULOGIN_FORCE = "1";
+      systemd.services.rescue.environment.SYSTEMD_SULOGIN_FORCE = "1";
+
       # SOPS: kiwi decrypts with its own SSH host key (converted to age).
       # The host public key is a recipient in .sops.yaml for .secrets.
       sops = {
