@@ -130,6 +130,12 @@ For `kiwi-netrescue`, `netboot-erofs-zvol-store.nix` overrides the netboot ramdi
 the initial ramdisk, without the appended squashfs. It imports `tank` with
 `zpool import -N -f -o readonly=on tank`, then mounts the EROFS volumes by filesystem label:
 
+The import requires the physical ZFS partition's device unit, using `disk-main-zfs` from the shared
+disko layout, and explicitly starts and waits for `systemd-udev-settle.service`.
+An `After=` alone does not start udev settling. Waiting on the zvols here would deadlock, since
+those devices appear only after the import. A missing partition fails the dependency rather than
+racing disk discovery or attempting to create a pool.
+
 [cols="2,2,3"]
 |===
 |Zvol |EROFS label |Read-only mount

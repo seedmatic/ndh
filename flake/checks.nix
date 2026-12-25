@@ -2461,6 +2461,18 @@ in
                   map lib.getName
                     self.nixosConfigurations.${entry.configurations.netinstall}.config.boot.initrd.systemd.initrdBin
                 )
+            && (
+              let
+                importService =
+                  self.nixosConfigurations.${entry.configurations.netrescue}.config.boot.initrd.systemd.services.netboot-zpool-import;
+              in
+              lib.elem "systemd-udev-settle.service" importService.wants
+              && lib.elem "systemd-udev-settle.service" importService.after
+              && importService.requires != [ ]
+              && lib.all (
+                dependency: lib.hasSuffix ".device" dependency && lib.elem dependency importService.after
+              ) importService.requires
+            )
         );
       fixtureBase = builtins.head (builtins.attrNames self.netbootTargets);
       fixtureBundle = pkgs.runCommand "fixture-install-bundle" {

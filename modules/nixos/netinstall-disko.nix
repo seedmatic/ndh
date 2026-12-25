@@ -37,6 +37,7 @@ in
             # EROFS layers live in zvols alongside the writable datasets.
             zfs = {
               size = "100%";
+              label = "disk-main-zfs";
               content = {
                 type = "zfs";
                 pool = poolName;
