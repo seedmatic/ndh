@@ -150,11 +150,28 @@ the Nix database and persistent configuration while keeping rescue writes tempor
 The ESP is mounted read-only as well. `/run`, including these backing mounts, is propagated through
 switch-root. Rebooting discards the rescue uppers; this is not the normal writable disk boot.
 
-Revision independence does not remove kernel compatibility requirements. The installed system must
-provide modules for the running rescue kernel. A missing module directory stops boot in the initrd
-with an explicit diagnostic; use a compatible rescue kernel rather than reinstalling just to match
-a netrescue closure hash. Installed network configuration, services and SOPS identity requirements
-apply after switch-root; the initrd's temporary SSH identity is not the installed host identity.
+The rescue UKI supplies its own kernel and complete runtime module tree, including external modules
+such as ZFS. The installed kernel version does not have to match. The runtime payload dereferences
+module symlinks and excludes the `build` and `source` header links; it does not bring the kernel's
+build closure into the initrd. This increases the UKI size compared with a driver-only initrd.
+Measure the built UKI before checking firmware transfer limits.
+The selector, preparation script and runtime kernel payload are explicitly listed in
+`boot.initrd.systemd.storePaths`; a script reference inside a unit is not sufficient to pack it.
+
+After installed-system activation and before switch-root, `netboot-rescue-kernel.service` copies
+this payload into the propagated `/run/ndh-netrescue/kernel` tmpfs. A bind or symlink to the initrd's
+store would not suffice: switch-root frees that store. `/run/current-system` remains the installed
+profile. `/run/booted-system` points to a temporary view of the installed userspace with the actual
+rescue kernel, its modules and the running kernel command line. It does not claim to provide the
+installed initrd or boot specification as the running rescue initrd.
+
+NixOS's kmod and libkmod search `/run/booted-system/kernel-modules` first. This supplies the correct
+tree to manual modprobe, kernel autoloading, udev and systemd, even when the installed kernel uses
+the same release string but different modules. No installed store paths are overwritten or mounted
+over. A rescue payload that does not match its own running kernel fails explicitly before replacing
+the booted-system link. Hardware support and firmware requirements of the selected kernel still
+apply. Installed network configuration, services and SOPS identity requirements apply after
+switch-root; the initrd's temporary SSH identity is not the installed host identity.
 
 [cols="2,2,3"]
 |===
@@ -319,8 +336,11 @@ The command prints serial/monitor socket paths and the netconsole log.
 Check DHCP and TFTP, then host-key generation and an authenticated stage-1 SSH login.
 For netrescue, additionally verify all three EROFS mounts, overlay ordering and the read-only pool
 import. Install once, then serve a newer netrescue revision without regenerating the disk images.
-Verify that `/run/booted-system` selects the installed profile, not the newer rescue closure, and
-that `/`, `/nix` and `/home` retain tmpfs uppers after switch-root. Keep physical disks out of this first test.
+Verify that `/run/current-system` selects the installed profile, while `/run/booted-system/init`
+points to that profile's init and its `kernel-modules` points to the retained rescue payload.
+Check that this tree contains modules for `uname -r` and that `/`, `/nix` and `/home` retain tmpfs
+uppers after switch-root. Also test a rescue kernel different from the installed kernel.
+Keep physical disks out of this first test.
 OVMF/TCG exercises the guest and serving path, not Apple's real N-boot firmware limits.
 
 == Installing the Internal Disk from Netinstall
