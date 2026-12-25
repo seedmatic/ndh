@@ -24,7 +24,7 @@ This document describes the current code, not an end-to-end installation already
 
 |Kiwi netrescue
 |Initrd without the appended squashfs; read-only `tank` import and three EROFS lower layers.
-|Nix evaluation passes. Device labels, mount ordering and store closure availability still need a boot test.
+|Import and EROFS mounts tested. Selecting the installed profile and entering its stage 2 still need a boot test.
 
 |Kiwi netinstall
 |Tool-equipped installation initrd without squashfs; a separate streamed installation bundle.
@@ -100,7 +100,7 @@ The stack is *nixos → iMac → host → upper*:
 
 * `nixos-base` supplies the architecture's generic NixOS netboot closure.
 * `imac-base` supplies shared hardware, desktop and services; its layer excludes the NixOS base closure.
-* The host layer supplies the installed host and its target-specific netrescue closure, excluding
+* The host layer supplies the installed host and installation tools, excluding
   both shared bases. Hostname, ZFS host ID and network placement remain host-specific.
 * The upper is writable: tmpfs during netrescue, ZFS-backed in the installed system.
 
@@ -135,6 +135,26 @@ disko layout, and explicitly starts and waits for `systemd-udev-settle.service`.
 An `After=` alone does not start udev settling. Waiting on the zvols here would deadlock, since
 those devices appear only after the import. A missing partition fails the dependency rather than
 racing disk discovery or attempting to create a pool.
+
+Netrescue does not boot the `init=` closure embedded in its UKI. It resolves
+`/nix/var/nix/profiles/system` from the installed `tank/nix` dataset, checks that this system's
+`init` and `prepare-root` are executable through the mounted store, and hands that closure to
+NixOS's normal initrd activation and switch-root services. A newer rescue revision does not require
+reinstalling the host layer; older layers that also contain a rescue closure remain usable.
+There is no fallback to an arbitrary closure if the installed profile or its files are missing.
+
+The installed `tank/root`, `tank/nix` and `tank/home` datasets are mounted read-only under
+`/run/ndh-netrescue/lower-{root,nix,home}`. Writable overlays for `/`, `/nix` and `/home` use a
+separate tmpfs upper/work area under `/run/ndh-netrescue/rw`. This preserves installed profiles,
+the Nix database and persistent configuration while keeping rescue writes temporary.
+The ESP is mounted read-only as well. `/run`, including these backing mounts, is propagated through
+switch-root. Rebooting discards the rescue uppers; this is not the normal writable disk boot.
+
+Revision independence does not remove kernel compatibility requirements. The installed system must
+provide modules for the running rescue kernel. A missing module directory stops boot in the initrd
+with an explicit diagnostic; use a compatible rescue kernel rather than reinstalling just to match
+a netrescue closure hash. Installed network configuration, services and SOPS identity requirements
+apply after switch-root; the initrd's temporary SSH identity is not the installed host identity.
 
 [cols="2,2,3"]
 |===
@@ -298,7 +318,9 @@ It keeps per-machine disk/NVRAM state under `$XDG_STATE_HOME/ndh/qemu-host/kiwi`
 The command prints serial/monitor socket paths and the netconsole log.
 Check DHCP and TFTP, then host-key generation and an authenticated stage-1 SSH login.
 For netrescue, additionally verify all three EROFS mounts, overlay ordering and the read-only pool
-import. Keep physical disks out of this first test.
+import. Install once, then serve a newer netrescue revision without regenerating the disk images.
+Verify that `/run/booted-system` selects the installed profile, not the newer rescue closure, and
+that `/`, `/nix` and `/home` retain tmpfs uppers after switch-root. Keep physical disks out of this first test.
 OVMF/TCG exercises the guest and serving path, not Apple's real N-boot firmware limits.
 
 == Installing the Internal Disk from Netinstall
@@ -438,13 +460,16 @@ sequenceDiagram
         Operator->>INST: Verify fingerprint and authenticate with operator key
     and Store mounts
         alt netrescue
-            INST->>INST: Import tank read-only and mount labeled EROFS layers
+            INST->>INST: Import tank read-only
+            INST->>INST: Mount installed datasets with tmpfs uppers
+            INST->>INST: Mount labeled EROFS layers
             INST->>INST: Overlay host above iMac above NixOS with a tmpfs upper
+            INST->>INST: Resolve installed system profile from tank/nix
         else netinstall
             INST->>INST: Stay in installation initrd, no squashfs or existing tank
         end
     end
-    Note over INST: Netrescue mounts allow stage 2 to start<br/>Netinstall stays in stage 1 for authenticated operator streaming<br/>No automatic partitioning, key delivery or installation
+    Note over INST: Netrescue starts the installed system's stage 2<br/>Netinstall stays in stage 1 for authenticated operator streaming<br/>No automatic partitioning, key delivery or installation
 ....
 
 == BSDP state machine (as implemented)

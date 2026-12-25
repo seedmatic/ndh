@@ -1065,7 +1065,6 @@ let
         system = "x86_64-linux";
       });
       sopsNix = inputs.sops-nix;
-      netbootSystemPath = self.nixosConfigurations.kiwi-netrescue.config.system.build.toplevel;
       nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
       imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
       nixBashTrampoline = ndhNixBashTrampolineLinux;
@@ -1094,7 +1093,6 @@ let
             inherit system;
           });
           guestSystem = self.nixosConfigurations.${target.install.configuration};
-          netbootSystemPath = self.nixosConfigurations.${name + "-netrescue"}.config.system.build.toplevel;
           nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
           imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
           nixBashTrampoline = ndhNixBashTrampolineLinux;
@@ -1342,7 +1340,6 @@ rec {
                       system = "aarch64-linux";
                     });
                     sopsNix = inputs.sops-nix;
-                    netbootSystemPath = self.nixosConfigurations.kiwi-netrescue.config.system.build.toplevel;
                     nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
                     imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
                     nixBashTrampoline = ndhNixBashTrampolineLinux;
@@ -1609,6 +1606,12 @@ rec {
                 nixpkgs.lib.nixosSystem {
                   inherit (target) system;
                   pkgs = pkgsFor { inherit (target) system; };
+                  specialArgs = {
+                    ndhStoreApi = mkNdhStoreApiFor (pkgsFor {
+                      inherit (target) system;
+                    });
+                    netrescueEspLabel = "${name}-ESP";
+                  };
                   modules = [
                     ../modules/nixos/nerd-netboot.nix
                   ]

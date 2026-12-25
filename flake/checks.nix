@@ -2390,6 +2390,19 @@ in
         python3 ${../modules/nixos/netinstall.d}/test_install.py
         touch "$out"
       '';
+  netrescue-find-system =
+    pkgs.runCommand "netrescue-find-system"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.bash
+          pkgs.coreutils
+        ];
+      }
+      ''
+        python3 ${../modules/nixos/netrescue.d}/test_find_system.py
+        touch "$out"
+      '';
   netboot-server-variants =
     let
       servers = lib.filter (m: m.kind == "darwin") catalogData.machines;
@@ -2463,15 +2476,34 @@ in
                 )
             && (
               let
-                importService =
-                  self.nixosConfigurations.${entry.configurations.netrescue}.config.boot.initrd.systemd.services.netboot-zpool-import;
+                rescueCfg = self.nixosConfigurations.${entry.configurations.netrescue}.config;
+                importService = rescueCfg.boot.initrd.systemd.services.netboot-zpool-import;
+                datasetMounts = lib.filter (mount: mount.type == "zfs") rescueCfg.boot.initrd.systemd.mounts;
               in
               lib.elem "systemd-udev-settle.service" importService.wants
               && lib.elem "systemd-udev-settle.service" importService.after
+              && importService.unitConfig.IgnoreOnIsolate
               && importService.requires != [ ]
               && lib.all (
                 dependency: lib.hasSuffix ".device" dependency && lib.elem dependency importService.after
               ) importService.requires
+              && lib.all (path: rescueCfg.fileSystems.${path}.fsType == "overlay") [
+                "/"
+                "/nix"
+                "/home"
+              ]
+              && lib.elem "ro" rescueCfg.fileSystems."/boot".options
+              && lib.length datasetMounts == 3
+              && lib.all (
+                mount:
+                mount.options == "ro"
+                && mount.unitConfig.IgnoreOnIsolate
+                && lib.elem "netboot-zpool-import.service" mount.requires
+                && lib.elem "netboot-zpool-import.service" mount.after
+                && lib.elem "sysroot.mount" mount.requiredBy
+                && lib.elem "sysroot.mount" mount.before
+              ) datasetMounts
+              && lib.elem "/sysroot/nix/var/nix/profiles" rescueCfg.boot.initrd.systemd.services.initrd-find-nixos-closure.unitConfig.RequiresMountsFor
             )
         );
       fixtureBase = builtins.head (builtins.attrNames self.netbootTargets);
