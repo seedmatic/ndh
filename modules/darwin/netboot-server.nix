@@ -17,7 +17,7 @@ let
     leaseTime = toString cfg.leaseTime;
     serverName = cfg.serverName;
     serverNameLen = toString (builtins.stringLength cfg.serverName);
-    kiwiMac = lib.replaceStrings [ ":" ] [ "" ] cfg.kiwiMac;
+    clientMac = lib.replaceStrings [ ":" ] [ "" ] cfg.clientMac;
     staticLeases = builtins.toJSON (
       lib.mapAttrs' (mac: ip: lib.nameValuePair (lib.toLower mac) ip) cfg.staticLeases
     );
@@ -30,24 +30,29 @@ let
   '';
 in
 {
+  imports = [
+    (lib.mkRenamedOptionModule
+      [ "services" "netbootServer" "kiwiMac" ]
+      [ "services" "netbootServer" "clientMac" ]
+    )
+  ];
+
   options.services.netbootServer = {
     enable = lib.mkEnableOption "Enable NetBoot server for Apple Macs (BSDP + DHCP + TFTP)";
 
     serverIp = lib.mkOption {
       type = lib.types.str;
-      default = "172.32.0.1";
       description = "IP address of the NetBoot server on the private network";
     };
 
     subnetPrefix = lib.mkOption {
       type = lib.types.str;
-      default = "172.32.0";
       description = "Subnet prefix (first 3 octets) for the private network";
     };
 
-    kiwiMac = lib.mkOption {
+    clientMac = lib.mkOption {
       type = lib.types.str;
-      description = "MAC address of the kiwi machine (iMac8,1) to serve (from the catalog netplan)";
+      description = "MAC address of the selected NetBoot client (from the catalog netplan)";
     };
 
     staticLeases = lib.mkOption {
@@ -106,7 +111,7 @@ in
 
     serverName = lib.mkOption {
       type = lib.types.str;
-      default = "bioskop";
+      default = config.networking.hostName;
       description = "Server name for DHCP sname field";
     };
   };

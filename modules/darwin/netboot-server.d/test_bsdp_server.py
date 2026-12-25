@@ -23,8 +23,8 @@ class ReplyPortTest(unittest.TestCase):
             "leaseTime": "120",
             "serverName": "bioskop",
             "serverNameLen": "7",
-            "kiwiMac": "0022412d9866",
-            "staticLeases": '{"00:22:41:2d:98:66": "127.0.0.15"}',
+            "clientMac": "020000000042",
+            "staticLeases": '{"02:00:00:00:00:42": "127.0.0.15"}',
         }
         for name, value in substitutions.items():
             source = source.replace(f"@{name}@", value)
@@ -42,7 +42,7 @@ class ReplyPortTest(unittest.TestCase):
                 request[:3] = bytes([1, 1, 6])
                 request[4:8] = struct.pack("!I", 1234)
                 request[12:16] = socket.inet_aton(client_ip)
-                request[28:34] = bytes.fromhex("0022412d9866")
+                request[28:34] = bytes.fromhex("020000000042")
                 request[236:240] = b"\x63\x82\x53\x63"
                 request += bytes([53, 1, message_type, 43, 3, 1, 1, 1, 255])
 
@@ -92,7 +92,7 @@ class ReplyPortTest(unittest.TestCase):
 
     def test_list_advertises_images_in_the_boot_image_list_option(self):
         reply = self.server["build_ack"](
-            1234, 0, bytes.fromhex("0022412d9866"), "0.0.0.0", 1
+            1234, 0, bytes.fromhex("020000000042"), "0.0.0.0", 1
         )
         options = self.server["parse_options"](reply, 240)
         bsdp = self.server["parse_options"](options[43], 0)
@@ -110,7 +110,7 @@ class ReplyPortTest(unittest.TestCase):
     def test_reserved_mac_keeps_its_address_whatever_the_pool_holds(self):
         server = self.server
         server["leases"]["127.0.0.10"] = "aa:bb:cc:dd:ee:ff"
-        self.assertEqual(server["allocate_ip"]("00:22:41:2d:98:66"), "127.0.0.15")
+        self.assertEqual(server["allocate_ip"]("02:00:00:00:00:42"), "127.0.0.15")
 
 
 if __name__ == "__main__":
