@@ -14,7 +14,7 @@ set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/ndh-switch"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/ndh-switch/ndh.git"
-machine="" rev="" dry=0 variant=""
+machine="" rev="" dry=0 variant="" netboot_target=""
 
 log() { # $1 = outcome
   mkdir -p "$state"
@@ -29,16 +29,27 @@ refuse() {
 }
 
 usage() {
-  echo "usage: ndh-switch [--dry-run] [--netrescue|--netinstall] <machine> <rev>   (machines: $(yq -r '[.[].name] | join(" ")' "$machines"))" >&2
+  echo "usage: ndh-switch [--dry-run] [--netrescue|--netinstall [--netboot-target TARGET]] <machine> <rev>   (machines: $(yq -r '[.[].name] | join(" ")' "$machines"))" >&2
   exit 2
 }
 
-while [[ ${1:-} == --dry-run || ${1:-} == --netrescue || ${1:-} == --netinstall ]]; do
-  [[ $1 == --dry-run ]] && dry=1 || variant=${1#--}
+while [[ ${1:-} == --* ]]; do
+  case $1 in
+    --dry-run) dry=1 ;;
+    --netrescue|--netinstall) variant=${1#--} ;;
+    --netboot-target)
+      (($# >= 2)) || usage
+      netboot_target=$2
+      [[ $netboot_target =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]] || refuse "invalid netboot target: $netboot_target"
+      shift
+      ;;
+    *) usage ;;
+  esac
   shift
 done
 (($# == 2)) || usage
 machine=$1 rev=$2
+[[ -z $netboot_target || -n $variant ]] || refuse "--netboot-target requires --netrescue or --netinstall"
 
 host=$(uname -n)
 host=${host%%.*}
@@ -66,6 +77,11 @@ kind=$(yq -r .kind <<<"$entry")
 [[ -z $variant ]] || [[ $kind == darwin ]] || refuse "--$variant is for darwin hosts, not $machine ($kind)"
 target=$machine
 [[ -z $variant ]] || target=$machine-$variant
+if [[ -n $netboot_target ]]; then
+  nix eval --raw "$flake#netbootTargets.$netboot_target.configurations.$variant" >/dev/null ||
+    refuse "cannot resolve netboot target $netboot_target ($variant) at $rev"
+  target=$target-$netboot_target
+fi
 ssh_name=$(yq -r .ssh <<<"$entry")
 mapfile -t ssh_opts < <(yq -r '.ssh_opts[]' <<<"$entry")
 

@@ -1,7 +1,7 @@
 # Rescue mode of a darwin host: it serves the NetBoot UKI to the machines of the private link.
-# Imported only by the <host>-rescue variants (flake/outputs.nix), so the plain host neither runs
+# Imported only by the <host>-netrescue / <host>-netinstall variants, so the plain host neither runs
 # the server nor builds the UKI; the next plain switch, or a return to an earlier generation, ends it.
-# Every host reuses the same private segment (catalog netbootLink): each one has its own link to its
+# Every server uses the selected target's private catalog segment: each one has its own link to its
 # targets, isolated by NAT, so only one server answers on a given link.
 {
   config,
@@ -11,7 +11,8 @@
   ...
 }:
 let
-  link = self.netbootLink;
+  cfg = config.ndh.rescueMode;
+  link = self.netbootTargets.${cfg.target}.link;
   server = config.services.netbootServer;
   netboot = self.nixosConfigurations.${config.ndh.rescueMode.netboot}.config;
   # The host's one rescue interface for its emulated machines (rescue-mode.d/ndhrescue.sh): a vmnet
@@ -32,10 +33,10 @@ let
       (builtins.readFile ./rescue-mode.d/ndhrescue.sh)
   );
   # The machines of the link, each with the netconsole stream its kernel sends to the server address.
-  machines.kiwi = {
-    inherit (link.kiwi) mac ip;
+  machines.${cfg.target} = {
+    inherit (link.client) mac ip;
     netconsolePort = netboot.ndh.netconsole.port;
-    netconsoleLog = "/var/log/netconsole-kiwi.log";
+    netconsoleLog = "/var/log/netconsole-${cfg.target}.log";
   };
   # The receiver's own binary (socat is a symlink to it): the application firewall keys its verdict on
   # the signed binary, and a nix binary is signed ad hoc, so a new socat would ask again.
@@ -50,8 +51,8 @@ in
   services.netbootServer = {
     enable = true;
     inherit (link) serverIp subnetPrefix;
-    kiwiMac = link.kiwi.mac;
-    staticLeases.${link.kiwi.mac} = link.kiwi.ip;
+    clientMac = link.client.mac;
+    staticLeases.${link.client.mac} = link.client.ip;
     # Netboot installer UKI (autonome, réseau/SSH en initrd, zfs/disko).
     # Le rescue atterrit sur l'environnement netboot, pas sur bringup.
     ukiImage = netboot.system.build.uki;
@@ -94,6 +95,7 @@ in
   # The rescue generation's marker: the operator's emulator (pkgs/qemu-host.d/) runs only where it exists,
   # and its netboot mode reproduces this link (addresses, served boot file, reserved MAC, netconsole).
   environment.etc."ndh/rescue-mode.json".text = builtins.toJSON {
+    inherit (cfg) target variant;
     inherit (server)
       serverIp
       subnetPrefix

@@ -63,23 +63,29 @@ let
     _: c: c.config.ndh.atticCache.enable or false
   ) self.nixosConfigurations;
   darwinSeatConfig = seat: self.darwinConfigurations.${seat}.config;
-  # The private NetBoot link (catalog.netplan.segments, name "kiwi-netboot"): bioskop serves,
-  # kiwi is the one reserved client. Consumers read the addresses here, never restate them.
+  netbootRegistry = import ./netboot-targets.nix;
+  netbootVariants = [
+    "netrescue"
+    "netinstall"
+  ];
+  # Each target names a private segment and a client reservation in the network catalog.
   mkNetbootLink =
-    catalog:
+    catalog: target:
     let
       segment = nixpkgs.lib.findFirst (
-        s: s.name == "kiwi-netboot"
-      ) (throw "segment kiwi-netboot is missing from the catalog") catalog.netplan.segments;
+        s: s.name == target.segment
+      ) (throw "netboot segment ${target.segment} is missing from the catalog") catalog.netplan.segments;
       byName =
         name:
         nixpkgs.lib.findFirst (
           h: h.name == name
-        ) (throw "host ${name} is missing from segment kiwi-netboot") segment.hosts;
+        ) (throw "host ${name} is missing from netboot segment ${target.segment}") segment.hosts;
       subnetPrefix = nixpkgs.lib.concatStringsSep "." (
         nixpkgs.lib.take 3 (nixpkgs.lib.splitString "." segment.gateway)
       );
     in
+    assert nixpkgs.lib.assertMsg (nixpkgs.lib.hasSuffix "/24" segment.cidr)
+      "netboot segment ${target.segment} must be a /24";
     {
       serverIp = segment.gateway;
       inherit subnetPrefix;
@@ -87,7 +93,7 @@ let
       # to the broadcast MAC (the server's is unknown in stage 1), and macOS drops a unicast IP datagram
       # carried in a link-level broadcast, so only a broadcast IP reaches the receiver.
       broadcastIp = "${subnetPrefix}.255";
-      kiwi = byName "kiwi-netboot";
+      client = byName target.client;
     };
 
   # kiwi's installed system streams its kernel log to bioskop over the home LAN (both are
@@ -1187,7 +1193,17 @@ rec {
   # fabric-plan input), so this is also the easiest way to diff the live underlay
   # against the blueprint / bbox reservations.
   catalog = catalogData;
-  netbootLink = mkNetbootLink catalogData;
+  netbootDefaultTarget = netbootRegistry.defaultTarget;
+  netbootTargets = nixpkgs.lib.mapAttrs (name: target: {
+    link = mkNetbootLink catalogData target;
+    configurations = nixpkgs.lib.genAttrs netbootVariants (variant: "${name}-${variant}");
+  }) netbootRegistry.targets;
+  # Compatibility view for consumers of the original Kiwi-only link.
+  netbootLink =
+    let
+      link = self.netbootTargets.kiwi.link;
+    in
+    builtins.removeAttrs link [ "client" ] // { kiwi = link.client; };
   inventory = inventoryData;
 
   diskoConfigurations = {
@@ -1481,37 +1497,35 @@ rec {
   # Each machine's own names, the principals of its ONE host certificate (keys-reconcile signs it from these).
   fleetHostNamesByMachine = fleetHostCertificates.names;
 
-  # <host>-netrescue / <host>-netinstall: the host plus the NetBoot server, serving kiwi's rescue (EROFS zvols of the
-  # installed pool) or its installer (ndh-switch --netrescue|--netinstall <host> <rev>); off in the plain host.
+  # <server>-<variant>-<target> serves the selected target; the shorter names keep the default target.
+  # The plain server configuration never imports the NetBoot service.
   darwinConfigurations =
     let
       merged = builtins.foldl' (acc: hostOutput: acc // hostOutput.darwinConfigurations) { } (
         builtins.attrValues hostOutputs
       );
+      variants = nixpkgs.lib.mapAttrsToList (
+        name: c:
+        let
+          mkVariant =
+            target: variant:
+            c.extendModules {
+              modules = [
+                ../modules/darwin/rescue-mode.nix
+                { ndh.rescueMode = { inherit target variant; }; }
+              ];
+            };
+        in
+        nixpkgs.lib.concatMap (
+          variant:
+          [ (nixpkgs.lib.nameValuePair "${name}-${variant}" (mkVariant self.netbootDefaultTarget variant)) ]
+          ++ nixpkgs.lib.mapAttrsToList (
+            target: _: nixpkgs.lib.nameValuePair "${name}-${variant}-${target}" (mkVariant target variant)
+          ) self.netbootTargets
+        ) netbootVariants
+      ) merged;
     in
-    merged
-    //
-      builtins.foldl'
-        (
-          acc: variant:
-          acc
-          // nixpkgs.lib.mapAttrs' (
-            name: c:
-            nixpkgs.lib.nameValuePair "${name}-${variant}" (
-              c.extendModules {
-                modules = [
-                  ../modules/darwin/rescue-mode.nix
-                  { ndh.rescueMode.netboot = "kiwi-${variant}"; }
-                ];
-              }
-            )
-          ) merged
-        )
-        { }
-        [
-          "netrescue"
-          "netinstall"
-        ];
+    merged // builtins.listToAttrs (nixpkgs.lib.concatLists variants);
 
   # Per-host nixosConfigurations expose `${name}-bringup` (per-host bringup
   # binding), `${name}-tart` (canonical runtime), and `${name}-nixos`
@@ -1541,53 +1555,43 @@ rec {
             kiwiNetconsole
           ];
         };
-      kiwiNetrescue = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        pkgs = pkgsFor { system = "x86_64-linux"; };
-        modules = [
-          ../modules/nixos/nerd-netboot.nix
-          ../modules/nixos/netboot-erofs-zvol-store.nix
-          ../hosts/kiwi/netboot.nix
-          (
+      netbootConfigurations = builtins.listToAttrs (
+        nixpkgs.lib.concatLists (
+          nixpkgs.lib.mapAttrsToList (
+            name: target:
             let
-              link = mkNetbootLink catalogData;
+              link = self.netbootTargets.${name}.link;
             in
-            {
-              ndh.netconsole = {
-                serverIp = link.broadcastIp;
-                clientIp = link.kiwi.ip;
-              };
-            }
-          )
-        ];
-      };
-      kiwiNetinstall = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        pkgs = pkgsFor { system = "x86_64-linux"; };
-        modules = [
-          ../modules/nixos/nerd-netboot.nix
-          ../hosts/kiwi/netboot.nix
-          (
-            let
-              link = mkNetbootLink catalogData;
-            in
-            {
-              ndh.netconsole = {
-                serverIp = link.broadcastIp;
-                clientIp = link.kiwi.ip;
-              };
-            }
-          )
-        ];
-      };
+            map (
+              variant:
+              nixpkgs.lib.nameValuePair self.netbootTargets.${name}.configurations.${variant} (
+                nixpkgs.lib.nixosSystem {
+                  inherit (target) system;
+                  pkgs = pkgsFor { inherit (target) system; };
+                  modules = [
+                    ../modules/nixos/nerd-netboot.nix
+                  ]
+                  ++ target.modules
+                  ++ target.variants.${variant}
+                  ++ [
+                    {
+                      ndh.netconsole = {
+                        serverIp = link.broadcastIp;
+                        clientIp = link.client.ip;
+                      };
+                    }
+                  ];
+                }
+              )
+            ) netbootVariants
+          ) netbootRegistry.targets
+        )
+      );
     in
     merged
+    // netbootConfigurations
     // {
       kiwi = mkKiwiSystem "tank" "kiwi-ESP";
-      # Netboot installer for kiwi: system.build.uki is the single EFI binary
-      # served by the darwin netboot server (services.netbootServer.ukiImage).
-      kiwi-netrescue = kiwiNetrescue;
-      kiwi-netinstall = kiwiNetinstall;
       # Bringup configuration for the external disk (pool "kiwi", ESP
       # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
       # update the system without a pool-name mismatch against the internal

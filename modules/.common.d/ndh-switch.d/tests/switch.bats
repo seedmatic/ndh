@@ -40,7 +40,16 @@ echo \$((\$(cat "$T/gen") + 1)) >"$T/gen"
 [ -e "$T/break" ] && touch "$T/down"
 exit \${STUB_EXIT:-0}
 STUB
-  chmod +x "$T/bin/ssh" "$T/bin/nixos-rebuild"
+  cat >"$T/bin/nix" <<STUB
+#!$BASH
+printf '%s\n' "nix \$*" >>"$T/evaluations"
+case "\$*" in
+  *'#netbootTargets.kiwi.configurations.netrescue') echo kiwi-netrescue ;;
+  *'#netbootTargets.other-target.configurations.netinstall') echo other-target-netinstall ;;
+  *) echo "unknown netboot target" >&2; exit 1 ;;
+esac
+STUB
+  chmod +x "$T/bin/ssh" "$T/bin/nixos-rebuild" "$T/bin/nix"
   export PATH="$T/bin:$PATH"
 
   host=$(uname -n)
@@ -73,6 +82,38 @@ sw() { bash "$T/ndh-switch" "$@"; }
   run sw --dry-run --netrescue bioskop "$MERGED"
   [ "$status" -eq 0 ]
   [[ "$output" == *"switch --flake 'github:seedmatic/ndh/$MERGED#bioskop-netrescue'"* ]]
+}
+@test "--netboot-target selects a registered target at the requested revision" {
+  run sw --dry-run --netrescue --netboot-target kiwi bioskop "$MERGED"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"switch --flake 'github:seedmatic/ndh/$MERGED#bioskop-netrescue-kiwi'"* ]]
+  grep -qx "nix eval --raw github:seedmatic/ndh/$MERGED#netbootTargets.kiwi.configurations.netrescue" "$T/evaluations"
+  [ ! -e "$T/calls" ]
+}
+@test "--netinstall supports a different target on a remote darwin server" {
+  run sw --dry-run --netboot-target other-target --netinstall nikopol "$MERGED"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"darwin.nikopol /usr/bin/sudo"* ]]
+  [[ "$output" == *"#nikopol-netinstall-other-target'"* ]]
+}
+@test "refused: an unregistered netboot target never switches a server" {
+  run sw --netrescue --netboot-target missing nikopol "$MERGED"
+  [ "$status" -eq 3 ]
+  [[ "$output" == *"cannot resolve netboot target missing"* ]]
+  [ ! -e "$T/calls" ]
+}
+@test "refused: a target without a netboot variant" {
+  run sw --netboot-target kiwi bioskop "$MERGED"
+  [ "$status" -eq 3 ]
+  [[ "$output" == *"--netboot-target requires"* ]]
+  [ ! -e "$T/calls" ]
+}
+@test "refused: a netboot target containing shell or Nix syntax" {
+  run sw --netrescue --netboot-target "kiwi';false" bioskop "$MERGED"
+  [ "$status" -eq 3 ]
+  [[ "$output" == *"invalid netboot target"* ]]
+  [ ! -e "$T/evaluations" ]
+  [ ! -e "$T/calls" ]
 }
 @test "refused: --netrescue on a NixOS guest" {
   run sw --netrescue nikopol-nixos "$MERGED"

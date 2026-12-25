@@ -2376,6 +2376,84 @@ in
     inherit pkgs;
     catalog = catalogData;
   };
+  netboot-server-variants =
+    let
+      servers = lib.filter (m: m.kind == "darwin") catalogData.machines;
+      variants = [
+        "netrescue"
+        "netinstall"
+      ];
+      checkVariant =
+        server: target: variant:
+        let
+          cfg = self.darwinConfigurations."${server.name}-${variant}-${target}".config;
+          entry = self.netbootTargets.${target};
+          marker = builtins.fromJSON cfg.environment.etc."ndh/rescue-mode.json".text;
+        in
+        cfg.ndh.rescueMode.target == target
+        && cfg.ndh.rescueMode.variant == variant
+        && cfg.ndh.rescueMode.netboot == entry.configurations.${variant}
+        && cfg.services.netbootServer.clientMac == entry.link.client.mac
+        && cfg.services.netbootServer.staticLeases.${entry.link.client.mac} == entry.link.client.ip
+        && marker.target == target
+        && marker.variant == variant
+        && builtins.attrNames marker.machines == [ target ];
+      fixtureSelf = self // {
+        netbootTargets = self.netbootTargets // {
+          fixture = self.netbootTargets.${self.netbootDefaultTarget} // {
+            configurations.netinstall = "fixture-netinstall";
+            link = self.netbootTargets.${self.netbootDefaultTarget}.link // {
+              client = {
+                mac = "02:00:00:00:00:42";
+                ip = self.netbootTargets.${self.netbootDefaultTarget}.link.client.ip;
+              };
+            };
+          };
+        };
+        nixosConfigurations = self.nixosConfigurations // {
+          fixture-netinstall.config = {
+            system.build.uki = pkgs.writeText "fixture-netinstall-uki" "";
+            ndh.netconsole.port = 16666;
+          };
+        };
+      };
+      fixture =
+        (self.darwinConfigurations.bioskop.extendModules {
+          specialArgs.self = fixtureSelf;
+          modules = [
+            ../modules/darwin/rescue-mode.nix
+            {
+              ndh.rescueMode = {
+                target = "fixture";
+                variant = "netinstall";
+              };
+            }
+          ];
+        }).config;
+    in
+    assert lib.assertMsg (lib.all (
+      server:
+      !(self.darwinConfigurations.${server.name}.config.services.netbootServer.enable or false)
+      && lib.all (
+        variant:
+        self.darwinConfigurations."${server.name}-${variant}".config.ndh.rescueMode.target
+        == self.netbootDefaultTarget
+        && lib.all (target: checkVariant server target variant) (builtins.attrNames self.netbootTargets)
+      ) variants
+    ) servers) "netboot-server-variants: target selection or default aliases disagree";
+    assert lib.assertMsg (
+      fixture.services.netbootServer.clientMac == fixtureSelf.netbootTargets.fixture.link.client.mac
+      &&
+        fixture.services.netbootServer.ukiImage.drvPath
+        == fixtureSelf.nixosConfigurations.fixture-netinstall.config.system.build.uki.drvPath
+      &&
+        builtins.attrNames (builtins.fromJSON fixture.environment.etc."ndh/rescue-mode.json".text).machines
+        == [ "fixture" ]
+      && fixture.launchd.daemons ? netconsole-fixture
+      && !(fixture.launchd.daemons ? netconsole-kiwi)
+      && lib.elem "UDP-RECV:16666,reuseaddr" fixture.launchd.daemons.netconsole-fixture.serviceConfig.ProgramArguments
+    ) "netboot-server-variants: a server still hardcodes the Kiwi client";
+    pkgs.runCommand "netboot-server-variants" { } "touch $out";
   canary-proven-record-bats =
     import ../modules/nixos/secret-material-guard.d/canary-proven.d/tests/package.nix
       {

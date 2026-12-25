@@ -1,7 +1,8 @@
 # Netboot Kiwi — Réseau privé (172.32.0.0/24)
 
 > Flow complet (C4/UML) : voir [netboot-bringup.adoc](netboot-bringup.adoc).
-> Le serveur netboot est uniquement `bioskop` (macOS). L'ancien module NixOS
+> Chaque serveur Darwin de la fleet (`bioskop` ou `nikopol`) peut servir une cible sélectionnée.
+> Kiwi est la première cible du registre extensible `flake/netboot-targets.nix`. L'ancien module NixOS
 > (dnsmasq proxyDHCP + `/srv/tftp`) a été supprimé (déprécié).
 
 ## Architecture
@@ -42,7 +43,8 @@
 
 ### Boot file (UKI EFI, voir netboot-bringup.adoc)
 - `/private/tftpboot/nixos-netboot.efi` — UKI unique (noyau + initrd + cmdline), x86_64 EFI
-- Produit par `nixosConfigurations.kiwi-netboot` (`modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix`) et synchronisé
+- Produit par `nixosConfigurations.kiwi-netrescue` ou `kiwi-netinstall` selon la variante
+  (`modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix`) et synchronisé
   depuis le store Nix à l'activation (`netboot-server.nix`, option `ukiImage`). Plus de `pxelinux.0` (BIOS).
 
 ### Réseau
@@ -104,11 +106,19 @@
 Le module `modules/darwin/netboot-server.nix` est paramétrable :
 - `serverIp` : IP du serveur sur le réseau privé
 - `subnetPrefix` : préfixe du subnet (ex: "172.32.0")
-- `kiwiMac` : MAC de la machine à booter
+- `clientMac` : MAC de la cible sélectionnée (`kiwiMac` reste un alias de compatibilité)
 - `bootfile` : fichier de boot (nixos-netboot.efi par défaut, EFI uniquement)
 - `tftpRoot` : répertoire TFTP
 - `ipPoolStart` / `ipPoolEnd` : pool DHCP
 - `serverName` : nom du serveur
 
-Pour nikopol, créer une instance du module avec les bons paramètres dans la config darwin de nikopol.
+Les variantes de nikopol sont générées automatiquement, sans instance manuelle du module :
+
+```sh
+ndh-switch --netrescue --netboot-target kiwi nikopol <sha-complet-pousse-et-merge>
+ndh-switch --netinstall --netboot-target kiwi nikopol <sha-complet-pousse-et-merge>
+```
+
+Le serveur revient au mode normal avec `ndh-switch nikopol <sha-complet-pousse-et-merge>`.
+Un seul serveur doit être actif sur un lien physique netboot donné.
 Pour l'iMac 27", vérifier d'abord la mémoire et le disque (voir section ci-dessus).

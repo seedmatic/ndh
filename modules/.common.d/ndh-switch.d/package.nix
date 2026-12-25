@@ -41,6 +41,7 @@ pkgs.writeShellApplication {
   runtimeInputs = with pkgs; [
     coreutils
     git
+    nix
     nixos-rebuild-ng
     openssh
     yq-go

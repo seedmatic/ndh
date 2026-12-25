@@ -201,7 +201,7 @@ def main():
             options = parse_options(data, 240)
             msg_type = options.get(53, b'\x00')[0] if 53 in options else 0
             mac = ":".join(f"{b:02x}" for b in chaddr)
-            if chaddr != bytes.fromhex("@kiwiMac@"):
+            if chaddr != bytes.fromhex("@clientMac@"):
                 continue
             ciaddr_str = socket.inet_ntoa(struct.pack("!I", ciaddr)) if ciaddr != 0 else "0.0.0.0"
             bsdp_mt = get_bsdp_msg_type(options.get(43, b''))
