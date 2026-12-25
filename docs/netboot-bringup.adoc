@@ -20,11 +20,11 @@ This document describes the current code, not an end-to-end installation already
 
 |Fleet variants
 |Explicit server/target selection, UKI serving and rescue-link marker.
-|The `netboot-server-variants` flake check passes; no target-less server aliases remain.
+|The updated rescue configuration evaluates. The full server-variant check requires disko-derived bundle inputs.
 
 |Kiwi netrescue
-|Initrd without the appended squashfs; read-only `tank` import and three EROFS lower layers.
-|Import and EROFS mounts tested. Selecting the installed profile and entering its stage 2 still need a boot test.
+|Initrd without the appended squashfs; writable `tank`, read-only snapshot lowers and three EROFS layers.
+|Import/mount configuration evaluates. The updated UKI and writable maintenance still need a VM boot test.
 
 |Kiwi netinstall
 |Tool-equipped installation initrd without squashfs; a separate streamed installation bundle.
@@ -49,7 +49,8 @@ language feature. The *server* and the *target* have separate configurations:
 * `darwinConfigurations.<server>-netinstall-<target>` builds the exact install bundle and serves its
   self-contained installer UKI. Bundle build failures prevent activation.
 * `nixosConfigurations.<target>-netrescue` uses the target's installed store layers. It requires an
-  existing disk layout; Kiwi imports its `tank` pool read-only and uses a temporary writable overlay.
+  existing disk layout; Kiwi imports `tank` read-write, uses read-only snapshot lowers and temporary
+  writable overlays, and retains live dataset mounts for explicit maintenance.
 * `nixosConfigurations.<target>-netinstall` boots an SSH-enabled installation initrd without a
   squashfs store or an existing disk layout.
 
@@ -177,7 +178,9 @@ The actual UKI size still needs to be measured after building; no fixed size is 
 
 For `kiwi-netrescue`, `netboot-erofs-zvol-store.nix` overrides the netboot ramdisk to contain only
 the initial ramdisk, without the appended squashfs. It imports `tank` with
-`zpool import -N -f -o readonly=on tank`, then mounts the EROFS volumes by filesystem label:
+`zpool import -N -f -o readonly=off tank`, then mounts the EROFS volumes by filesystem label.
+The EROFS filesystems remain read-only; pool-level read-only mode would also block
+the persistent upper, profiles, Nix database and maintenance mounts.
 
 The import requires the physical ZFS partition's device unit, using `disk-main-zfs` from the shared
 disko layout, and explicitly starts and waits for `systemd-udev-settle.service`.
@@ -192,18 +195,107 @@ NixOS's normal initrd activation and switch-root services. A newer rescue revisi
 reinstalling the host layer; older layers that also contain a rescue closure remain usable.
 There is no fallback to an arbitrary closure if the installed profile or its files are missing.
 
-The installed `tank/root`, `tank/nix` and `tank/home` datasets are mounted read-only under
-`/run/ndh-netrescue/lower-{root,nix,home}`. Writable overlays for `/`, `/nix` and `/home` use a
+Before mounting, netrescue atomically snapshots `tank/root`, `tank/nix` and `tank/home`
+as `@ndh-netrescue-<boot-id>` (the kernel boot ID without hyphens).
+These snapshots are mounted read-only under `/run/ndh-netrescue/lower-{root,nix,home}`.
+The live datasets are separately mounted read-write under
+`/run/ndh-netrescue/datasets/{root,nix,home}` for explicit maintenance.
+A read-only bind of a live dataset would not freeze it: repairing that dataset through
+another mount would change an active overlay lower. Snapshots keep the diagnostic view
+stable while the installed system is updated.
+Writable overlays for `/`, `/nix` and `/home` use a
 separate tmpfs upper/work area under `/run/ndh-netrescue/rw`. This preserves installed profiles,
 the Nix database and persistent configuration while keeping rescue writes temporary.
 The installed store upper, `/run/ndh-netrescue/lower-nix/.rw-store/upper`, is bind-mounted
 read-only at `/nix/.ro-store.installed`, ahead of the three EROFS lowers.
 This exposes closures built or downloaded after installation. The bind waits for the
-read-only `tank/nix` and temporary `/nix` mounts, and remains mounted through switch-root.
+read-only `tank/nix` snapshot and temporary `/nix` mounts, and remains mounted through switch-root.
 Mounting a tmpfs over `/nix/.rw-store` without retaining this installed upper would hide
 new generations even though `/nix/var/nix/profiles/system` still points to them.
-The ESP is mounted read-only as well. `/run`, including these backing mounts, is propagated through
-switch-root. Rebooting discards the rescue uppers; this is not the normal writable disk boot.
+The ESP is mounted read-write at `/run/ndh-netrescue/datasets/boot`, with a read-only
+bind at the rescue's `/boot`. `/run`, including these backing mounts, is propagated through
+switch-root. Rebooting discards the rescue uppers, not explicit maintenance writes.
+This is not the normal writable disk boot, nor a forensic read-only pool import.
+
+=== Repairing the installed system from netrescue
+
+Use the existing rescue tools after switch-root. No additional rescue variant,
+installer, disko invocation or formatting is needed. An already running rescue with
+`tank readonly=on` cannot gain this capability by remounting or entering a chroot:
+build and boot the updated netrescue UKI first. Do not export its active pool.
+
+As root, enter a private mount namespace and mount the live installation under an
+unused `/mnt`. These mounts do not replace the rescue's `/nix/store` or its RAM uppers:
+
+[source,shell]
+----
+unshare --mount --propagation private bash
+set -euo pipefail
+if [ "$(zpool get -H -o value readonly tank)" != off ]; then
+  echo "tank is read-only; boot the updated netrescue UKI first" >&2
+  exit 1
+fi
+if mountpoint -q /mnt; then
+  echo "/mnt is already mounted; use an unused mount namespace/root" >&2
+  exit 1
+fi
+mkdir -p /mnt
+mount --bind /run/ndh-netrescue/datasets/root /mnt
+mkdir -p /mnt/nix /mnt/home /mnt/boot
+mount --bind /run/ndh-netrescue/datasets/nix /mnt/nix
+mount --bind /run/ndh-netrescue/datasets/home /mnt/home
+mount --bind /run/ndh-netrescue/datasets/boot /mnt/boot
+
+for layer in host imac nixos; do
+  mkdir -p "/mnt/nix/.ro-store.$layer"
+  mount -o bind,ro "/nix/.ro-store.$layer" "/mnt/nix/.ro-store.$layer"
+done
+mkdir -p /mnt/nix/store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
+mount -t overlay overlay \
+  -o lowerdir=/mnt/nix/.ro-store.host:/mnt/nix/.ro-store.imac:/mnt/nix/.ro-store.nixos,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work \
+  /mnt/nix/store
+df -h /mnt/nix
+nixos-enter --root /mnt
+----
+
+The maintenance store uses the three immutable EROFS lowers and the live persistent
+upper/work directories, not the rescue's snapshot-as-lower or tmpfs upper.
+Inside `nixos-enter`, rebuild the disk boot generation without switching the running
+rescue system. Use the target's local Nix database, not the rescue daemon:
+
+[source,shell]
+----
+export NIX_REMOTE=local
+nixos-rebuild boot --refresh --flake github:seedmatic/ndh/develop#kiwi -L -v
+exit
+----
+
+Back in the private mount namespace, run `umount -R /mnt`, then `exit`.
+Maintenance writes persist; ordinary writes to the rescue's `/`, `/nix` and `/home`
+remain temporary. These commands never rewrite the EROFS volumes. The NixOS and iMac
+base images remain immutable; consolidating the upper is a separate host-image
+replacement and must not overwrite an EROFS volume still mounted by rescue or maintenance.
+
+The three boot-scoped snapshots are retained until explicitly removed. They preserve
+blocks deleted from live datasets, including store paths needed by the running rescue.
+Check pool availability before rebuilding. Record the suffix printed by
+`journalctl -b -u netboot-zpool-import.service`, or obtain it in this rescue with
+`tr -d '-' < /proc/sys/kernel/random/boot_id`.
+After leaving rescue and booting the installed disk, list them with
+`zfs list -t snapshot -o name,used,creation -r tank`.
+Set `rescue_boot_id` to the recorded suffix, then remove only that boot's snapshots:
+
+[source,shell]
+----
+for dataset in root nix home; do
+  sudo zfs destroy "tank/$dataset@ndh-netrescue-${rescue_boot_id:?Set the recorded rescue boot ID first}"
+done
+----
+
+Do not remove snapshots still backing a running rescue. This is a boot-consistency
+mechanism, not a scheduled backup or replication policy.
+
+=== Rescue kernel and installed userspace
 
 The rescue UKI supplies its own kernel and complete runtime module tree, including external modules
 such as ZFS. The installed kernel version does not have to match. The runtime payload dereferences
@@ -369,9 +461,9 @@ This is a temporary workaround for that old internal-disk configuration, not
 private-key provisioning into the Nix store or UKI. If the source key is unavailable,
 use netrescue or the previous installed generation to regain access.
 An SSH failure alone need not prevent switch-root: inspect `systemctl --failed`
-and the journal for the actual mount or boot failure. Netrescue uses read-only
-disk datasets and temporary writable uppers; a switch there is not a persistent
-update of the installed system.
+and the journal for the actual mount or boot failure. Netrescue's running system uses read-only
+dataset snapshots and temporary writable uppers; a switch there is not a persistent
+update of the installed system. Use the live installation under `/mnt` for a persistent rebuild.
 
 Stage 1 requests IPv4 DHCP on wired NICs, including the installed iMac initrd.
 This provides remote access over Ethernet or QEMU's rescue link, not Wi-Fi.
@@ -460,8 +552,10 @@ Validate the installed desktop separately with `journalctl -b -u display-manager
 
 The command prints serial/monitor socket paths and the netconsole log.
 Check DHCP and TFTP, then host-key generation and an authenticated stage-1 SSH login.
-For netrescue, additionally verify all three EROFS mounts, overlay ordering and the read-only pool
-import. Install once, then serve a newer netrescue revision without regenerating the disk images.
+For netrescue, additionally verify all three EROFS mounts, overlay ordering, the read-write pool
+import, read-only snapshot lowers and read-write maintenance dataset mounts.
+Verify that rescue `/boot` is a read-only bind of the writable maintenance ESP.
+Install once, then serve a newer netrescue revision without regenerating the disk images.
 Verify that `/run/current-system` selects the installed profile, while `/run/booted-system/init`
 points to that profile's init and its `kernel-modules` points to the retained rescue payload.
 Check that this tree contains modules for `uname -r` and that `/`, `/nix` and `/home` retain tmpfs
@@ -606,8 +700,9 @@ sequenceDiagram
         Operator->>INST: Verify fingerprint and authenticate with operator key
     and Store mounts
         alt netrescue
-            INST->>INST: Import tank read-only
-            INST->>INST: Mount installed datasets with tmpfs uppers
+            INST->>INST: Import tank read-write and snapshot root/nix/home
+            INST->>INST: Mount read-only snapshots with tmpfs uppers
+            INST->>INST: Retain live dataset and ESP mounts for maintenance
             INST->>INST: Mount labeled EROFS layers
             INST->>INST: Overlay host above iMac above NixOS with a tmpfs upper
             INST->>INST: Resolve installed system profile from tank/nix
