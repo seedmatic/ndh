@@ -1,7 +1,6 @@
 {
   lib,
   guestPkgs,
-  sopsNix,
   poolName ? "kiwi",
   espLabel ? "kiwi-ESP-ext",
   extraModules ? [ ],
@@ -11,7 +10,6 @@
 }@args:
 import ./netinstall-image.nix (
   builtins.removeAttrs args [
-    "sopsNix"
     "extraModules"
   ]
   // {
@@ -24,7 +22,6 @@ import ./netinstall-image.nix (
           system = "x86_64-linux";
           pkgs = guestPkgs;
           modules = [
-            sopsNix.nixosModules.sops
             ../../hosts/kiwi/nixos.nix
             { config.imac = { inherit poolName espLabel; }; }
           ]

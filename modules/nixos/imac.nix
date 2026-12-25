@@ -174,20 +174,6 @@
       systemd.services.emergency.environment.SYSTEMD_SULOGIN_FORCE = "1";
       systemd.services.rescue.environment.SYSTEMD_SULOGIN_FORCE = "1";
 
-      # SOPS: kiwi decrypts with its own SSH host key (converted to age).
-      # The host public key is a recipient in .sops.yaml for .secrets.
-      sops = {
-        defaultSopsFile = ../../.secrets;
-        age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-        secrets."wifi/zygonet-plus/password" = { };
-        templates."nm-wifi-env" = {
-          content = ''
-            ZYGOPLUS_PSK=${config.sops.placeholder."wifi/zygonet-plus/password"}
-          '';
-          path = "/run/secrets/nm-wifi-env";
-        };
-      };
-
       # Network
       networking = {
         hostName = lib.mkDefault "imac";
@@ -195,44 +181,6 @@
         networkmanager.enable = true;
         firewall.enable = false;
         networkmanager.dns = "systemd-resolved";
-
-        # Declarative Wi-Fi profile for zygonet-Plus (WPA2).  The PSK is
-        # injected at runtime via envsubst from the sops template above, so
-        # it never lands in the Nix store.
-        networkmanager.ensureProfiles = {
-          profiles = {
-            zygonet-Plus = {
-              connection = {
-                id = "zygonet-Plus";
-                type = "wifi";
-              };
-              wifi = {
-                mode = "infrastructure";
-                ssid = "zygonet-Plus";
-              };
-              wifi-security = {
-                auth-alg = "open";
-                key-mgmt = "wpa-psk";
-                psk = "$ZYGOPLUS_PSK";
-              };
-              ipv4 = {
-                method = "auto";
-              };
-              ipv6 = {
-                addr-gen-mode = "stable-privacy";
-                method = "auto";
-              };
-            };
-          };
-          environmentFiles = [ "/run/secrets/nm-wifi-env" ];
-        };
-      };
-
-      # Ensure the NetworkManager profile service runs after sops has
-      # installed the secret template.
-      systemd.services.NetworkManager-ensure-profiles = {
-        after = [ "sops-install-secrets.service" ];
-        requires = [ "sops-install-secrets.service" ];
       };
 
       # DNS / mDNS
@@ -336,6 +284,7 @@
         description = "Set HDD fan to manual speed";
         wantedBy = [ "multi-user.target" ];
         after = [ "systemd-modules-load.service" ];
+        unitConfig.ConditionPathExists = "/sys/devices/platform/applesmc.768/fan2_manual";
         serviceConfig = {
           Type = "oneshot";
           ExecStartPre = "/run/current-system/sw/bin/sleep 3";
