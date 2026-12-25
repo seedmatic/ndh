@@ -1579,6 +1579,28 @@ rec {
       anyMainName = hostMainNameForProfile hostCatalog.${anyHostName}.hostProfile;
       mkKiwiSystem =
         poolName: espLabel:
+        let
+          mkWiredProfile = id: mac: metric: {
+            connection = {
+              inherit id;
+              type = "ethernet";
+              autoconnect-priority = 10;
+            };
+            ethernet.mac-address = mac;
+            ipv4 = {
+              method = "auto";
+              route-metric = metric;
+            };
+            ipv6 = {
+              method = "auto";
+              route-metric = metric;
+            };
+          };
+          wiredProfiles = {
+            kiwi-ethernet = mkWiredProfile "kiwi-ethernet" catalogData.netplan.lan.hosts.kiwi.mac 600;
+            kiwi-qemu-lan = mkWiredProfile "kiwi-qemu-lan" catalogData.netplan.lan.hosts.kiwi-wifi.mac 100;
+          };
+        in
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           pkgs = pkgsFor { system = "x86_64-linux"; };
@@ -1589,6 +1611,18 @@ rec {
             {
               config.imac.poolName = poolName;
               config.imac.espLabel = espLabel;
+              config.environment.etc = nixpkgs.lib.mapAttrs' (
+                name: profile:
+                nixpkgs.lib.nameValuePair "NetworkManager/system-connections/${name}.nmconnection" {
+                  text = nixpkgs.lib.generators.toINI { } profile;
+                  mode = "0600";
+                }
+              ) wiredProfiles;
+              config.networking.networkmanager.ensureProfiles.profiles.zygonet-Plus = {
+                wifi.mac-address = catalogData.netplan.lan.hosts.kiwi-wifi.mac;
+                ipv4.route-metric = 100;
+                ipv6.route-metric = 100;
+              };
             }
             kiwiNetconsole
           ];

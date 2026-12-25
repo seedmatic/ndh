@@ -86,6 +86,26 @@ but no router option. Internet's default route must come from the other connecti
 (Wi-Fi on the physical iMac, the second QEMU NIC's LAN/NAT stand-in).
 QEMU keeps the rescue NIC first so that stage one's `eth0` and netconsole stay consistent;
 interface enumeration must not make the isolated rescue server an Internet gateway.
+The installed Kiwi configurations match their wired NetworkManager profiles by the
+catalog MACs, never by interface names: `kiwi-ethernet` uses Kiwi's Ethernet MAC;
+`kiwi-qemu-lan` uses the Wi-Fi reservation MAC that QEMU assigns to its LAN stand-in.
+The Wi-Fi and emulated LAN routes have metric 100, ahead of Ethernet's 600.
+Ethernet can still provide a fallback default route on a real LAN, but rescue DHCP
+never supplies one. Public wired profiles live in `/etc/NetworkManager/system-connections`
+with mode `0600`, independently of the Wi-Fi secret setup.
+The existing Wi-Fi profile matches the catalog's permanent Wi-Fi MAC as well as
+its SSID/type; it does not clone the address. The physical Wi-Fi and emulated LAN
+profiles share this MAC but select different connection types.
+After switching the installed system, reload and activate the QEMU guest's profiles
+to replace previously active ad-hoc connections, bringing up the Internet connection first:
+
+[source,shell]
+----
+sudo nmcli connection reload
+sudo nmcli connection up kiwi-qemu-lan
+sudo nmcli connection up kiwi-ethernet
+----
+
 Existing clients must renew their DHCP lease after the server update. To remove a
 previous rescue default route temporarily without disconnecting `eth0`, run on Kiwi:
 
