@@ -150,6 +150,13 @@ The module forces the whole `fileSystems` attrset because overriding a mount's o
 remove the inherited squashfs entry.
 
 The labels, mount names and zvol capacities come from `modules/nixos/netinstall-store-layers.nix`.
+The shared layout reserves 2 GiB for NixOS, 6 GiB for iMac and 512 MiB for host (8.5 GiB total).
+The Kiwi bundle measured on December 25, 2026 contained 1,523 MiB, 5,126 MiB and 125 MiB respectively:
+the host volume retains about four times the measured image size, while the shared layers retain
+about 525 MiB and 1,018 MiB of headroom. Future bundle builds reject any image exceeding its capacity.
+The images are already 4 KiB-aligned and are not padded to the zvol size; streaming and read-back
+verification use the actual image size. Reducing a zvol saves disk reservation, not network bytes.
+These capacities apply to newly formatted disks; rebuilding a bundle does not resize an existing zvol.
 `netinstall-image.nix` packs the shared NixOS and iMac layers plus the host delta, writes them
 into zvols and registers the union in the target Nix database.
 An empty zpool or unpopulated zvols are not sufficient. An old disk image may also lack store paths
