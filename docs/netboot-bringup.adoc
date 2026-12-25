@@ -196,6 +196,12 @@ The installed `tank/root`, `tank/nix` and `tank/home` datasets are mounted read-
 `/run/ndh-netrescue/lower-{root,nix,home}`. Writable overlays for `/`, `/nix` and `/home` use a
 separate tmpfs upper/work area under `/run/ndh-netrescue/rw`. This preserves installed profiles,
 the Nix database and persistent configuration while keeping rescue writes temporary.
+The installed store upper, `/run/ndh-netrescue/lower-nix/.rw-store/upper`, is bind-mounted
+read-only at `/nix/.ro-store.installed`, ahead of the three EROFS lowers.
+This exposes closures built or downloaded after installation. The bind waits for the
+read-only `tank/nix` and temporary `/nix` mounts, and remains mounted through switch-root.
+Mounting a tmpfs over `/nix/.rw-store` without retaining this installed upper would hide
+new generations even though `/nix/var/nix/profiles/system` still points to them.
 The ESP is mounted read-only as well. `/run`, including these backing mounts, is propagated through
 switch-root. Rebooting discards the rescue uppers; this is not the normal writable disk boot.
 
@@ -230,14 +236,17 @@ Kiwi has no SOPS dependency; the initrd's temporary SSH identity is not the inst
 |`tank/nix-store-host` |`nix-host` |`/nix/.ro-store.host`
 |===
 
-The overlay at `/nix/store` uses
-`lowerdir=/nix/.ro-store.host:/nix/.ro-store.imac:/nix/.ro-store.nixos`: the host layer has precedence.
+The normal installed overlay at `/nix/store` uses the three EROFS lowers, with the host
+layer first, and the persistent writable upper on `tank/nix`.
+Netrescue instead uses
+`lowerdir=/nix/.ro-store.installed:/nix/.ro-store.host:/nix/.ro-store.imac:/nix/.ro-store.nixos`:
+installed store updates have precedence over the immutable images, with a new temporary upper.
 
 The rescue override extends the inherited initrd module lists rather than replacing them.
 Disk controllers and block-device drivers must remain available to discover the zvols.
 The squashfs driver may remain in the initrd, but rescue has no appended squashfs store or squashfs mount.
 Its upper and work directories are `/nix/.rw-store/store` and `/nix/.rw-store/work` on tmpfs;
-the root filesystem is also tmpfs. The old squashfs mount `/nix/.ro-store` is not retained.
+the root filesystem also has a temporary overlay upper. The old squashfs mount `/nix/.ro-store` is not retained.
 The module forces the whole `fileSystems` attrset because overriding a mount's options would not
 remove the inherited squashfs entry.
 
