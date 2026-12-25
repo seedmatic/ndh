@@ -1,0 +1,141 @@
+import hashlib
+import io
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import tarfile
+import unittest
+
+
+SCRIPTS = Path(__file__).resolve().parent
+GNU_TAR = "GNU tar" in subprocess.run(
+    ["tar", "--version"], capture_output=True, text=True
+).stdout
+
+
+class InstallTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "state").mkdir()
+        self.volume = self.root / "volume"
+        self.volume.write_bytes(b"\0" * 4096)
+        self.payload = b"EROFS test payload"
+        digest = hashlib.sha256(self.payload).hexdigest()
+        (self.root / "layers.tsv").write_text(
+            f"nixos\t{self.volume}\t{len(self.payload)}\t{digest}\t4096\n"
+        )
+        # A regular file substitutes for the zvol; writes and checksum checks are real.
+        script = (SCRIPTS / "receive.sh").read_text().replace(
+            "[[ -b $volume ]]", "[[ -f $volume ]]"
+        )
+        self.receiver = self.root / "receive.sh"
+        self.receiver.write_text(script)
+        tools = self.root / "bin"
+        tools.mkdir()
+        blockdev = tools / "blockdev"
+        blockdev.write_text('#!/usr/bin/env bash\nwc -c < "$2"\n')
+        blockdev.chmod(0o755)
+        self.env = {
+            **os.environ,
+            "PATH": f"{tools}:{os.environ['PATH']}",
+            "NDH_INSTALL_DIR": str(self.root),
+            "TAR_FILENAME": "nixos.erofs",
+            "TAR_SIZE": str(len(self.payload)),
+        }
+
+    def receive(self, payload=None, **env):
+        return subprocess.run(
+            ["bash", str(self.receiver)],
+            input=self.payload if payload is None else payload,
+            env={**self.env, **env},
+            capture_output=True,
+        )
+
+    def test_stream_is_written_and_verified(self):
+        result = self.receive()
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual(self.volume.read_bytes()[:len(self.payload)], self.payload)
+        self.assertTrue((self.root / "state/nixos.done").exists())
+
+    def test_corrupted_stream_never_marks_layer_complete(self):
+        result = self.receive(b"X" * len(self.payload))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"checksum mismatch", result.stderr)
+        self.assertFalse((self.root / "state/nixos.done").exists())
+
+    def test_wrong_archive_size_is_rejected_before_writing(self):
+        result = self.receive(TAR_SIZE="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"incorrect size", result.stderr)
+        self.assertEqual(self.volume.read_bytes(), b"\0" * 4096)
+
+    def test_unexpected_member_is_rejected(self):
+        result = self.receive(TAR_FILENAME="../../other")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"unexpected archive member", result.stderr)
+        self.assertEqual(self.volume.read_bytes(), b"\0" * 4096)
+
+    def test_duplicate_layer_is_rejected_before_writing(self):
+        (self.root / "state/nixos.done").touch()
+        result = self.receive()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"duplicate", result.stderr)
+        self.assertEqual(self.volume.read_bytes(), b"\0" * 4096)
+
+    def test_confirmation_must_match_disk(self):
+        result = subprocess.run(
+            ["bash", str(SCRIPTS / "install.sh"),
+             "--disk", "/dev/sda", "--confirm", "/dev/sdb"],
+            capture_output=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"--confirm must repeat", result.stderr)
+
+    def test_other_layer_names_use_the_same_receiver(self):
+        manifest = self.root / "layers.tsv"
+        manifest.write_text(manifest.read_text().replace("nixos\t", "other-host\t"))
+        result = self.receive(TAR_FILENAME="other-host.erofs")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertTrue((self.root / "state/other-host.done").exists())
+
+    def test_image_larger_than_zvol_capacity_is_refused(self):
+        manifest = self.root / "layers.tsv"
+        manifest.write_text(manifest.read_text().replace("\t4096\n", "\t1\n"))
+        result = self.receive()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"exceeds its zvol capacity", result.stderr)
+        self.assertEqual(self.volume.read_bytes(), b"\0" * 4096)
+
+    @unittest.skipUnless(GNU_TAR, "GNU tar is required")
+    def test_archive_stream_uses_receiver(self):
+        result = self.extract_archive(self.archive())
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual(self.volume.read_bytes()[:len(self.payload)], self.payload)
+        self.assertFalse((self.root / "nixos.erofs").exists())
+
+    @unittest.skipUnless(GNU_TAR, "GNU tar is required")
+    def test_truncated_archive_fails(self):
+        result = self.extract_archive(self.archive()[:513])
+        self.assertNotEqual(result.returncode, 0)
+
+    def archive(self):
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            member = tarfile.TarInfo("nixos.erofs")
+            member.size = len(self.payload)
+            archive.addfile(member, io.BytesIO(self.payload))
+        return stream.getvalue()
+
+    def extract_archive(self, archive):
+        return subprocess.run(
+            ["tar", "--extract", "--file=-",
+             '--to-command=bash "$NDH_INSTALL_DIR/receive.sh"'],
+            input=archive, env=self.env, cwd=self.root, capture_output=True,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2376,6 +2376,20 @@ in
     inherit pkgs;
     catalog = catalogData;
   };
+  netinstall-stream =
+    pkgs.runCommand "netinstall-stream"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.bash
+          pkgs.coreutils
+          pkgs.gnutar
+        ];
+      }
+      ''
+        python3 ${../modules/nixos/netinstall.d}/test_install.py
+        touch "$out"
+      '';
   netboot-server-variants =
     let
       servers = lib.filter (m: m.kind == "darwin") catalogData.machines;

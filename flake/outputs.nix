@@ -1061,8 +1061,13 @@ let
       lib = nixpkgs.lib;
       hostPkgs = pkgsFor { system = "x86_64-linux"; };
       guestPkgs = pkgsFor { system = "x86_64-linux"; };
+      ndhStoreApi = mkNdhStoreApiFor (pkgsFor {
+        system = "x86_64-linux";
+      });
       sopsNix = inputs.sops-nix;
       netbootSystemPath = self.nixosConfigurations.kiwi-netrescue.config.system.build.toplevel;
+      nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
+      imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
       nixBashTrampoline = ndhNixBashTrampolineLinux;
       inherit poolName espLabel name;
       shellBoot = true;
@@ -1071,10 +1076,34 @@ let
           system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
         }
         {
-          kiwi.qemuDebug = true;
+          imac.qemuDebug = true;
         }
       ];
     }).diskImages;
+
+  mkNetinstallBundles =
+    system:
+    nixpkgs.lib.mapAttrs' (
+      name: target:
+      nixpkgs.lib.nameValuePair "${name}-install-bundle" (
+        (import ../modules/nixos/netinstall-image.nix {
+          lib = nixpkgs.lib;
+          hostPkgs = pkgsFor { inherit system; };
+          guestPkgs = pkgsFor { system = target.system; };
+          ndhStoreApi = mkNdhStoreApiFor (pkgsFor {
+            inherit system;
+          });
+          guestSystem = self.nixosConfigurations.${target.install.configuration};
+          netbootSystemPath = self.nixosConfigurations.${name + "-netrescue"}.config.system.build.toplevel;
+          nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
+          imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
+          nixBashTrampoline = ndhNixBashTrampolineLinux;
+          poolName = "tank";
+          espLabel = "${name}-ESP";
+          hostLabel = name;
+        }).installBundle
+      )
+    ) (nixpkgs.lib.filterAttrs (_: target: target ? install) netbootRegistry.targets);
 
 in
 rec {
@@ -1241,34 +1270,8 @@ rec {
     '';
 
   packages =
-    (import ../flake/packages.nix {
-      inherit
-        self
-        hostCatalog
-        catalogData
-        inputs
-        mkNdhBootstrapRuntimePackage
-        mkNdhBringupRuntimeInstaller
-        mkNdhDiskoPinnedModule
-        mkNdhLogCapturePackage
-        mkNdhStoreApiFor
-        mkNdhVmTartBootstrapInstallerPackage
-        mkNixBuildObservePackage
-        mkBaremetalLinkPackages
-        incusClusterJoinPackages
-        hostMainNameForProfile
-        ndhBringupRuntimeAttr
-        pkgsFor
-        ndhNixBashTrampolineDarwin
-        ndhNixBashTrampolineLinux
-        nixpkgs
-        ceremonyVm
-        darwinConfigurations
-        hostOutputs
-        ;
-    })
-    // {
-      aarch64-linux =
+    let
+      basePackages =
         (import ../flake/packages.nix {
           inherit
             self
@@ -1294,104 +1297,143 @@ rec {
             darwinConfigurations
             hostOutputs
             ;
-        }).aarch64-linux
-        // (
-          let
-            mkKiwiDiskImage =
-              {
-                poolName,
-                espLabel,
-                name ? "kiwi-disk-image",
-              }:
-              (import ../modules/nixos/kiwi-disk-image.nix {
-                lib = nixpkgs.lib;
-                hostPkgs = pkgsFor { system = "aarch64-linux"; };
-                guestPkgs = pkgsFor { system = "x86_64-linux"; };
-                sopsNix = inputs.sops-nix;
-                netbootSystemPath = self.nixosConfigurations.kiwi-netrescue.config.system.build.toplevel;
-                nixBashTrampoline = ndhNixBashTrampolineLinux;
-                inherit poolName espLabel name;
-                shellBoot = true;
-                extraModules = [
-                  {
-                    system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
-                  }
-                  {
-                    kiwi.qemuDebug = true;
-                  }
-                ];
-              }).diskImages;
-          in
-          {
-            kiwi-external-disk-image = mkKiwiDiskImage {
-              poolName = "kiwi";
-              espLabel = "kiwi-ESP-ext";
-            };
-            # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
-            # kiwi on its internal disk.  Same build machinery as the external
-            # image above, just a different pool/ESP.
-            kiwi-internal-disk-image = mkKiwiDiskImage {
-              poolName = "tank";
-              espLabel = "kiwi-ESP";
-              name = "kiwi-internal-disk-image";
-            };
-          }
-        )
+        })
         // {
-          # aarch64 equivalent rescue boot partition: bringup UKI of the host (bioskop-bringup),
-          # not the generic nerd config. EROFS layers live on the target disk.
-          bioskop-rescue-boot-partition =
+          aarch64-linux =
+            (import ../flake/packages.nix {
+              inherit
+                self
+                hostCatalog
+                catalogData
+                inputs
+                mkNdhBootstrapRuntimePackage
+                mkNdhBringupRuntimeInstaller
+                mkNdhDiskoPinnedModule
+                mkNdhLogCapturePackage
+                mkNdhStoreApiFor
+                mkNdhVmTartBootstrapInstallerPackage
+                mkNixBuildObservePackage
+                mkBaremetalLinkPackages
+                incusClusterJoinPackages
+                hostMainNameForProfile
+                ndhBringupRuntimeAttr
+                pkgsFor
+                ndhNixBashTrampolineDarwin
+                ndhNixBashTrampolineLinux
+                nixpkgs
+                ceremonyVm
+                darwinConfigurations
+                hostOutputs
+                ;
+            }).aarch64-linux
+            // (
+              let
+                mkKiwiDiskImage =
+                  {
+                    poolName,
+                    espLabel,
+                    name ? "kiwi-disk-image",
+                  }:
+                  (import ../modules/nixos/kiwi-disk-image.nix {
+                    lib = nixpkgs.lib;
+                    hostPkgs = pkgsFor { system = "aarch64-linux"; };
+                    guestPkgs = pkgsFor { system = "x86_64-linux"; };
+                    ndhStoreApi = mkNdhStoreApiFor (pkgsFor {
+                      system = "aarch64-linux";
+                    });
+                    sopsNix = inputs.sops-nix;
+                    netbootSystemPath = self.nixosConfigurations.kiwi-netrescue.config.system.build.toplevel;
+                    nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
+                    imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
+                    nixBashTrampoline = ndhNixBashTrampolineLinux;
+                    inherit poolName espLabel name;
+                    shellBoot = true;
+                    extraModules = [
+                      {
+                        system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
+                      }
+                      {
+                        imac.qemuDebug = true;
+                      }
+                    ];
+                  }).diskImages;
+              in
+              {
+                kiwi-external-disk-image = mkKiwiDiskImage {
+                  poolName = "kiwi";
+                  espLabel = "kiwi-ESP-ext";
+                };
+                # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
+                # kiwi on its internal disk.  Same build machinery as the external
+                # image above, just a different pool/ESP.
+                kiwi-internal-disk-image = mkKiwiDiskImage {
+                  poolName = "tank";
+                  espLabel = "kiwi-ESP";
+                  name = "kiwi-internal-disk-image";
+                };
+              }
+            )
+            // {
+              # aarch64 equivalent rescue boot partition: bringup UKI of the host (bioskop-bringup),
+              # not the generic nerd config. EROFS layers live on the target disk.
+              bioskop-rescue-boot-partition =
+                let
+                  pkgsLinux = pkgsFor { system = "aarch64-linux"; };
+                in
+                (import ../pkgs/rescue-boot-partition.d {
+                  pkgs = pkgsLinux;
+                  inherit pkgsLinux;
+                  uki = self.nixosConfigurations.bioskop-bringup.config.system.build.uki;
+                  hostName = "bioskop";
+                }).content;
+            };
+          # The rescue boot partition's file tree (FAT32 ESP content), buildable on the target itself (kiwi) from a pushed revision.
+          # Lands on the netboot installer (SSH in initrd, zfs/network tools), not bringup.
+          x86_64-linux.kiwi-rescue-boot-partition =
             let
-              pkgsLinux = pkgsFor { system = "aarch64-linux"; };
+              pkgsLinux = pkgsFor { system = "x86_64-linux"; };
             in
             (import ../pkgs/rescue-boot-partition.d {
               pkgs = pkgsLinux;
               inherit pkgsLinux;
-              uki = self.nixosConfigurations.bioskop-bringup.config.system.build.uki;
-              hostName = "bioskop";
+              uki = self.nixosConfigurations.kiwi-netrescue.config.system.build.uki;
+              hostName = "kiwi";
             }).content;
+
+          # Kiwi disk images, buildable natively on an x86_64-linux host/builder
+          # (no cross). Same machinery as the aarch64-linux entries above, but with
+          # hostPkgs = guestPkgs = x86_64-linux.
+          # Build: nix build .#kiwi-external-disk-image
+          x86_64-linux.kiwi-external-disk-image = mkKiwiDiskImageX86 {
+            poolName = "kiwi";
+            espLabel = "kiwi-ESP-ext";
+          };
+          # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
+          # kiwi on its internal disk.  Same build machinery as the external
+          # image above, just a different pool/ESP.
+          # Build: nix build .#kiwi-internal-disk-image
+          x86_64-linux.kiwi-internal-disk-image = mkKiwiDiskImageX86 {
+            poolName = "tank";
+            espLabel = "kiwi-ESP";
+            name = "kiwi-internal-disk-image";
+          };
+
+          # OVMF (x86_64) firmware with an embedded EFI Shell (msVarsTemplate = true).
+          # Boots straight into the EFI Shell even with no disk attached; used to
+          # reproduce/debug the kiwi EFI-shell boot path in qemu.
+          # Build: nix build .#qemu-efi-shell-firmware
+          x86_64-linux.qemu-efi-shell-firmware =
+            let
+              pkgsLinux = pkgsFor { system = "x86_64-linux"; };
+            in
+            import ../pkgs/qemu-efi-shell-firmware.d { pkgs = pkgsLinux; };
         };
-      # The rescue boot partition's file tree (FAT32 ESP content), buildable on the target itself (kiwi) from a pushed revision.
-      # Lands on the netboot installer (SSH in initrd, zfs/network tools), not bringup.
-      x86_64-linux.kiwi-rescue-boot-partition =
-        let
-          pkgsLinux = pkgsFor { system = "x86_64-linux"; };
-        in
-        (import ../pkgs/rescue-boot-partition.d {
-          pkgs = pkgsLinux;
-          inherit pkgsLinux;
-          uki = self.nixosConfigurations.kiwi-netrescue.config.system.build.uki;
-          hostName = "kiwi";
-        }).content;
 
-      # Kiwi disk images, buildable natively on an x86_64-linux host/builder
-      # (no cross). Same machinery as the aarch64-linux entries above, but with
-      # hostPkgs = guestPkgs = x86_64-linux.
-      # Build: nix build .#kiwi-external-disk-image
-      x86_64-linux.kiwi-external-disk-image = mkKiwiDiskImageX86 {
-        poolName = "kiwi";
-        espLabel = "kiwi-ESP-ext";
-      };
-      # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
-      # kiwi on its internal disk.  Same build machinery as the external
-      # image above, just a different pool/ESP.
-      # Build: nix build .#kiwi-internal-disk-image
-      x86_64-linux.kiwi-internal-disk-image = mkKiwiDiskImageX86 {
-        poolName = "tank";
-        espLabel = "kiwi-ESP";
-        name = "kiwi-internal-disk-image";
-      };
-
-      # OVMF (x86_64) firmware with an embedded EFI Shell (msVarsTemplate = true).
-      # Boots straight into the EFI Shell even with no disk attached; used to
-      # reproduce/debug the kiwi EFI-shell boot path in qemu.
-      # Build: nix build .#qemu-efi-shell-firmware
-      x86_64-linux.qemu-efi-shell-firmware =
-        let
-          pkgsLinux = pkgsFor { system = "x86_64-linux"; };
-        in
-        import ../pkgs/qemu-efi-shell-firmware.d { pkgs = pkgsLinux; };
-    };
+    in
+    basePackages
+    // nixpkgs.lib.genAttrs [ "aarch64-linux" "x86_64-linux" ] (
+      system: (basePackages.${system} or { }) // mkNetinstallBundles system
+    );
 
   apps = import ../flake/apps.nix {
     inherit
@@ -1548,8 +1590,8 @@ rec {
             ../hosts/kiwi/nixos.nix
             ../hosts/kiwi/hardware-configuration.nix
             {
-              config.kiwi.poolName = poolName;
-              config.kiwi.espLabel = espLabel;
+              config.imac.poolName = poolName;
+              config.imac.espLabel = espLabel;
             }
             kiwiNetconsole
           ];
@@ -1590,6 +1632,19 @@ rec {
     merged
     // netbootConfigurations
     // {
+      nixos-base = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [ ../modules/nixos/nerd-netboot.nix ];
+      };
+      imac-base = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        pkgs = pkgsFor { system = "x86_64-linux"; };
+        modules = [
+          inputs.sops-nix.nixosModules.sops
+          ../modules/nixos/imac.nix
+        ];
+      };
       kiwi = mkKiwiSystem "tank" "kiwi-ESP";
       # Bringup configuration for the external disk (pool "kiwi", ESP
       # "kiwi-ESP-ext"). Used after booting from the bringup disk image to

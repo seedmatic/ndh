@@ -1,7 +1,7 @@
 # Rescue netboot whose /nix/store comes from the EROFS layers already sitting in
 # zvols of the installed `tank` pool, instead of the squashfs netboot.nix appends
-# to the initrd. Only valid on a machine whose pool exists (kiwi-disk-image.nix
-# dd's the layers of kiwi-erofs-layers.nix into the zvols); the installer
+# to the initrd. Only valid on a machine whose pool exists (netinstall-image.nix
+# writes the canonical netinstall-store-layers.nix stack into zvols); the installer
 # netboot, which runs before any pool, keeps the stock squashfs.
 #
 # The upper stays netboot.nix's tmpfs: a rescue boot must not write to the pool.
@@ -12,7 +12,7 @@
   ...
 }:
 let
-  storeLayers = import ./kiwi-erofs-layers.nix;
+  storeLayers = import ./netinstall-store-layers.nix;
   poolName = "tank";
 
   lowerdirs = lib.reverseList (map (layer: layer.roMountPoint) storeLayers.layers);
