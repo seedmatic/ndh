@@ -22,14 +22,13 @@ in
     erofs = true;
     zfs = true;
   };
-  # mkForce replaces netboot.nix's squashfs modules, and would also drop the "zfs" module the
-  # nixpkgs zfs module adds for supportedFilesystems.zfs: it is restated so zfs.ko is in the initrd.
-  boot.initrd.availableKernelModules = lib.mkForce [
+  # Keep inherited hardware drivers: discovering zvols requires the disk controller.
+  boot.initrd.availableKernelModules = lib.mkAfter [
     "erofs"
     "overlay"
     "zfs"
   ];
-  boot.initrd.kernelModules = lib.mkForce [
+  boot.initrd.kernelModules = lib.mkAfter [
     "erofs"
     "overlay"
     "zfs"
