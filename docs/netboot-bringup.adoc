@@ -27,7 +27,7 @@ This document describes the current code, not an end-to-end installation already
 |Nix evaluation passes. Device labels, mount ordering and store closure availability still need a boot test.
 
 |Kiwi netinstall
-|Self-contained netboot image with the stock squashfs and `disko`; a separate streamed installation bundle.
+|Tool-equipped installation initrd without squashfs; a separate streamed installation bundle.
 |Installation is explicitly invoked over SSH, not started at boot. Persistent identity provisioning and an end-to-end install remain unvalidated.
 
 |Stage-1 SSH
@@ -50,7 +50,8 @@ language feature. The *server* and the *target* have separate configurations:
   self-contained installer UKI. Bundle build failures prevent activation.
 * `nixosConfigurations.<target>-netrescue` uses the target's installed store layers. It requires an
   existing disk layout; Kiwi imports its `tank` pool read-only and uses a temporary writable overlay.
-* `nixosConfigurations.<target>-netinstall` embeds the store and can boot before a disk is installed.
+* `nixosConfigurations.<target>-netinstall` boots an SSH-enabled installation initrd without a
+  squashfs store or an existing disk layout.
 
 There is no target-less `<server>-netrescue` / `<server>-netinstall`: the target is always named, so a
 switch cannot pick a machine by default. Both `bioskop` and `nikopol` expose the explicit forms.
@@ -117,8 +118,13 @@ adding a target does not require another copy of the installer or disk layout.
 `boot.uki.settings.UKI.Initrd` to `system.build.netbootRamdisk/initrd`, rather than bundling only
 `system.build.initialRamdisk`.
 
-For `kiwi-netinstall`, the netboot ramdisk keeps the appended squashfs store. It can boot with an
-empty internal disk, without importing `tank`.
+For `kiwi-netinstall`, `netboot-initrd-install.nix` removes the appended squashfs store and keeps
+the guest in `ndh-netinstall.target`, without switching to stage 2 or importing an existing `tank`.
+The initrd contains the storage/network drivers, SSH, GNU tar and disko's formatting tools.
+It does not contain Nix, nixos-install or the installed system closure. After streaming the layers,
+finalization uses Nix and nixos-install from the mounted host layer in a private mount namespace;
+the initrd's store and SSH server remain intact outside that namespace.
+The actual UKI size still needs to be measured after building; no fixed size is guaranteed.
 
 For `kiwi-netrescue`, `netboot-erofs-zvol-store.nix` overrides the netboot ramdisk to contain only
 the initial ramdisk, without the appended squashfs. It imports `tank` with
@@ -186,7 +192,8 @@ journalctl -b -u sshd.service
 ssh-keygen -lf /run/netboot-ssh/ssh_host_ed25519_key.pub
 ----
 
-Stage 1 requests IPv4 DHCP on wired NICs. Its addresses are flushed before stage 2, where
+Stage 1 requests IPv4 DHCP on wired NICs. Netinstall keeps that network throughout installation.
+For netrescue, its addresses are flushed before stage 2, where
 NetworkManager takes over. A successful initrd SSH connection is not evidence that the stage-2
 network or installed host identity is configured.
 
@@ -209,7 +216,7 @@ nix build ".#nixosConfigurations.kiwi-$variant.config.system.build.uki" \
 The initrd output contains `initrd`; the UKI output contains the `.efi` payload.
 These are x86_64-linux builds: use a suitable native builder or configured emulation.
 Evaluation checks module composition and assertions, not artifact contents or boot behavior.
-Inspect the built ramdisk/UKI as well: rescue must not contain the appended store squashfs,
+Inspect the built ramdisk/UKI as well: neither variant may contain the appended store squashfs,
 and both variants must contain the operator authorization and host-key generation tooling.
 Do not assume the old approximate image size applies to both variants.
 
@@ -290,8 +297,8 @@ bundle=$(realpath /etc/ndh/netinstall-bundle)
 # nix build .#packages.aarch64-linux.kiwi-install-bundle --out-link result-kiwi-install
 ----
 
-First boot the guest using the activated `netinstall` server generation. Wait for stage 2 and
-verify its SSH host fingerprint: stage 1 and stage 2 use different temporary host keys.
+First boot the guest using the activated `netinstall` server generation. Stay in stage 1 and
+verify its ephemeral SSH host fingerprint. Netinstall does not transition to stage 2.
 Inspect the disk with `lsblk -o NAME,SIZE,MODEL,SERIAL,MOUNTPOINTS` over SSH.
 The bundle is built for `/dev/sda`, matching the emulator's internal AHCI disk and Kiwi's current
 layout. It refuses a different disk; do not substitute an unverified path.
@@ -316,7 +323,7 @@ address and the operator authentication key. Do not disable host-key verificatio
 The host-side `-h` follows the bundle's image symlinks. Guest GNU tar passes each member to
 `receive.sh` on stdin, without creating a multi-gigabyte file in the guest's tmpfs.
 
-The installer refuses stage 1, an unpinned guest or mismatched system version, a missing confirmation,
+The installer refuses an unpinned guest or mismatched system version, a missing confirmation,
 a non-disk target, mounted target filesystems,
 an occupied `/mnt`, imported zpools or oversized layer metadata before formatting.
 It then formats the disk, writes and verifies all three layers, mounts the target overlay, registers
@@ -404,10 +411,10 @@ sequenceDiagram
             INST->>INST: Import tank read-only and mount labeled EROFS layers
             INST->>INST: Overlay host above iMac above NixOS with a tmpfs upper
         else netinstall
-            INST->>INST: Mount embedded squashfs, no existing tank required
+            INST->>INST: Stay in installation initrd, no squashfs or existing tank
         end
     end
-    Note over INST: SSH is available only while stage 1 runs<br/>Successful mounts allow stage 2 to start<br/>No automatic partitioning, key delivery or installation
+    Note over INST: Netrescue mounts allow stage 2 to start<br/>Netinstall stays in stage 1 for authenticated operator streaming<br/>No automatic partitioning, key delivery or installation
 ....
 
 == BSDP state machine (as implemented)
@@ -451,12 +458,13 @@ policy through `modules/darwin/security.nix`; its existing operator-specific rul
   cmdline in a single `.efi` (systemd-stub). No iPXE, no second DHCP round.
 * *Where it comes from.* `modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix` produce
   `nixosConfigurations.kiwi-netrescue` and `kiwi-netinstall`, selected by the Darwin server variant.
-  Rescue adds `netboot-erofs-zvol-store.nix` to read the installed EROFS layers; install keeps
-  the self-contained squashfs. Both bundle `system.build.netbootRamdisk` into `system.build.uki`.
+  Rescue adds `netboot-erofs-zvol-store.nix` to read the installed EROFS layers; install adds
+  `netboot-initrd-install.nix` to stay in stage 1 with formatting and streaming tools.
+  Both bundle `system.build.netbootRamdisk` into `system.build.uki`, without squashfs.
   nixos-generators' `*-efi` formats are disk
   images with an ESP (local boot) and ship no network bootloader, so they do not apply.
 * *Kernel params.* Same kernel line and defective-RAM `memmap=16K$0x7b160000` as the installed kiwi;
-  the installer has sshd (operator key for root), ZFS support and `disko`.
+  the installer has sshd (operator key for root), ZFS support and tools for the bundled disko script.
 * *Delivery.* `rescue-mode.nix` selects the UKI; `netboot-server.nix` prepares its payload and updates
   the TFTP symlink at activation. The UKI is an x86_64-linux build.
 * *Firmware payload over TFTP.* Only the initial EFI download is defined here. Later closure transfers
@@ -480,7 +488,7 @@ Apple's daemon; that requires an explicit `launchctl enable system/com.apple.tft
   compare the selected variant after the SSH change; these observations do not validate the new UKI.
 * Authenticated SSH in stage 1 with the ephemeral key, including daemon restart and reboot behavior.
 * Read-only `tank` import, by-label zvol discovery, all three EROFS mounts and complete rescue store closure.
-* Netinstall boot with an empty disk and transition to stage 2 without a pre-existing pool.
+* Netinstall boot with an empty disk, remaining in stage 1, and installed-store finalization.
 * A complete physical Kiwi boot, Apple's firmware EFI/TFTP size limits and transfer time.
   Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ.
 

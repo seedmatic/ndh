@@ -2,6 +2,7 @@ import hashlib
 import io
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import tarfile
@@ -94,17 +95,22 @@ class InstallTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"--confirm must repeat", result.stderr)
 
-    def check_install_version(self, expected_system):
+    def check_install_version(self, expected_system, stage1=False):
         for name in ["manifest.env", "format.sh", "finalize.sh", "registration"]:
             (self.root / name).write_text("fixture\n")
         (self.root / "system-path").write_text("/nix/store/current-system\n")
         if expected_system is not None:
             (self.root / "expected-system").write_text(expected_system + "\n")
+        initrd_release = self.root / "initrd-release"
+        if stage1:
+            initrd_release.touch()
         # Stop before privileged operations; exercise the real version preflight.
         script = (SCRIPTS / "install.sh").read_text().replace(
             "netinstall_system=/etc/ndh/netinstall-system",
             f'netinstall_system="{self.root / "expected-system"}"',
-        ).replace('[[ $EUID == 0 ]] || die "run as root"', "exit 0")
+        ).replace("/etc/initrd-release", str(initrd_release)).replace(
+            '[[ $EUID == 0 ]] || die "run as root"', "exit 0"
+        )
         installer = self.root / "install.sh"
         installer.write_text(script)
         return subprocess.run(
@@ -116,6 +122,10 @@ class InstallTests(unittest.TestCase):
         result = self.check_install_version("/nix/store/current-system")
         self.assertEqual(result.returncode, 0, result.stderr.decode())
 
+    def test_matching_initrd_install_passes_preflight(self):
+        result = self.check_install_version("/nix/store/current-system", stage1=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+
     def test_wrong_install_version_is_refused(self):
         result = self.check_install_version("/nix/store/another-system")
         self.assertNotEqual(result.returncode, 0)
@@ -125,6 +135,77 @@ class InstallTests(unittest.TestCase):
         result = self.check_install_version(None)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"not a version-pinned netinstall", result.stderr)
+
+    def finalize(self, stage1):
+        tools = self.root / "bin"
+        for command in ["bash", "cat"]:
+            (tools / command).symlink_to(shutil.which(command))
+        log = self.root / "commands"
+        for command, body in {
+            "mount": 'printf "mount %s\\n" "$*" >> "$COMMAND_LOG"',
+            "unshare": '''
+                [[ $1 == --mount && $2 == --propagation && $3 == private ]] || exit 1
+                printf "unshare\\n" >> "$COMMAND_LOG"
+                shift 3
+                exec "$@"
+            ''',
+            "nix-store": '''
+                printf "nix-store %s\\n" "$*" >> "$COMMAND_LOG"
+                cat > "$REGISTRATION_LOG"
+            ''',
+            "nixos-install": '''
+                [[ -z ${NIX_REMOTE:-} ]] || exit 1
+                printf "nixos-install %s\\n" "$*" >> "$COMMAND_LOG"
+            ''',
+        }.items():
+            tool = tools / command
+            tool.write_text("#!/bin/bash\nset -euo pipefail\n" + body + "\n")
+            tool.chmod(0o755)
+        registration = self.root / "registration"
+        registration.write_text("test closure registration\n")
+        script = (SCRIPTS / "finalize.sh").read_text()
+        replacements = {
+            "@poolName@": "tank",
+            "@espLabel@": "test-ESP",
+            "@rwMountPoint@": "/nix/.rw-store",
+            "@mountLayers@": "",
+            "@lowerdir@": "/mnt/nix/.ro-store",
+            "@installationTools@": str(self.root),
+            "@installSystemPath@": "/nix/store/test-system",
+            "@registration@": str(registration),
+            "/mnt": str(self.root / "mnt"),
+            "[[ -e /etc/initrd-release ]]": "true" if stage1 else "false",
+        }
+        for old, new in replacements.items():
+            script = script.replace(old, new)
+        finalizer = self.root / "finalize.sh"
+        finalizer.write_text(script)
+        env = {
+            **self.env,
+            "COMMAND_LOG": str(log),
+            "REGISTRATION_LOG": str(self.root / "loaded-registration"),
+        }
+        if stage1:
+            env["NIX_REMOTE"] = "daemon"
+        result = subprocess.run(["bash", str(finalizer)], env=env, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual((self.root / "loaded-registration").read_text(),
+                         registration.read_text())
+        return log.read_text()
+
+    def test_initrd_finalizes_from_installed_store_in_private_namespace(self):
+        log = self.finalize(stage1=True)
+        self.assertLess(log.index("unshare\n"), log.index("mount --bind"))
+        self.assertLess(log.index("mount --bind"), log.index("nix-store "))
+        self.assertLess(log.index("nix-store "), log.index("nixos-install "))
+        self.assertIn("--system /nix/store/test-system", log)
+        self.assertIn('--substituters  --option build-users-group  --no-channel-copy', log)
+
+    def test_raw_image_finalization_keeps_existing_execution_mode(self):
+        log = self.finalize(stage1=False)
+        self.assertNotIn("unshare\n", log)
+        self.assertNotIn("mount --bind", log)
+        self.assertIn("nixos-install ", log)
 
     def test_other_layer_names_use_the_same_receiver(self):
         manifest = self.root / "layers.tsv"

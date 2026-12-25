@@ -2420,6 +2420,18 @@ in
             &&
               self.nixosConfigurations.${entry.configurations.netinstall}.config.environment.etc."ndh/netinstall-system".text
               == marker.install.system + "\n"
+            && (
+              let
+                installCfg = self.nixosConfigurations.${entry.configurations.netinstall}.config;
+              in
+              installCfg.system.build.netbootRamdisk.contentsJSON == "[]"
+              && builtins.attrNames installCfg.fileSystems == [ "/" ]
+              &&
+                installCfg.boot.initrd.systemd.contents."/etc/ndh/netinstall-system".text
+                == marker.install.system + "\n"
+              && lib.elem "default.target" installCfg.boot.initrd.systemd.targets.ndh-netinstall.aliases
+              && installCfg.boot.initrd.systemd.targets.initrd.aliases == [ ]
+            )
           else
             !(cfg.environment.etc ? "ndh/netinstall-bundle")
             && !(marker ? install)

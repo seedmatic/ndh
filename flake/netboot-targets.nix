@@ -7,7 +7,7 @@
     modules = [ ../hosts/kiwi/netboot.nix ];
     variants = {
       netrescue = [ ../modules/nixos/netboot-erofs-zvol-store.nix ];
-      netinstall = [ ];
+      netinstall = [ ../modules/nixos/netboot-initrd-install.nix ];
     };
   };
 }
