@@ -182,6 +182,28 @@ class FindInstalledSystemTests(unittest.TestCase):
         self.assertIn("Rescue payload has no modules for running kernel", result.stderr)
         self.assertEqual(os.readlink(self.run / "booted-system"), self.closure)
 
+    def test_skips_efi_seed_with_runtime_override_without_changing_installed_unit(self):
+        self.prepare_payload()
+        installed_unit = self.root / "etc/systemd/system/systemd-boot-random-seed.service"
+        installed_unit.parent.mkdir(parents=True)
+        original = "[Service]\nExecStart=bootctl --graceful random-seed\n"
+        installed_unit.write_text(original)
+        result = self.run_prepare()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        override = (
+            self.run
+            / "systemd/system/systemd-boot-random-seed.service.d/90-ndh-netrescue.conf"
+        )
+        self.assertEqual(
+            override.read_text(),
+            "[Unit]\nConditionPathExists=!/run/ndh-netrescue/booted-system\n",
+        )
+        self.assertTrue((self.run / "ndh-netrescue/booted-system").is_dir())
+        self.assertEqual(installed_unit.read_text(), original)
+        self.assertFalse(
+            (self.run / "systemd/system/systemd-random-seed.service.d").exists()
+        )
+
 
 class MaterializeKernelTests(unittest.TestCase):
     def test_copies_runtime_modules_without_header_links_or_store_symlinks(self):
