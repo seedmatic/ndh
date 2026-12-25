@@ -347,6 +347,8 @@ a non-disk target, mounted target filesystems,
 an occupied `/mnt`, imported zpools or oversized layer metadata before formatting.
 It then formats the disk, writes and verifies all three layers, mounts the target overlay, registers
 the union in the target Nix database and runs `nixos-install --system` without network substitution.
+The ESP is mounted with the shared disko layout's file and directory masks (`0077`), keeping
+the bootloader random seed inaccessible to other users during installation.
 Missing, duplicate, unexpected or incorrectly sized layers and checksum failures abort finalization.
 ZFS and VFAT module loading is checked before formatting, rather than discovering a missing ESP
 driver after transferring the layers. On failure, do not rerun install.sh or reformat the disk:

@@ -5,7 +5,7 @@ mount -t zfs @poolName@/root /mnt
 mkdir -p /mnt/home /mnt/nix /mnt/boot
 mount -t zfs @poolName@/home /mnt/home
 mount -t zfs @poolName@/nix /mnt/nix
-mount /dev/disk/by-partlabel/@espLabel@ /mnt/boot
+mount -o @espMountOptions@ /dev/disk/by-partlabel/@espLabel@ /mnt/boot
 
 mkdir -p /mnt/nix/store /mnt@rwMountPoint@/upper /mnt@rwMountPoint@/work
 @mountLayers@

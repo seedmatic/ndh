@@ -196,6 +196,7 @@ let
         installSystemPath
         installationTools
         ;
+      espMountOptions = lib.concatStringsSep "," diskoConfiguration.disk.main.content.partitions.ESP.content.mountOptions;
       mountLayers = lib.concatMapStringsSep "\n" (layer: ''
         mkdir -p /mnt${layer.roMountPoint}
         mount -t erofs /dev/zvol/${poolName}/${layer.zvolName} /mnt${layer.roMountPoint} -o ro
