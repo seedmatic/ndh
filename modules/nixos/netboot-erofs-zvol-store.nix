@@ -22,13 +22,17 @@ in
     erofs = true;
     zfs = true;
   };
+  # mkForce replaces netboot.nix's squashfs modules, and would also drop the "zfs" module the
+  # nixpkgs zfs module adds for supportedFilesystems.zfs: it is restated so zfs.ko is in the initrd.
   boot.initrd.availableKernelModules = lib.mkForce [
     "erofs"
     "overlay"
+    "zfs"
   ];
   boot.initrd.kernelModules = lib.mkForce [
     "erofs"
     "overlay"
+    "zfs"
   ];
 
   # Import the pool without mounting datasets: only the zvol device nodes are needed, found by erofs label.
