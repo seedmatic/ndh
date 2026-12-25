@@ -1651,6 +1651,9 @@ rec {
         modules = [
           inputs.sops-nix.nixosModules.sops
           ../modules/nixos/imac.nix
+          {
+            system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops in shared image base'";
+          }
         ];
       };
       kiwi = mkKiwiSystem "tank" "kiwi-ESP";

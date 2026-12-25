@@ -103,6 +103,10 @@ The stack is *nixos → iMac → host → upper*:
   both shared bases. Hostname, ZFS host ID and network placement remain host-specific.
 * The upper is writable: tmpfs during netrescue, ZFS-backed in the installed system.
 
+`imac-base` is a technical store seed, not an installed host. Its SOPS activation is suppressed,
+matching the existing disk-image build policy. Normal installed targets retain SOPS activation;
+its dependencies belong to the host delta when absent from the shared seed.
+
 Targets register their installed configuration through `install.configuration` in
 `flake/netboot-targets.nix`. `<target>-install-bundle` packages are generated from that registry;
 adding a target does not require another copy of the installer or disk layout.
