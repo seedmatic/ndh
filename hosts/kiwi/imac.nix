@@ -12,8 +12,8 @@
     nic = "e1000-82545em"; # the Marvell Yukon 88E8058 (sky2) is not in qemu
     appleSmc = true;
     diskGiB = 16;
-    # The display: qemu has no Radeon HD 2600 (radeon), so a standard VGA shows the firmware's framebuffer,
-    # as kiwi has before its driver loads; the netboot stays in text mode. The mode is the 24" panel's.
+    # QEMU has no Radeon HD 2600: standard VGA provides the EFI framebuffer in stage 1,
+    # then bochs DRM/modesetting for the installed desktop. The mode is the 24" panel's.
     display = {
       device = "VGA";
       xres = 1920;
