@@ -32,6 +32,18 @@ let
   # The installed target, independent of the netinstall live system.
   guestConfig = guestSystem;
   installSystemPath = guestConfig.config.system.build.toplevel;
+  # Finalization runs from the streamed host layer, not the network initrd.
+  installationTools = hostPkgs.buildEnv {
+    name = ndhStoreApi.prefixedName "netinstall-finalization-tools";
+    paths = with guestPkgs; [
+      bash
+      coreutils
+      nix
+      util-linux
+      guestConfig.config.system.build.nixos-install
+    ];
+    pathsToLink = [ "/bin" ];
+  };
 
   storeLayers = import ./netinstall-store-layers.nix;
 
@@ -47,6 +59,7 @@ let
     rootPaths = [
       installSystemPath
       netbootSystemPath
+      installationTools
     ];
   };
 
@@ -58,6 +71,7 @@ let
       imacSystemPath
       netbootSystemPath
       installSystemPath
+      installationTools
     ];
   };
 
@@ -176,7 +190,12 @@ let
   installFinalizeScript = ndhStoreApi.installScript {
     name = "netinstall-finalize-${hostLabel}";
     source = hostPkgs.replaceVars ./netinstall.d/finalize.sh {
-      inherit poolName espLabel installSystemPath;
+      inherit
+        poolName
+        espLabel
+        installSystemPath
+        installationTools
+        ;
       mountLayers = lib.concatMapStringsSep "\n" (layer: ''
         mkdir -p /mnt${layer.roMountPoint}
         mount -t erofs /dev/zvol/${poolName}/${layer.zvolName} /mnt${layer.roMountPoint} -o ro

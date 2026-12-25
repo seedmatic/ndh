@@ -8,13 +8,12 @@ die() {
 
 if [[ ${1:-} == --help ]]; then
   echo "usage: install.sh --disk DEVICE --confirm DEVICE < layers.tar"
-  echo "ERASES the confirmed disk and installs the bundled host. Run only in stage 2 of netinstall."
+  echo "ERASES the confirmed disk and installs the bundled host over netinstall initrd SSH."
   exit 0
 fi
 [[ $# == 4 && $1 == --disk && $3 == --confirm ]] ||
   die "usage: install.sh --disk DEVICE --confirm DEVICE < layers.tar"
 [[ $2 == "$4" ]] || die "--confirm must repeat the disk path exactly"
-[[ ! -e /etc/initrd-release ]] || die "wait for stage 2 of netinstall"
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 for file in manifest.env layers.tsv format.sh receive.sh finalize.sh registration system-path; do

@@ -2,7 +2,7 @@
 # zvols of the installed `tank` pool, instead of the squashfs netboot.nix appends
 # to the initrd. Only valid on a machine whose pool exists (netinstall-image.nix
 # writes the canonical netinstall-store-layers.nix stack into zvols); the installer
-# netboot, which runs before any pool, keeps the stock squashfs.
+# netboot instead stays in its tool-equipped initrd until installation completes.
 #
 # The upper stays netboot.nix's tmpfs: a rescue boot must not write to the pool.
 {
