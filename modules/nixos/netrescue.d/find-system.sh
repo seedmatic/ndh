@@ -25,11 +25,6 @@ for entry in init prepare-root; do
 done
 
 kernel="$(uname -r)"
-if ! modules="$(resolve-in-root /sysroot "$closure/kernel-modules/lib/modules/$kernel")"; then
-	fail "Installed system has no modules for running kernel $kernel; use a netrescue UKI with a compatible kernel."
-fi
-[[ -d "/sysroot$modules" ]] || fail "Installed system's modules for kernel $kernel are not a directory."
-
-printf 'netrescue: booting installed system %s (kernel %s)\n' "$closure" "$kernel" >&2
+printf 'netrescue: booting installed system %s (rescue kernel %s)\n' "$closure" "$kernel" >&2
 ln -sfn "$closure" /nixos-closure
 printf 'NEW_INIT=\n' >/etc/switch-root.conf

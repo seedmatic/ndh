@@ -48,6 +48,23 @@ let
     source = ./netrescue.d/find-system.sh;
     mode = "0555";
   };
+  materializeKernel = ndhStoreApi.installScript {
+    name = "netrescue-materialize-kernel";
+    source = ./netrescue.d/materialize-kernel.sh;
+    mode = "0555";
+  };
+  rescueKernel = ndhStoreApi.runCommand "netrescue-kernel" { } ''
+    bash ${materializeKernel} \
+      ${config.system.modulesTree} \
+      ${config.boot.kernelPackages.kernel.modDirVersion} \
+      ${config.system.build.kernel}/${config.system.boot.loader.kernelFile} \
+      "$out"
+  '';
+  prepareKernel = ndhStoreApi.installScript {
+    name = "netrescue-prepare-kernel";
+    source = ./netrescue.d/prepare-kernel.sh;
+    mode = "0555";
+  };
 in
 {
   boot.initrd.supportedFilesystems = {
@@ -64,6 +81,12 @@ in
     "erofs"
     "overlay"
     "zfs"
+  ];
+  system.build.netrescueKernel = rescueKernel;
+  boot.initrd.systemd.storePaths = [
+    findInstalledSystem
+    prepareKernel
+    rescueKernel
   ];
 
   # Import first; the read-only datasets and labeled EROFS zvols are mounted separately.
@@ -147,6 +170,26 @@ in
     ];
     script = lib.mkForce ''
       source ${findInstalledSystem}
+    '';
+  };
+
+  boot.initrd.systemd.services.netboot-rescue-kernel = {
+    description = "Retain the rescue kernel and modules for the installed userspace";
+    requires = [ "initrd-nixos-activation.service" ];
+    after = [ "initrd-nixos-activation.service" ];
+    requiredBy = [ "initrd-switch-root.service" ];
+    before = [ "initrd-switch-root.service" ];
+    unitConfig = {
+      DefaultDependencies = false;
+      RequiresMountsFor = [
+        "/sysroot/run"
+        "/sysroot/nix/store"
+      ];
+    };
+    path = [ pkgs.coreutils ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      source ${prepareKernel} ${rescueKernel}
     '';
   };
 

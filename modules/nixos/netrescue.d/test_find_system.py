@@ -100,13 +100,13 @@ class FindInstalledSystemTests(unittest.TestCase):
                 path.write_text("#!/bin/sh\n")
                 path.chmod(0o755)
 
-    def test_incompatible_kernel_is_reported_without_switch_root(self):
+    def test_installed_modules_need_not_match_rescue_kernel(self):
         self.modules.rmdir()
+        (self.modules.parent / "installed-kernel").mkdir()
         result = self.run_selector()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("no modules for running kernel test-kernel", result.stderr)
-        self.assertFalse(self.state.is_symlink())
-        self.assertFalse(self.conf.exists())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(os.readlink(self.state), self.closure)
+        self.assertEqual(self.conf.read_text(), "NEW_INIT=\n")
 
     def test_non_executable_init_is_rejected(self):
         (self.system / "init").chmod(0o644)
@@ -114,6 +114,114 @@ class FindInstalledSystemTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no executable init", result.stderr)
         self.assertFalse(self.conf.exists())
+
+    def prepare_payload(self, version="test-kernel"):
+        self.payload = self.work / "payload"
+        modules = self.payload / "kernel-modules/lib/modules" / version
+        modules.mkdir(parents=True)
+        (modules / "rescue.ko").write_text("rescue module")
+        (self.payload / "kernel").write_text("rescue kernel")
+        self.run = self.root / "run"
+        self.run.mkdir()
+        (self.run / "current-system").symlink_to(self.closure)
+        (self.run / "booted-system").symlink_to(self.closure)
+        self.cmdline = self.work / "cmdline"
+        self.cmdline.write_text("init=/nix/store/new-netrescue/init console=ttyS0\n")
+        script = Path(__file__).with_name("prepare-kernel.sh").read_text()
+        self.prepare_script = self.work / "prepare-kernel.sh"
+        self.prepare_script.write_text(
+            script.replace("/sysroot", str(self.root))
+            .replace("/nixos-closure", str(self.state))
+            .replace("/proc/cmdline", str(self.cmdline))
+        )
+        result = self.run_selector()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def run_prepare(self):
+        return subprocess.run(
+            ["bash", str(self.prepare_script), str(self.payload)],
+            env={**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}"},
+            capture_output=True,
+            text=True,
+        )
+
+    def test_retains_rescue_modules_and_installed_userspace_without_store_changes(self):
+        (self.modules / "installed.ko").write_text("installed module")
+        self.prepare_payload()
+        result = self.run_prepare()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        runtime = self.run / "ndh-netrescue"
+        view = runtime / "booted-system"
+        self.assertEqual(os.readlink(self.run / "current-system"), self.closure)
+        self.assertEqual(
+            os.readlink(self.run / "booted-system"), "/run/ndh-netrescue/booted-system"
+        )
+        self.assertEqual(os.readlink(view / "init"), f"{self.closure}/init")
+        self.assertEqual(
+            os.readlink(view / "kernel-modules"),
+            "/run/ndh-netrescue/kernel/kernel-modules",
+        )
+        self.assertEqual(
+            os.readlink(view / "kernel"), "/run/ndh-netrescue/kernel/kernel"
+        )
+        self.assertEqual((view / "kernel-params").read_text(), self.cmdline.read_text())
+        self.assertFalse((view / "initrd").is_symlink())
+        source_module = self.payload / "kernel-modules/lib/modules/test-kernel/rescue.ko"
+        source_module.unlink()
+        self.assertEqual(
+            (runtime / "kernel/kernel-modules/lib/modules/test-kernel/rescue.ko").read_text(),
+            "rescue module",
+        )
+        self.assertEqual((self.modules / "installed.ko").read_text(), "installed module")
+        self.assertFalse((self.modules / "rescue.ko").exists())
+
+    def test_mismatched_rescue_payload_fails_before_replacing_booted_system(self):
+        self.prepare_payload(version="wrong-rescue-kernel")
+        result = self.run_prepare()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Rescue payload has no modules for running kernel", result.stderr)
+        self.assertEqual(os.readlink(self.run / "booted-system"), self.closure)
+
+
+class MaterializeKernelTests(unittest.TestCase):
+    def test_copies_runtime_modules_without_header_links_or_store_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp).resolve()
+            tree = work / "tree/lib/modules/rescue-version"
+            tree.mkdir(parents=True)
+            source = work / "module-source"
+            source.mkdir()
+            (source / "rescue.ko").write_text("runtime module")
+            (tree / "kernel").symlink_to(source)
+            (tree / "modules.dep").write_text("kernel/rescue.ko:\n")
+            headers = work / "headers"
+            headers.mkdir()
+            (headers / "build-only").write_text("must not enter the UKI")
+            (tree / "build").symlink_to(headers)
+            (tree / "source").symlink_to(headers)
+            image = work / "image"
+            image.write_text("kernel image")
+            out = work / "out"
+            result = subprocess.run(
+                [
+                    "bash",
+                    str(Path(__file__).with_name("materialize-kernel.sh")),
+                    str(work / "tree"),
+                    "rescue-version",
+                    str(image),
+                    str(out),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            modules = out / "kernel-modules/lib/modules/rescue-version"
+            self.assertFalse((modules / "kernel").is_symlink())
+            self.assertEqual((modules / "kernel/rescue.ko").read_text(), "runtime module")
+            self.assertEqual((modules / "modules.dep").read_text(), "kernel/rescue.ko:\n")
+            self.assertFalse((modules / "build").exists())
+            self.assertFalse((modules / "source").exists())
+            self.assertEqual((out / "kernel").read_text(), "kernel image")
 
 
 if __name__ == "__main__":

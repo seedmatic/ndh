@@ -2479,6 +2479,19 @@ in
                 rescueCfg = self.nixosConfigurations.${entry.configurations.netrescue}.config;
                 importService = rescueCfg.boot.initrd.systemd.services.netboot-zpool-import;
                 datasetMounts = lib.filter (mount: mount.type == "zfs") rescueCfg.boot.initrd.systemd.mounts;
+                kernelService = rescueCfg.boot.initrd.systemd.services.netboot-rescue-kernel;
+                initrdSources = map (path: toString path.source) (
+                  lib.filter (
+                    path: path.enable && !(lib.elem path.source rescueCfg.boot.initrd.systemd.suppressedStorePaths)
+                  ) rescueCfg.boot.initrd.systemd.storePaths
+                );
+                initrdInputs = lib.concatMap (
+                  source: builtins.attrNames (builtins.getContext source)
+                ) initrdSources;
+                scriptInputs = lib.concatMap (service: builtins.attrNames (builtins.getContext service.script)) [
+                  rescueCfg.boot.initrd.systemd.services.initrd-find-nixos-closure
+                  kernelService
+                ];
               in
               lib.elem "systemd-udev-settle.service" importService.wants
               && lib.elem "systemd-udev-settle.service" importService.after
@@ -2504,6 +2517,12 @@ in
                 && lib.elem "sysroot.mount" mount.before
               ) datasetMounts
               && lib.elem "/sysroot/nix/var/nix/profiles" rescueCfg.boot.initrd.systemd.services.initrd-find-nixos-closure.unitConfig.RequiresMountsFor
+              && lib.elem (toString rescueCfg.system.build.netrescueKernel) initrdSources
+              && lib.all (input: lib.elem input initrdInputs) scriptInputs
+              && lib.elem "initrd-nixos-activation.service" kernelService.requires
+              && lib.elem "initrd-nixos-activation.service" kernelService.after
+              && lib.elem "initrd-switch-root.service" kernelService.requiredBy
+              && lib.elem "initrd-switch-root.service" kernelService.before
             )
         );
       fixtureBase = builtins.head (builtins.attrNames self.netbootTargets);
