@@ -288,8 +288,8 @@ let
       mount -t erofs /dev/zvol/${poolName}/nix-store-host /mnt/nix/.ro-store.host -o ro
       mount -t overlay overlay -o lowerdir=/mnt/nix/.ro-store.host:/mnt/nix/.ro-store.minimal,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work /mnt/nix/store
 
-      # Register the union closure of the stack in the target Nix database.
-      nix-store --option build-users-group "" --load-db < ${closureInfo}/registration
+      # Register in the target database, not the build VM's, to reuse the EROFS layers.
+      nix-store --store 'local?root=/mnt' --option build-users-group "" --load-db < ${closureInfo}/registration
 
       # Install the kiwi system.
       ${nixosInstallExe} \
