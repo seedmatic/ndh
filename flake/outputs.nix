@@ -1193,7 +1193,6 @@ rec {
   # fabric-plan input), so this is also the easiest way to diff the live underlay
   # against the blueprint / bbox reservations.
   catalog = catalogData;
-  netbootDefaultTarget = netbootRegistry.defaultTarget;
   netbootTargets = nixpkgs.lib.mapAttrs (name: target: {
     link = mkNetbootLink catalogData target;
     configurations = nixpkgs.lib.genAttrs netbootVariants (variant: "${name}-${variant}");
@@ -1497,7 +1496,8 @@ rec {
   # Each machine's own names, the principals of its ONE host certificate (keys-reconcile signs it from these).
   fleetHostNamesByMachine = fleetHostCertificates.names;
 
-  # <server>-<variant>-<target> serves the selected target; the shorter names keep the default target.
+  # <server>-<variant>-<target> serves the selected target; there is no target-less alias, so no switch can
+  # silently pick a machine.
   # The plain server configuration never imports the NetBoot service.
   darwinConfigurations =
     let
@@ -1518,8 +1518,7 @@ rec {
         in
         nixpkgs.lib.concatMap (
           variant:
-          [ (nixpkgs.lib.nameValuePair "${name}-${variant}" (mkVariant self.netbootDefaultTarget variant)) ]
-          ++ nixpkgs.lib.mapAttrsToList (
+          nixpkgs.lib.mapAttrsToList (
             target: _: nixpkgs.lib.nameValuePair "${name}-${variant}-${target}" (mkVariant target variant)
           ) self.netbootTargets
         ) netbootVariants

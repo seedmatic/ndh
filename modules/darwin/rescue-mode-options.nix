@@ -8,7 +8,6 @@
   options.ndh.rescueMode = {
     target = lib.mkOption {
       type = lib.types.enum (builtins.attrNames self.netbootTargets);
-      default = self.netbootDefaultTarget;
       description = "NetBoot target registered in flake/netboot-targets.nix.";
     };
     variant = lib.mkOption {

@@ -78,10 +78,11 @@ sw() { bash "$T/ndh-switch" "$@"; }
   [ ! -e "$T/calls" ]
   grep -q "bioskop $MERGED dry-run (develop)" "$T/state/ndh-switch/log"
 }
-@test "--netrescue switches a darwin host to its <machine>-netrescue variant" {
+@test "refused: --netrescue without a netboot target" {
   run sw --dry-run --netrescue bioskop "$MERGED"
-  [ "$status" -eq 0 ]
-  [[ "$output" == *"switch --flake 'github:seedmatic/ndh/$MERGED#bioskop-netrescue'"* ]]
+  [ "$status" -eq 3 ]
+  [[ "$output" == *"requires --netboot-target"* ]]
+  [ ! -e "$T/calls" ]
 }
 @test "--netboot-target selects a registered target at the requested revision" {
   run sw --dry-run --netrescue --netboot-target kiwi bioskop "$MERGED"
@@ -116,7 +117,7 @@ sw() { bash "$T/ndh-switch" "$@"; }
   [ ! -e "$T/calls" ]
 }
 @test "refused: --netrescue on a NixOS guest" {
-  run sw --netrescue nikopol-nixos "$MERGED"
+  run sw --netrescue --netboot-target kiwi nikopol-nixos "$MERGED"
   [ "$status" -ne 0 ]
   [[ "$output" == *"--netrescue is for darwin hosts"* ]]
   [ ! -e "$T/calls" ]
