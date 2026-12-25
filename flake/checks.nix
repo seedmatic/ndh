@@ -2421,7 +2421,16 @@ in
               self.nixosConfigurations.${entry.configurations.netinstall}.config.environment.etc."ndh/netinstall-system".text
               == marker.install.system + "\n"
           else
-            !(cfg.environment.etc ? "ndh/netinstall-bundle") && !(marker ? install)
+            !(cfg.environment.etc ? "ndh/netinstall-bundle")
+            && !(marker ? install)
+            &&
+              lib.all
+                (
+                  kernelModule:
+                  lib.elem kernelModule
+                    self.nixosConfigurations.${entry.configurations.netrescue}.config.boot.initrd.availableKernelModules
+                )
+                self.nixosConfigurations.${entry.configurations.netinstall}.config.boot.initrd.availableKernelModules
         );
       fixtureBase = builtins.head (builtins.attrNames self.netbootTargets);
       fixtureBundle = pkgs.runCommand "fixture-install-bundle" {

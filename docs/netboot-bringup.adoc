@@ -134,6 +134,10 @@ the initial ramdisk, without the appended squashfs. It imports `tank` with
 
 The overlay at `/nix/store` uses
 `lowerdir=/nix/.ro-store.host:/nix/.ro-store.imac:/nix/.ro-store.nixos`: the host layer has precedence.
+
+The rescue override extends the inherited initrd module lists rather than replacing them.
+Disk controllers and block-device drivers must remain available to discover the zvols.
+The squashfs driver may remain in the initrd, but rescue has no appended squashfs store or squashfs mount.
 Its upper and work directories are `/nix/.rw-store/store` and `/nix/.rw-store/work` on tmpfs;
 the root filesystem is also tmpfs. The old squashfs mount `/nix/.ro-store` is not retained.
 The module forces the whole `fileSystems` attrset because overriding a mount's options would not
