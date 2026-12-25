@@ -1,0 +1,218 @@
+= Kiwi Netboot — Rescue and Installation on the Private Network
+:toc: left
+:toclevels: 3
+:icons: font
+
+For the complete C4/UML flow, see xref:netboot-bringup.adoc[].
+
+Each Darwin server in the fleet (`bioskop` or `nikopol`) can serve a selected target.
+Kiwi is the first target in the extensible `flake/netboot-targets.nix` registry.
+The former NixOS module (dnsmasq proxyDHCP and `/srv/tftp`) has been removed.
+
+== Current Status (2026-12-25)
+
+* *`kiwi-netrescue`*: no appended store squashfs in the initrd; read-only `tank` import;
+`/nix/store` overlay with `/nix/.ro-store.host` above `/nix/.ro-store.minimal`
+and upper/work directories on tmpfs. Volumes are discovered by EROFS labels `nix-host` and `nix-minimal`.
+The disk must contain populated zvols, not just an empty pool.
+* *`kiwi-netinstall`*: keeps the embedded squashfs to boot without a prepared disk.
+`disko` is available, but no automatic partitioning or `nixos-install` orchestration is implemented.
+* *Stage-1 SSH in both variants*: operator public key inherited from root in
+`modules/nixos/nerd-netboot.nix`; Ed25519 host key generated before `sshd` in
+`/run/netboot-ssh`, a private `0700` directory. It survives daemon restarts, not reboots.
+No private key is embedded in the UKI; this is not Kiwi's future persistent SSH/SOPS identity.
+* *Server*: only `<server>-netrescue-kiwi` or `<server>-netinstall-kiwi`.
+No target-less aliases; `ndh-switch` requires `--netboot-target kiwi`.
+* *Validation*: both Nix configurations and generated SSH units evaluate successfully.
+The emulator reached stage 1 with `sshd: no hostkeys available -- exiting`.
+The fix is present; an SSH connection after rebuilding the UKI still needs testing.
+
+The addresses below are examples from the `kiwi-netboot` segment in `catalog.netplan.segments`.
+Read `/etc/ndh/rescue-mode.json` for the active generation instead of copying historical values.
+
+== Architecture
+
+This diagram shows the *physical* link on bioskop, not the emulator network.
+
+[mermaid]
+....
+C4Container
+title Physical Kiwi rescue link
+
+System_Ext(kiwi, "Kiwi", "iMac8,1 on the dedicated Ethernet link")
+System_Ext(lan, "Upstream LAN", "Separate physical interface on bioskop")
+Container_Boundary(server, "bioskop, macOS") {
+  Container(bsdp, "BSDP and DHCP", "Python, UDP 67", "Catalog reservation and boot discovery")
+  Container(tftp, "tftpd", "macOS, UDP 69", "Serves nixos-netboot.efi")
+  ContainerDb(payload, "UKI payload", "Nix store and TFTP symlink", "Kernel, initrd and command line")
+}
+Rel(kiwi, bsdp, "Discovers the boot image", "Private Ethernet")
+Rel(kiwi, tftp, "Downloads the UKI", "TFTP")
+Rel(tftp, payload, "Reads the selected EFI file")
+Rel(server, lan, "Uses a separate upstream link")
+....
+
+For QEMU, `rescue-mode.nix` starts `ndhrescue` (socket-vmnet, isolated host network) and provides
+`/var/run/ndhrescue.sock`. `qemu-host` connects the rescue NIC with its reserved MAC;
+a second NIC uses QEMU user networking for the LAN. macOS chooses the bridge name.
+
+== Services
+
+=== BSDP{plus}DHCP server
+
+* *File*: `modules/darwin/netboot-server.d/bsdp-server.py` (packaged by `netboot-server.nix`)
+* *Language*: Python 3
+* *Port*: UDP 67
+* *Bind*: 0.0.0.0:67 (selected target's `clientMac` filter)
+* *Addresses*: catalog MAC/IP reservation first; default fallback pool uses last octets 10–20
+* *State machine*: DISCOVER→OFFER (BSDP LIST), INFORM (LIST)→ACK (LIST), INFORM (SELECT)→ACK (SELECT/ACK)
+* *Reply options*: 43 (BSDP), 54 (server-id), 60 (vendor-class), 66 (TFTP server), 67 (bootfile)
+
+=== TFTP server
+
+* *Service*: macOS tftpd (`/usr/libexec/tftpd`)
+* *Root*: `/private/tftpboot`
+* *LaunchDaemon*: `/Library/LaunchDaemons/org.nixos.tftpd.plist` (managed by Nix)
+* *Apple instance*: `com.apple.tftpd` is disabled and unloaded at activation to avoid two UDP 69 listeners
+* *Debug*: `-d 15 -l` (packets, operations, options and access); inspect with `sudo /usr/bin/log show --last 5m --info --debug --predicate 'process == "tftpd"'`
+* *Security*: the BSDP/DHCP MAC filter is not a TFTP ACL; no private-key distribution is implemented.
+
+=== Boot File (UKI EFI)
+
+* `/private/tftpboot/nixos-netboot.efi` — single UKI (kernel, initrd and command line), x86_64 EFI
+* Built by `nixosConfigurations.kiwi-netrescue` or `kiwi-netinstall`, depending on the variant
+(`modules/nixos/nerd-netboot.nix` and `hosts/kiwi/netboot.nix`). Copied into the Nix payload,
+then exposed through the TFTP symlink at activation
+(`netboot-server.nix`, `ukiImage` option). No `pxelinux.0` (BIOS).
+Running `nix build` alone does not replace the served image.
+
+=== Network
+
+* *Historical physical en0 link*: 172.32.0.1/24 (static)
+* *Subnet*: 172.32.0.0/24 (outside the allocated 192.168.x, 10.x and 172.16–31.x ranges)
+* *Source*: `catalog.netplan.segments` (`kiwi-netboot`) via `netbootTargets.kiwi.link`
+* *Stage 1*: IPv4 DHCP on Ethernet NICs; addresses flushed before stage 2 (NetworkManager)
+
+== Provisioning Nix
+
+=== Existing Darwin Modules
+
+* `modules/darwin/netboot-server.nix` — BSDP/DHCP, tftpd and UKI payload
+* `modules/darwin/rescue-mode.nix` — target/variant selection, socket-vmnet, netconsole and marker
+* launchd service for the BSDP server
+* tftpd activation
+* Boot file: symlink to the UKI payload in `/private/tftpboot`
+
+=== Considerations
+
+* Python is already templated and launched from the store; the segment is already in the catalog.
+* Measure the new UKI: the historical squashfs size does not apply to netrescue.
+* Check the macOS firewall for DHCP/TFTP; the rescue module explicitly allows the netconsole receiver.
+* For netrescue, verify that disk layers contain the closure required by the current UKI.
+The external image uses pool `kiwi` by default, whereas rescue expects `tank`.
+
+== Historical Physical-Link Observations
+
+These observations predate the stage-1 SSH fix and do not validate the new images:
+
+* Kiwi received lease 172.32.0.10/24; ping worked (0% loss, ~0.5ms).
+* ens5 was UP, with a 1000baseT full-duplex link.
+* The BSDP server received DISCOVER and returned OFFER with BSDP LIST.
+* TFTP had not yet been tested; a complete netboot had not been attempted.
+
+== Next Test: Emulator, Then Hardware
+
+. Rebuild and activate the explicit variant on the Darwin host; see build commands
+in xref:netboot-bringup.adoc[].
+. Check `target`/`variant` in `/etc/ndh/rescue-mode.json`, the
+`/private/tftpboot/nixos-netboot.efi` symlink and its hash against the UKI from the same commit.
+. Run on that host:
++
+[source,sh]
+----
+# Netinstall: a sparse disk is created on first run if --disk is omitted.
+nix run .#qemu-host -- kiwi netboot
+# Netrescue: a working copy of an internal image with tank and both EROFS layers.
+nix run .#qemu-host -- kiwi netboot --disk ./kiwi-tank.raw
+----
++
+The active Darwin generation selects the UKI; `qemu-host` does not choose the variant.
+. On the guest console, check `systemctl status sshd.service`,
+`journalctl -b -u sshd.service` and the fingerprint with
+`ssh-keygen -lf /run/netboot-ssh/ssh_host_ed25519_key.pub`.
+. From Darwin, connect with the matching operator private key:
++
+[source,sh]
+----
+ssh -i <operator-private-key> -o UserKnownHostsFile=<rescue-known-hosts> root@<kiwi-rescue-address>
+----
++
+Use the marker's reserved address and verify the fingerprint through the console.
+It changes on every boot; do not globally disable host-key verification.
+. For netrescue, check the read-only `tank` import, both EROFS labels and the overlay.
+For netinstall, check boot without an existing pool. Stage-1 SSH stops at the transition to stage 2.
+. Only then test real Apple N-boot (hold N), BSDP LIST/SELECT/ACK and TFTP:
+OVMF does not validate physical firmware limits.
+
+== Next Design Work — Not Implemented
+
+Resume brainstorming on the persistent SSH/SOPS key, delivery to the guest and reuse
+of existing keyring/host-key and sops-nix bootstrap mechanisms. The temporary rescue key does not
+replace the installed identity (`/etc/ssh/ssh_host_ed25519_key` for SOPS on Kiwi).
+
+Also pending: configuration/closure delivery through the Darwin host, confirmation
+of the disk to erase, disko/nixos-install orchestration and internal-disk boot verification.
+A stage-1 TFTP key download was discussed, but neither the client nor the Darwin-side
+key deposit exists. Do not confuse that proposal with the implemented ephemeral SSH identity.
+
+== Hardware Checks for the New 27-Inch iMac
+
+=== Memory (RAM)
+
+* Check size and configuration: `sysctl hw.memsize`, `system_profiler SPMemoryDataType`
+* Memory test: restart while holding D for Apple Diagnostics
+* Check errors: `sudo dmesg | grep -i "memory\|ecc\|error"`
+
+=== Disk
+
+* Check the internal disk: `diskutil list`, `diskutil info disk0`
+* Check SMART health: `smartctl -a /dev/disk0` or `diskutil verifyDisk disk0`
+* Check available space: `df -h /`
+
+=== Network (for Netboot)
+
+* Check interfaces: `networksetup -listallhardwareports`, `ifconfig -a | grep -E '^[a-z]|inet '`
+* Check connectivity: `ping -c 3 192.168.1.254` (bbox), `ping -c 3 192.168.1.129` (bioskop)
+* Check the MAC address: `ifconfig en0 | grep ether`
+
+=== Netboot on the New iMac
+
+. Configure the dedicated Ethernet interface with a static IP.
+. Activate the BSDP server through the Darwin netboot-server module.
+. Boot files are updated by Darwin activation.
+. Boot the iMac while holding N.
+. Check BSDP and TFTP logs.
+
+=== Nix Provisioning for nikopol
+
+`modules/darwin/netboot-server.nix` exposes these options:
+
+* `serverIp`: server IP on the private network
+* `subnetPrefix`: subnet prefix (example: "172.32.0")
+* `clientMac`: selected target MAC (`kiwiMac` remains a compatibility alias)
+* `bootfile`: boot file (`nixos-netboot.efi` by default, EFI only)
+* `tftpRoot`: TFTP directory
+* `ipPoolStart` / `ipPoolEnd`: DHCP pool
+* `serverName`: server name
+
+nikopol variants are generated automatically, with no manual module instance:
+
+[source,sh]
+----
+ndh-switch --netrescue --netboot-target kiwi nikopol <full-pushed-merged-sha>
+ndh-switch --netinstall --netboot-target kiwi nikopol <full-pushed-merged-sha>
+----
+
+Return the server to normal mode with `ndh-switch nikopol <full-pushed-merged-sha>`.
+Only one server should be active on a given physical netboot link.
+For the 27-inch iMac, check memory and disk first, as described above.

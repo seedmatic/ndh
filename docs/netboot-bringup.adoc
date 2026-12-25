@@ -1,4 +1,4 @@
-= Netboot Bringup Flow (BSDP → TFTP → NixOS installer)
+= Netboot, Rescue and Installation (BSDP → TFTP → UKI)
 :toc: left
 :toclevels: 3
 :icons: font
@@ -9,6 +9,36 @@ A previous-generation Intel Mac (first target: `kiwi`, iMac8,1) is bootstrapped 
 point-to-point Ethernet link to a Darwin server. Every Darwin host in the fleet can serve a selected
 target; the plain host configuration runs no netboot server. The former NixOS-side
 dnsmasq/proxyDHCP module remains removed: these server variants are Darwin-only.
+
+== Implementation and validation status (2026-12-25)
+
+This document describes the current code, not an end-to-end installation already validated.
+
+[cols="2,3,3"]
+|===
+|Area |Implemented |Validation boundary
+
+|Fleet variants
+|Explicit server/target selection, UKI serving and rescue-link marker.
+|The `netboot-server-variants` flake check passes; no target-less server aliases remain.
+
+|Kiwi netrescue
+|Initrd without the appended squashfs; read-only `tank` import and two EROFS lower layers.
+|Nix evaluation passes. Device labels, mount ordering and store closure availability still need a boot test.
+
+|Kiwi netinstall
+|Self-contained netboot image with the stock squashfs and `disko` available.
+|No automatic partitioning, persistent key provisioning or host installation is implemented.
+
+|Stage-1 SSH
+|Operator public key and ephemeral host-key generation before `sshd`, in both Kiwi variants.
+|Both configurations and generated units evaluate. The new SSH connection still needs a boot test.
+|===
+
+The emulator has reached stage 1: the operator reported `sshd: no hostkeys available -- exiting`.
+The ephemeral-key change addresses that failure; it does not by itself prove a successful SSH login.
+Previous DHCP and UKI/TFTP observations are historical evidence, not validation of every current variant
+or of a complete boot on the physical iMac.
 
 == Fleet server variants and target selection
 
@@ -32,8 +62,9 @@ ndh-switch --netinstall --netboot-target kiwi nikopol <full-pushed-merged-sha>
 ndh-switch bioskop <full-pushed-merged-sha>
 ----
 
-`--netrescue` and `--netinstall` require `--netboot-target`, and the reverse. The target is checked against the registry at the
-requested revision before switching; an unknown target or a failed lookup refuses the switch.
+`--netrescue` and `--netinstall` require `--netboot-target`, and the reverse. The target is checked
+against the registry at the requested revision before switching; an unknown target or a failed
+lookup refuses the switch.
 
 `flake/netboot-targets.nix` is the extensible target registry; Kiwi is currently its only entry.
 Adding a target requires its Linux architecture, its shared hardware/netboot modules, the
@@ -47,6 +78,40 @@ The selected target supplies the UKI, MAC filter, DHCP reservation and netconsol
 uses an isolated private link; do not activate two servers on the same physical netboot segment.
 This does not make arbitrary fleet machines netboot-capable: another target still needs its own
 working boot profile and, for `netrescue`, compatible installed store layers.
+
+== Store layout: rescue versus install
+
+`modules/nixos/nerd-netboot.nix` imports nixpkgs' `netboot-minimal.nix`. Both variants explicitly set
+`boot.uki.settings.UKI.Initrd` to `system.build.netbootRamdisk/initrd`, rather than bundling only
+`system.build.initialRamdisk`.
+
+For `kiwi-netinstall`, the netboot ramdisk keeps the appended squashfs store. It can boot with an
+empty internal disk, without importing `tank`.
+
+For `kiwi-netrescue`, `netboot-erofs-zvol-store.nix` overrides the netboot ramdisk to contain only
+the initial ramdisk, without the appended squashfs. It imports `tank` with
+`zpool import -N -f -o readonly=on tank`, then mounts the EROFS volumes by filesystem label:
+
+[cols="2,2,3"]
+|===
+|Zvol |EROFS label |Read-only mount
+|`tank/nix-store-min` |`nix-minimal` |`/nix/.ro-store.minimal`
+|`tank/nix-store-host` |`nix-host` |`/nix/.ro-store.host`
+|===
+
+The overlay at `/nix/store` uses
+`lowerdir=/nix/.ro-store.host:/nix/.ro-store.minimal`: the host layer has precedence.
+Its upper and work directories are `/nix/.rw-store/store` and `/nix/.rw-store/work` on tmpfs;
+the root filesystem is also tmpfs. The old squashfs mount `/nix/.ro-store` is not retained.
+The module forces the whole `fileSystems` attrset because overriding a mount's options would not
+remove the inherited squashfs entry.
+
+The labels and mount names come from `modules/nixos/kiwi-erofs-layers.nix`.
+`kiwi-disk-image.nix` packs the netrescue closure as the minimal layer and the installed-system
+delta as the host layer, writes them into zvols and registers the union in the target Nix database.
+An empty zpool or unpopulated zvols are not sufficient. An old disk image may also lack store paths
+required by a newly rebuilt rescue UKI; verify compatibility or rebuild the disk image.
+An external bringup image uses pool `kiwi` by default, not the `tank` expected by netrescue.
 
 == Stage-1 SSH on Kiwi
 
@@ -68,11 +133,110 @@ entry from the dedicated rescue known-hosts file only after verifying the new fi
 The address comes from the selected target's rescue DHCP reservation. SSH is stopped when
 stage 1 finishes; this does not keep the guest in the initrd or provision installation secrets.
 
+`hosts/kiwi/netboot.nix` supplies `ssh-keygen` in the initrd and an `sshd` pre-start script.
+`RuntimeDirectory=netboot-ssh`, mode `0700`, and `RuntimeDirectoryPreserve=restart` provide the
+private volatile directory. `ignoreEmptyHostKeys` permits an empty list of embedded host keys;
+it does not generate a key itself. The operator public key is inherited from root's authorized
+keys in `nerd-netboot.nix`; no operator private key is distributed.
+
+On the guest console, inspect the running stage-1 service:
+
+[source,shell]
+----
+systemctl status sshd.service
+journalctl -b -u sshd.service
+ssh-keygen -lf /run/netboot-ssh/ssh_host_ed25519_key.pub
+----
+
+Stage 1 requests IPv4 DHCP on wired NICs. Its addresses are flushed before stage 2, where
+NetworkManager takes over. A successful initrd SSH connection is not evidence that the stage-2
+network or installed host identity is configured.
+
+== Build, activate and test
+
+=== Evaluate and build the target artifacts
+
+From the repository, select either `netrescue` or `netinstall` explicitly:
+
+[source,shell]
+----
+variant=netrescue
+nix eval ".#nixosConfigurations.kiwi-$variant.config.system.build.toplevel.drvPath"
+nix build ".#nixosConfigurations.kiwi-$variant.config.system.build.netbootRamdisk" \
+  --out-link "result-kiwi-$variant-initrd"
+nix build ".#nixosConfigurations.kiwi-$variant.config.system.build.uki" \
+  --out-link "result-kiwi-$variant-uki"
+----
+
+The initrd output contains `initrd`; the UKI output contains the `.efi` payload.
+These are x86_64-linux builds: use a suitable native builder or configured emulation.
+Evaluation checks module composition and assertions, not artifact contents or boot behavior.
+Inspect the built ramdisk/UKI as well: rescue must not contain the appended store squashfs,
+and both variants must contain the operator authorization and host-key generation tooling.
+Do not assume the old approximate image size applies to both variants.
+
+=== Activate the Darwin server
+
+Use the explicit `ndh-switch` commands above with a full pushed revision merged into `develop` or
+`main`. Building a target UKI alone does not change the running TFTP service.
+
+The serving chain is:
+
+----
+<server>-<variant>-kiwi
+  -> ndh.rescueMode.netboot = kiwi-<variant>
+  -> services.netbootServer.ukiImage = system.build.uki
+  -> netboot-tftp-root/nixos-netboot.efi
+  -> /private/tftpboot/nixos-netboot.efi (symlink updated at activation)
+----
+
+`netboot-server.nix` copies the UKI's `.efi` into a store-backed TFTP payload and updates the
+symlink in `postActivation`; it does not rsync an arbitrary initrd into the TFTP root.
+On the activated Darwin server, check the marker and served artifact:
+
+[source,shell]
+----
+cat /etc/ndh/rescue-mode.json
+readlink /private/tftpboot/nixos-netboot.efi
+shasum -a 256 /private/tftpboot/nixos-netboot.efi
+----
+
+Compare that hash with the selected UKI built from the same revision.
+The marker records `target`, `variant`, the reserved client address/MAC and the rescue socket.
+`catalog.netplan` is the addressing source of truth, projected through `netbootTargets`.
+The BSDP/DHCP daemon filters by client MAC; macOS `tftpd` has no corresponding per-MAC access control.
+
+=== Boot Kiwi in the emulator
+
+On the activated Darwin server:
+
+[source,shell]
+----
+# Netinstall: the default internal disk is created as an empty sparse image on first run.
+nix run .#qemu-host -- kiwi netboot
+# Netrescue: use a working copy of an internal image with tank and populated EROFS zvols.
+nix run .#qemu-host -- kiwi netboot --disk ./kiwi-tank.raw
+----
+
+The active server variant selects which UKI is served; `qemu-host`'s `netboot` mode does not choose
+rescue versus install. Use an emulator tool revision compatible with the activated generation.
+The emulator reads the rescue marker, attaches its first NIC to `/var/run/ndhrescue.sock` and
+uses the reserved MAC. A second emulated NIC uses QEMU user networking for the LAN.
+It keeps per-machine disk/NVRAM state under `$XDG_STATE_HOME/ndh/qemu-host/kiwi`
+(default `~/.local/state/ndh/qemu-host/kiwi`).
+
+The command prints serial/monitor socket paths and the netconsole log.
+Check DHCP and TFTP, then host-key generation and an authenticated stage-1 SSH login.
+For netrescue, additionally verify both EROFS mounts, overlay ordering and the read-only pool
+import. Keep physical disks out of this first test.
+OVMF/TCG exercises the guest and serving path, not Apple's real N-boot firmware limits.
+
 == Current Kiwi link
 
 [cols="1,3"]
 |===
-|Link |`bioskop` `en0` `172.32.0.1/24` ↔ `kiwi` `ens5`/firmware NIC (MAC `00:22:41:2d:98:66`)
+|Physical example |`bioskop` `en0` `172.32.0.1/24` ↔ Kiwi Ethernet (MAC `00:22:41:2d:98:66`), from `catalog.netplan.segments` (`kiwi-netboot`); interface names depend on boot stage.
+|Emulator link |`ndhrescue` provides an isolated socket-vmnet host network; macOS chooses its `bridgeN` name.
 |Services |`bsdp-server` (Python, UDP 67) + `tftpd` (UDP 69, root `/private/tftpboot`)
 |Module |`modules/darwin/netboot-server.nix` (`services.netbootServer`), script `netboot-server.d/bsdp-server.py`
 |Logs |`/var/log/bsdp-server.log` (launchd `StandardOutPath`; plain `print`, not visible via `log show`)
@@ -80,82 +244,77 @@ stage 1 finishes; this does not keep the guest in the initrd or provision instal
 
 == C4 Level 1 — System Context
 
-[plantuml,netboot-context,svg]
-----
-@startuml
-skinparam rectangle {
-    BackgroundColor<<target>> MistyRose
-    BackgroundColor<<server>> LightGreen
-    BackgroundColor<<build>> LightBlue
-    BorderColor Black
-}
-actor "Operator" as OP
-rectangle "kiwi (iMac8,1)\nbootstrap target" <<target>> as KIWI
-rectangle "bioskop (macOS)\nnetboot server\n172.32.0.1" <<server>> as BIO
-rectangle "bioskop-nixos (VM)\nbuilder · binfmt x86_64\nflake ndh#kiwi" <<build>> as NIXOS
+[mermaid]
+....
+C4Context
+title Netboot system context
 
-OP   --> KIWI  : hold N at power-on
-KIWI --> BIO   : DHCP + BSDP, TFTP (private link)
-BIO  ..> NIXOS : hosts the builder VM
-OP   --> NIXOS : nix build / nix copy
-NIXOS --> KIWI : ssh + nix copy (after installer boots)
-@enduml
-----
+Person(operator, "Operator", "Builds and activates an explicit server variant")
+System(kiwi, "Kiwi", "iMac8,1 bootstrap target")
+System(server, "Darwin netboot server", "bioskop or nikopol on the private rescue link")
+System_Ext(builder, "Nix builder", "x86_64-linux, native or emulated")
+
+Rel(operator, kiwi, "Powers on and holds N")
+Rel(operator, builder, "Builds the selected UKI")
+Rel(operator, server, "Activates the selected server variant")
+Rel(builder, server, "Supplies the built UKI")
+Rel(kiwi, server, "Discovers and downloads the boot image", "DHCP, BSDP, TFTP")
+....
 
 == C4 Level 2 — Containers on bioskop
 
-[plantuml,netboot-container,svg]
-----
-@startuml
-skinparam rectangle {
-    BackgroundColor<<launchd>> Wheat
-    BackgroundColor<<fs>> LightYellow
-    BorderColor Black
+[mermaid]
+....
+C4Container
+title Containers on the Darwin netboot server
+
+System_Ext(firmware, "Kiwi firmware", "x86_64 EFI and Apple NetBoot")
+Container_Boundary(server, "Darwin netboot server") {
+  Container(bsdp, "bsdp-server.py", "Python, launchd, UDP 67", "DHCP and BSDP with a catalog reservation and client MAC filter")
+  Container(tftp, "tftpd", "macOS, launchd inetd, UDP 69", "Serves the selected EFI boot file")
+  ContainerDb(payload, "TFTP root", "Filesystem", "nixos-netboot.efi symlink to the store payload, updated at activation")
 }
-node "kiwi firmware (EFI x86_64 / Apple NetBoot)" as FW
-node "bioskop (macOS)" {
-  rectangle "bsdp-server.py\nlaunchd daemon\nUDP 67 · DHCP + BSDP\nfilter: kiwiMac\npool 172.32.0.10-20" <<launchd>> as BSDP
-  rectangle "/usr/libexec/tftpd\nlaunchd (inetd, wait)\nUDP 69" <<launchd>> as TFTP
-  database "/private/tftpboot\nnixos-netboot.efi (UKI)\n(synced from the Nix store on activation)" <<fs>> as ROOT
-}
-FW  --> BSDP : DISCOVER / INFORM (broadcast)
-BSDP --> FW  : OFFER / ACK (yiaddr, 43, 66, 67)
-FW  --> TFTP : RRQ nixos-netboot.efi
-TFTP --> ROOT : read
-@enduml
-----
 
-== Sequence — from power-on to installed NixOS
+Rel(firmware, bsdp, "Sends DISCOVER and INFORM", "DHCP, BSDP")
+Rel(bsdp, firmware, "Returns OFFER and ACK with the reservation and boot options")
+Rel(firmware, tftp, "Requests nixos-netboot.efi", "TFTP RRQ")
+Rel(tftp, payload, "Reads the selected UKI")
+....
 
-[plantuml,netboot-sequence,svg]
-----
-@startuml
-autonumber
-actor Operator
-participant "kiwi\nfirmware EFI x86_64" as FW
-participant "bsdp-server.py" as BSDP
-participant "tftpd" as TFTP
-participant "kiwi\nNixOS installer (RAM)" as INST
-participant "bioskop-nixos\n(builder)" as B
+== Sequence — from power-on to the netboot environment
 
-Operator -> FW : power on, hold N
-FW -> BSDP : DHCPDISCOVER\n(opt 60 AAPLBSDPC, opt 43 BSDP LIST)
-BSDP -> FW : DHCPOFFER yiaddr 172.32.0.x\nopt 43 {LIST, image 0x81000001 "NetBoot"}\nopt 66/67 = 172.32.0.1 / nixos-netboot.efi
-FW -> BSDP : DHCPINFORM (BSDP SELECT, image id)
-BSDP -> FW : DHCPACK (BSDP SELECT/ACK)
-FW -> TFTP : RRQ nixos-netboot.efi
-TFTP -> FW : UKI (~500 MB: kernel + initrd + cmdline)
-note over FW, TFTP
-  one file, one transfer: the firmware cannot pass an initrd or cmdline
-end note
-FW -> INST : run the UKI (systemd-stub starts the kernel with its embedded cmdline)
-INST -> INST : DHCP on the NIC, sshd up\n(authorized key from the installer image)
-Operator -> B : nix build ndh#nixosConfigurations.kiwi\n(or kiwi-disk-image)
-B -> INST : nix copy --to ssh://root@kiwi
-Operator -> INST : disko (hosts/kiwi/disko.nix) + nixos-install\n--flake ndh#kiwi
-INST -> INST : reboot from internal disk (ZFS + systemd-boot)
-@enduml
-----
+[mermaid]
+....
+sequenceDiagram
+    autonumber
+    actor Operator
+    participant FW as Kiwi EFI firmware
+    participant BSDP as bsdp-server.py
+    participant TFTP as tftpd
+    participant INST as Kiwi netboot environment
+
+    Operator->>FW: Power on, hold N
+    FW->>BSDP: DHCPDISCOVER (AAPLBSDPC, BSDP LIST)
+    BSDP-->>FW: DHCPOFFER, reserved address and boot options
+    FW->>BSDP: DHCPINFORM (BSDP SELECT, image ID)
+    BSDP-->>FW: DHCPACK (BSDP SELECT/ACK)
+    FW->>TFTP: RRQ nixos-netboot.efi
+    TFTP-->>FW: Selected UKI (kernel, netboot initrd, command line)
+    Note over FW,TFTP: One EFI file contains the initrd and command line
+    FW->>INST: Run UKI through systemd-stub
+    par Stage-1 SSH
+        INST->>INST: Request DHCP, generate ephemeral Ed25519 key, start sshd
+        Operator->>INST: Verify fingerprint and authenticate with operator key
+    and Store mounts
+        alt netrescue
+            INST->>INST: Import tank read-only and mount labeled EROFS layers
+            INST->>INST: Overlay host above minimal with a tmpfs upper
+        else netinstall
+            INST->>INST: Mount embedded squashfs, no existing tank required
+        end
+    end
+    Note over INST: SSH is available only while stage 1 runs<br/>Successful mounts allow stage 2 to start<br/>No automatic partitioning, key delivery or installation
+....
 
 == BSDP state machine (as implemented)
 
@@ -163,7 +322,7 @@ INST -> INST : reboot from internal disk (ZFS + systemd-boot)
 |===
 |Client message |Server reply |Notes
 
-|DHCPDISCOVER |DHCPOFFER, broadcast `:68` |Allocates from the pool by MAC; carries BSDP LIST in option 43.
+|DHCPDISCOVER |DHCPOFFER, broadcast `:68` |Uses the static MAC reservation before pool allocation; carries BSDP LIST in option 43.
 |DHCPREQUEST (type 3) |DHCPACK, broadcast `:68` |Re-uses the MAC's lease.
 |DHCPINFORM, BSDP LIST |DHCPACK (LIST) |Unicast to `ciaddr:68` when set, else broadcast.
 |DHCPINFORM, BSDP SELECT |DHCPACK (SELECT/ACK) |Echoes the selected image id.
@@ -204,10 +363,11 @@ policy through `modules/darwin/security.nix`; its existing operator-specific rul
   images with an ESP (local boot) and ship no network bootloader, so they do not apply.
 * *Kernel params.* Same kernel line and defective-RAM `memmap=16K$0x7b160000` as the installed kiwi;
   the installer has sshd (operator key for root), ZFS support and `disko`.
-* *Delivery.* `modules/darwin/rescue-mode.nix` sets `services.netbootServer.ukiImage` to the selected UKI;
-  `netboot-server.nix` rsyncs it into `tftpRoot` as `bootfile` (default `nixos-netboot.efi`) on
-  activation. The UKI is an x86_64-linux build, produced on bioskop-nixos (binfmt).
-* *Everything over TFTP.* kiwi's only route is the private link, with no NAT to the internet.
+* *Delivery.* `rescue-mode.nix` selects the UKI; `netboot-server.nix` prepares its payload and updates
+  the TFTP symlink at activation. The UKI is an x86_64-linux build.
+* *Firmware payload over TFTP.* Only the initial EFI download is defined here. Later closure transfers
+  and installation are separate work. The physical rescue link does not itself provide internet NAT;
+  the emulator additionally has a QEMU user-network LAN NIC.
 * *Separate DHCP and BSDP.* A split into a BOOTP/DHCP server plus a BSDP proxy was considered and
   dropped: on macOS two daemons cannot both receive client broadcasts unless both bind
   `0.0.0.0:67` with `SO_REUSEPORT`, so the single Python daemon stays.
@@ -222,12 +382,40 @@ Apple's daemon; that requires an explicit `launchctl enable system/com.apple.tft
 
 == Not yet validated
 
-* The Darwin system and UKI have been built successfully, and the deployed TFTP file matches
-  the build hash. A complete boot on kiwi has not yet been validated.
-* Whether Apple's firmware accepts a ~500 MB EFI file over TFTP (size limit), and the transfer
-  time, are unproven. Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ.
+* A previous Darwin system/UKI build and deployed TFTP hash comparison were recorded. Rebuild and
+  compare the selected variant after the SSH change; these observations do not validate the new UKI.
+* Authenticated SSH in stage 1 with the ephemeral key, including daemon restart and reboot behavior.
+* Read-only `tank` import, by-label zvol discovery, both EROFS mounts and complete rescue store closure.
+* Netinstall boot with an empty disk and transition to stage 2 without a pre-existing pool.
+* A complete physical Kiwi boot, Apple's firmware EFI/TFTP size limits and transfer time.
+  Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ.
+
+== Next installation work — brainstorming, not implemented
+
+Keep three identities separate: the operator's authentication key, the ephemeral initrd server key,
+and the installed host's persistent SSH/SOPS identity. Generating the rescue key does not provision
+the latter.
+
+The next design should reuse the existing keyring/host-key and sops-nix bootstrap mechanisms
+(`docs/ssh-keys-architecture.adoc`, `modules/.common.d/host-key.nix`, `modules/.common.d/sops.nix`
+and `sops.d/bootstrap.sh`). Kiwi currently decrypts through
+`sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ]` in its installed configuration.
+The common host-key location and import candidates are not automatically wired into Kiwi netinstall.
+
+Still to decide and implement:
+
+* How the persistent identity reaches the guest and is installed at the path its SOPS configuration uses.
+* Whether provisioning should stay in stage 1 or use an authenticated operator push after stage 2.
+* How the selected Darwin server supplies the pinned host configuration and Nix closure/cache.
+* How disk selection, destructive-operation confirmation, `disko` and `nixos-install` are orchestrated.
+* How installation completion and the subsequent internal-disk boot are verified.
+
+A stage-1 TFTP secret download was discussed earlier, but no such client unit or Darwin key deposit
+exists. The DHCP MAC filter does not secure TFTP. Do not publish a private key in the UKI/Nix store,
+or treat the ephemeral rescue key as the installed host's SOPS identity.
 
 == See also
 
-* `docs/netboot-kiwi-private.md` — hands-on notes and validation log
-* `docs/kiwi-nixos.md` — install procedure once the target is reachable
+* xref:netboot-kiwi-private.adoc[] — hands-on notes and validation log
+* `docs/kiwi-nixos.md` — historical manual installation and disk-image notes; not a validated
+  automated netinstall procedure. Recheck its disk/mount examples against the current EROFS layout.
