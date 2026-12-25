@@ -219,53 +219,24 @@ This is not the normal writable disk boot, nor a forensic read-only pool import.
 
 === Repairing the installed system from netrescue
 
-Use the existing rescue tools after switch-root. No additional rescue variant,
-installer, disko invocation or formatting is needed. An already running rescue with
+Use the bundled `netrescue-repair` tool after switch-root. It calls the existing
+storage tools and `nixos-enter`; no additional rescue variant, installer, disko
+invocation or formatting is needed. An already running rescue with
 `tank readonly=on` cannot gain this capability by remounting or entering a chroot:
 build and boot the updated netrescue UKI first. Do not export its active pool.
 
-As root, enter a private mount namespace and mount the live installation under an
-unused `/mnt`. These mounts do not replace the rescue's `/nix/store` or its RAM uppers:
+As root, enter the installation with the tool retained by the rescue UKI:
 
 [source,shell]
 ----
-unshare --mount --propagation private bash
-set -euo pipefail
-if [ "$(zpool get -H -o value readonly tank)" != off ]; then
-  echo "tank is read-only; boot the updated netrescue UKI first" >&2
-  exit 1
-fi
-if mountpoint -q /mnt; then
-  echo "/mnt is already mounted; use an unused mount namespace/root" >&2
-  exit 1
-fi
-mkdir -p /mnt
-mount --bind /run/ndh-netrescue/datasets/root /mnt
-mkdir -p /mnt/nix /mnt/home /mnt/boot
-mount --bind /run/ndh-netrescue/datasets/nix /mnt/nix
-mount --bind /run/ndh-netrescue/datasets/home /mnt/home
-mount --bind /run/ndh-netrescue/datasets/boot /mnt/boot
-
-for layer in host imac nixos; do
-  mkdir -p "/mnt/nix/.ro-store.$layer"
-  mount -o bind,ro "/nix/.ro-store.$layer" "/mnt/nix/.ro-store.$layer"
-done
-mkdir -p /mnt/nix/store /mnt/nix/.rw-store/upper /mnt/nix/.rw-store/work
-mount -t overlay overlay \
-  -o lowerdir=/mnt/nix/.ro-store.host:/mnt/nix/.ro-store.imac:/mnt/nix/.ro-store.nixos,upperdir=/mnt/nix/.rw-store/upper,workdir=/mnt/nix/.rw-store/work \
-  /mnt/nix/store
-if [ ! -S /run/systemd/resolve/io.systemd.Resolve ]; then
-  echo "The rescue resolver is unavailable; check systemctl status systemd-resolved" >&2
-  exit 1
-fi
-mkdir -p /mnt/run
-mount -t tmpfs -o mode=0755 tmpfs /mnt/run
-mkdir -p /mnt/run/systemd/resolve
-mount -o bind,ro /run/systemd/resolve /mnt/run/systemd/resolve
-df -h /mnt/nix
-nixos-enter --root /mnt
+repair=/run/ndh-netrescue/bin/netrescue-repair
+"$repair" enter
 ----
 
+`enter` creates a private mount namespace, mounts the live installation under an unused
+`/mnt`, and unmounts it when the chroot exits or a command fails. It sets
+`NIX_REMOTE=local` inside the chroot. These mounts do not replace the rescue's
+`/nix/store` or its RAM uppers.
 The maintenance store uses the three immutable EROFS lowers and the live persistent
 upper/work directories, not the rescue's snapshot-as-lower or tmpfs upper.
 Kiwi uses `systemd-resolved`. `nixos-enter` shares the rescue's network namespace,
@@ -286,7 +257,12 @@ nixos-rebuild boot --refresh --flake github:seedmatic/ndh/develop#kiwi -L -v
 exit
 ----
 
-Back in the private mount namespace, run `umount -R /mnt`, then `exit`.
+For manual inspection, `"$repair" mount` leaves the tree mounted in the caller's
+mount namespace; `"$repair" unmount` removes it. `mount` refuses an existing `/mnt`
+or submounts, and rolls back its own mounts on failure. `unmount` also accepts the
+same `tank/root` tree mounted manually, but refuses an unrelated root.
+Busy unmounts fail explicitly; release the chroot or open files before retrying.
+
 Maintenance writes persist; ordinary writes to the rescue's `/`, `/nix` and `/home`
 remain temporary. These commands never rewrite the EROFS volumes. The NixOS and iMac
 base images remain immutable; consolidating the upper is a separate host-image
@@ -299,17 +275,21 @@ Check pool availability before rebuilding. Record the suffix printed by
 `tr -d '-' < /proc/sys/kernel/random/boot_id`.
 After leaving rescue and booting the installed disk, list them with
 `zfs list -t snapshot -o name,used,creation -r tank`.
-Set `rescue_boot_id` to the recorded suffix, then remove only that boot's snapshots:
+Set `rescue_boot_id` to the recorded suffix. From a later rescue, remove only that
+boot's snapshots with `"$repair" cleanup-snapshots "$rescue_boot_id"`.
+After an internal-disk boot, the same tool is available as a flake package:
 
 [source,shell]
 ----
-for dataset in root nix home; do
-  sudo zfs destroy "tank/$dataset@ndh-netrescue-${rescue_boot_id:?Set the recorded rescue boot ID first}"
-done
+sudo nix run github:seedmatic/ndh/develop#kiwi-netrescue-repair -- \
+  cleanup-snapshots "${rescue_boot_id:?Set the recorded rescue boot ID first}"
 ----
 
-Do not remove snapshots still backing a running rescue. This is a boot-consistency
-mechanism, not a scheduled backup or replication policy.
+The tool rejects the current kernel boot ID and preflights all three snapshot names
+against mounted filesystems, including snapshot subdirectory binds, before destroying
+anything. Only those exact snapshots are removed; already absent snapshots are reported,
+so a partial cleanup can be retried. Do not remove snapshots still backing a running
+rescue. This is a boot-consistency mechanism, not a scheduled backup or replication policy.
 
 === Rescue kernel and installed userspace
 
@@ -327,6 +307,14 @@ store would not suffice: switch-root frees that store. `/run/current-system` rem
 profile. `/run/booted-system` points to a temporary view of the installed userspace with the actual
 rescue kernel, its modules and the running kernel command line. It does not claim to provide the
 installed initrd or boot specification as the running rescue initrd.
+
+The same handover retains `netrescue-repair` and its Bash/coreutils/util-linux closure
+in the rescue's RAM-backed `/nix/store`, skipping store paths already present.
+It registers that closure using the installed userspace's `nix-store` in `/sysroot`,
+adds a temporary rescue GC root, and exposes `/run/ndh-netrescue/bin/netrescue-repair`.
+The installed generation need not contain the helper, and the live installation's
+Nix database is not changed. The package and closure metadata are explicitly packed
+into the initrd. Measure UKI size again after adding this runtime payload.
 
 Before switch-root, the same preparation writes a runtime drop-in for
 `systemd-boot-random-seed.service`. It skips the EFI seed update while

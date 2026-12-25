@@ -1099,6 +1099,14 @@ let
       )
     ) (nixpkgs.lib.filterAttrs (_: target: target ? install) netbootRegistry.targets);
 
+  mkNetrescueRepairPackages =
+    system:
+    nixpkgs.lib.mapAttrs' (
+      name: target:
+      nixpkgs.lib.nameValuePair "${name}-netrescue-repair"
+        self.nixosConfigurations."${name}-netrescue".config.system.build.netrescueRepair
+    ) (nixpkgs.lib.filterAttrs (_: target: target.system == system) netbootRegistry.targets);
+
 in
 rec {
   # A cluster's builder, defined here and built by rke2lab beside its node image: ndh builds no image of it.
@@ -1421,7 +1429,8 @@ rec {
     in
     basePackages
     // nixpkgs.lib.genAttrs [ "aarch64-linux" "x86_64-linux" ] (
-      system: (basePackages.${system} or { }) // mkNetinstallBundles system
+      system:
+      (basePackages.${system} or { }) // mkNetinstallBundles system // mkNetrescueRepairPackages system
     );
 
   apps = import ../flake/apps.nix {
