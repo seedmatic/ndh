@@ -2401,6 +2401,7 @@ in
       }
       ''
         python3 ${../modules/nixos/netrescue.d}/test_find_system.py
+        python3 ${../modules/nixos/netrescue.d}/test_repair.py
         touch "$out"
       '';
   netrescue-installed-store =
@@ -2478,6 +2479,22 @@ in
     assert lib.elem "initrd-root-fs.target" bootBind.requiredBy;
     assert lib.elem "initrd-root-fs.target" bootBind.before;
     assert bootBind.unitConfig.IgnoreOnIsolate;
+    assert cfg.system.build.netrescueRepair.meta.mainProgram == "netrescue-repair";
+    assert lib.all
+      (
+        required:
+        lib.any (path: toString path.source == toString required) cfg.boot.initrd.systemd.storePaths
+      )
+      [
+        cfg.system.build.netrescueRepair
+        cfg.system.build.netrescueRepairClosure
+      ];
+    assert lib.hasInfix (builtins.unsafeDiscardStringContext (
+      toString cfg.system.build.netrescueRepair
+    )) cfg.boot.initrd.systemd.services.netboot-rescue-kernel.script;
+    assert lib.hasInfix (builtins.unsafeDiscardStringContext (
+      toString cfg.system.build.netrescueRepairClosure
+    )) cfg.boot.initrd.systemd.services.netboot-rescue-kernel.script;
     pkgs.runCommand "netrescue-installed-store" { } ''
       printf '%s\n' '01234567-89ab-cdef-0123-456789abcdef' > boot-id
       zpool() {

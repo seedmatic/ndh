@@ -74,6 +74,39 @@ let
     source = ./netrescue.d/prepare-kernel.sh;
     mode = "0555";
   };
+  repairPackage =
+    (ndhStoreApi.installBinScript "netrescue-repair" (
+      pkgs.replaceVars ./netrescue.d/repair.sh {
+        inherit rescueRoot poolName snapshotPrefix;
+        bash = lib.removePrefix "/" "${pkgs.bash}/bin/bash";
+        runtimePath = lib.makeBinPath [
+          pkgs.coreutils
+          pkgs.util-linux
+        ];
+        targetRoot = "/mnt";
+        bootIdFile = "/proc/sys/kernel/random/boot_id";
+        resolveRuntime = "/run/systemd/resolve";
+        inherit (storeLayers) rwMountPoint storeMountPoint;
+        mountLayers = lib.concatMapStringsSep "\n" (layer: ''
+          mkdir -p "$targetRoot${layer.roMountPoint}"
+          mount -o bind,ro "${layer.roMountPoint}" "$targetRoot${layer.roMountPoint}"
+        '') (lib.reverseList storeLayers.layers);
+        lowerdir = lib.concatStringsSep ":" (
+          map (layer: "$targetRoot${layer.roMountPoint}") (lib.reverseList storeLayers.layers)
+        );
+      }
+    )).overrideAttrs
+      (old: {
+        meta = (old.meta or { }) // {
+          mainProgram = "netrescue-repair";
+        };
+      });
+  repairClosure = pkgs.closureInfo { rootPaths = [ repairPackage ]; };
+  retainRepair = ndhStoreApi.installScript {
+    name = "netrescue-retain-repair";
+    source = ./netrescue.d/retain-repair.sh;
+    mode = "0555";
+  };
 in
 {
   boot.initrd.supportedFilesystems = {
@@ -92,10 +125,15 @@ in
     "zfs"
   ];
   system.build.netrescueKernel = rescueKernel;
+  system.build.netrescueRepair = repairPackage;
+  system.build.netrescueRepairClosure = repairClosure;
   boot.initrd.systemd.storePaths = [
     findInstalledSystem
     prepareKernel
     rescueKernel
+    repairPackage
+    repairClosure
+    retainRepair
   ];
 
   # Freeze mutable lowers before exposing the live datasets for maintenance.
@@ -250,7 +288,7 @@ in
   };
 
   boot.initrd.systemd.services.netboot-rescue-kernel = {
-    description = "Retain the rescue kernel and modules for the installed userspace";
+    description = "Retain the rescue kernel, modules and repair tool for the installed userspace";
     requires = [ "initrd-nixos-activation.service" ];
     after = [ "initrd-nixos-activation.service" ];
     requiredBy = [ "initrd-switch-root.service" ];
@@ -266,6 +304,7 @@ in
     serviceConfig.Type = "oneshot";
     script = ''
       source ${prepareKernel} ${rescueKernel}
+      source ${retainRepair} ${repairClosure} ${repairPackage}
     '';
   };
 
