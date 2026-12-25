@@ -206,6 +206,7 @@ class InstallTests(unittest.TestCase):
         replacements = {
             "@poolName@": "tank",
             "@espLabel@": "test-ESP",
+            "@espMountOptions@": "fmask=0077,dmask=0077",
             "@rwMountPoint@": "/nix/.rw-store",
             "@mountLayers@": "",
             "@lowerdir@": "/mnt/nix/.ro-store",
@@ -230,6 +231,10 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr.decode())
         self.assertEqual((self.root / "loaded-registration").read_text(),
                          registration.read_text())
+        self.assertIn(
+            "mount -o fmask=0077,dmask=0077 /dev/disk/by-partlabel/test-ESP",
+            log.read_text(),
+        )
         return log.read_text()
 
     def test_initrd_finalizes_from_installed_store_in_private_namespace(self):
