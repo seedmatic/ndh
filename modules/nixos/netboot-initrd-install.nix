@@ -35,18 +35,6 @@
       after = [ "basic.target" ];
       unitConfig.DefaultDependencies = false;
     };
-    initrdBin = with pkgs; [
-      gnutar
-      gnugrep
-      gnused
-      gawk
-      findutils
-      util-linux
-      parted
-      gptfdisk
-      dosfstools
-    ];
-    extraBin.zvol_wait = "${config.boot.zfs.package}/bin/zvol_wait";
     contents."/etc/ndh/netinstall-system".text = config.environment.etc."ndh/netinstall-system".text;
   };
   system.build.netbootRamdisk = lib.mkForce (

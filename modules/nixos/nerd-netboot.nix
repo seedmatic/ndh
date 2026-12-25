@@ -42,6 +42,19 @@
     # hence no generated network: declared here, and flushed before NetworkManager takes over.
     initrd.network.flushBeforeStage2 = true;
     initrd.systemd.emergencyAccess = true;
+    # Stage 1 cannot use the installed system's /run/current-system profile.
+    initrd.systemd.initrdBin = with pkgs; [
+      gnutar
+      gnugrep
+      gnused
+      gawk
+      findutils
+      util-linux
+      parted
+      gptfdisk
+      dosfstools
+    ];
+    initrd.systemd.extraBin.zvol_wait = "${config.boot.zfs.package}/bin/zvol_wait";
     initrd.systemd.network.networks."10-wired" = {
       matchConfig.Type = "ether";
       networkConfig.DHCP = "ipv4";
