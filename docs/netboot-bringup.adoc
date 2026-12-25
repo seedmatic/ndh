@@ -293,9 +293,14 @@ Do not point `/run/current-system` at `/sysroot` to expose the installed tools: 
 dependencies do not become accessible in the initrd merely by adding a profile to PATH.
 
 Both Kiwi netboot variants authorize the operator's public key from the root authorized keys
-in the initrd. Before starting `sshd`, stage 1 generates an ephemeral Ed25519 host key in
+in the initrd. The installed iMac initrd uses the same ephemeral-key module,
+`initrd-ephemeral-ssh.nix`, with its existing explicit operator authorization.
+Before starting `sshd`, stage 1 generates an ephemeral Ed25519 host key in
 `/run/netboot-ssh`, with a private runtime directory. It survives daemon restarts but not a reboot.
 No private host key is embedded in the UKI; this key is not the installed host's persistent SSH identity.
+`ssh-keygen` is explicitly available in the initrd; generation does not depend
+on `/home` or the mounted EROFS store. Rebuild and switch the installed configuration
+to update its disk initrd; updating the netboot UKI alone does not change it.
 
 Connect from the Darwin server with the matching operator private key:
 
@@ -310,7 +315,7 @@ entry from the dedicated rescue known-hosts file only after verifying the new fi
 The address comes from the selected target's rescue DHCP reservation. SSH is stopped when
 stage 1 finishes; this does not keep the guest in the initrd or provision installation secrets.
 
-`hosts/kiwi/netboot.nix` supplies `ssh-keygen` in the initrd and an `sshd` pre-start script.
+`initrd-ephemeral-ssh.nix` supplies `ssh-keygen` in the initrd and an `sshd` pre-start script.
 `RuntimeDirectory=netboot-ssh`, mode `0700`, and `RuntimeDirectoryPreserve=restart` provide the
 private volatile directory. `ignoreEmptyHostKeys` permits an empty list of embedded host keys;
 it does not generate a key itself. The operator public key is inherited from root's authorized
@@ -325,8 +330,35 @@ journalctl -b -u sshd.service
 ssh-keygen -lf /run/netboot-ssh/ssh_host_ed25519_key.pub
 ----
 
-Stage 1 requests IPv4 DHCP on wired NICs. Netinstall keeps that network throughout installation.
-For netrescue, its addresses are flushed before stage 2, where
+An older installed initrd may still reference
+`/home/nxmatic/initrd-keys/ssh_host_ed25519_key` without generating it.
+If the installed root is already mounted, restore access from the rescue console
+by copying its existing SSH key into the initrd's RAM filesystem:
+
+[source,shell]
+----
+test -s /sysroot/etc/ssh/ssh_host_ed25519_key &&
+(
+  umask 077
+  mkdir -p /home/nxmatic/initrd-keys &&
+  cp /sysroot/etc/ssh/ssh_host_ed25519_key /home/nxmatic/initrd-keys/ssh_host_ed25519_key &&
+  chmod 0600 /home/nxmatic/initrd-keys/ssh_host_ed25519_key &&
+  systemctl restart sshd
+)
+----
+
+This is a temporary workaround for that old internal-disk configuration, not
+private-key provisioning into the Nix store or UKI. If the source key is unavailable,
+use netrescue or the previous installed generation to regain access.
+An SSH failure alone need not prevent switch-root: inspect `systemctl --failed`
+and the journal for the actual mount or boot failure. Netrescue uses read-only
+disk datasets and temporary writable uppers; a switch there is not a persistent
+update of the installed system.
+
+Stage 1 requests IPv4 DHCP on wired NICs, including the installed iMac initrd.
+This provides remote access over Ethernet or QEMU's rescue link, not Wi-Fi.
+Netinstall keeps that network throughout installation.
+For internal-disk boot and netrescue, its addresses are flushed before stage 2, where
 NetworkManager takes over. A successful initrd SSH connection is not evidence that the stage-2
 network or installed host identity is configured.
 

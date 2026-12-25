@@ -2403,6 +2403,37 @@ in
         python3 ${../modules/nixos/netrescue.d}/test_find_system.py
         touch "$out"
       '';
+  kiwi-initrd-ssh =
+    let
+      hasEphemeralSsh =
+        system:
+        let
+          cfg = system.config;
+          ssh = cfg.boot.initrd.network.ssh;
+          service = cfg.boot.initrd.systemd.services.sshd;
+        in
+        ssh.enable
+        && cfg.boot.initrd.systemd.network.enable
+        && cfg.boot.initrd.systemd.network.networks."10-wired".networkConfig.DHCP == "ipv4"
+        && ssh.hostKeys == [ ]
+        && ssh.authorizedKeys != [ ]
+        && lib.hasInfix "HostKey /run/netboot-ssh/ssh_host_ed25519_key" ssh.extraConfig
+        && lib.hasInfix "ssh-keygen -q -t ed25519" service.preStart
+        && cfg.boot.initrd.systemd.extraBin.ssh-keygen == "${cfg.programs.ssh.package}/bin/ssh-keygen"
+        && service.serviceConfig.RuntimeDirectoryPreserve == "restart";
+    in
+    assert lib.all hasEphemeralSsh (
+      map (name: self.nixosConfigurations.${name}) [
+        "kiwi"
+        "kiwi-bringup"
+        "imac-base"
+        "kiwi-netrescue"
+        "kiwi-netinstall"
+      ]
+    );
+    pkgs.runCommand "kiwi-initrd-ssh" { } ''
+      touch "$out"
+    '';
   kiwi-standalone =
     let
       isStandalone =
