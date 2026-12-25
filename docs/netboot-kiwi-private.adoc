@@ -162,7 +162,11 @@ of existing keyring/host-key and sops-nix bootstrap mechanisms. The temporary re
 replace the installed identity (`/etc/ssh/ssh_host_ed25519_key` for SOPS on Kiwi).
 
 Initial installation now has a separate `kiwi-install-bundle`, exposed for aarch64-linux and
-x86_64-linux builders. It supplies coherent EROFS layers and metadata plus a prebuilt formatter.
+x86_64-linux builders. The Darwin netinstall generation builds and pins it at
+`/etc/ndh/netinstall-bundle`; a failed bundle build prevents activation.
+The guest pins the installed system path and refuses a bundle from another version before formatting.
+The images are not embedded in the guest's initrd.
+The bundle supplies coherent EROFS layers and metadata plus a prebuilt formatter.
 The shared stack is nixos → iMac → host → upper; only the host content varies between targets.
 Common disk, image and installer modules serve all registered iMac targets; Kiwi is the first.
 The SSH procedure streams the images directly into the zvols, confirms `/dev/sda`, verifies hashes

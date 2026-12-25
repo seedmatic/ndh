@@ -15,6 +15,10 @@ let
   link = self.netbootTargets.${cfg.target}.link;
   server = config.services.netbootServer;
   netboot = self.nixosConfigurations.${config.ndh.rescueMode.netboot}.config;
+  installBundle =
+    self.packages.${
+      lib.replaceStrings [ "darwin" ] [ "linux" ] pkgs.stdenv.hostPlatform.system
+    }."${cfg.target}-install-bundle";
   # The host's one rescue interface for its emulated machines (rescue-mode.d/ndhrescue.sh): a vmnet
   # host-mode network without macOS DHCP (a network identifier is set), so bsdp-server is its only DHCP.
   # macOS names the bridge itself (bridgeN, no rename: `ifconfig name` is refused), so the script takes
@@ -94,14 +98,27 @@ in
 
   # The rescue generation's marker: the operator's emulator (pkgs/qemu-host.d/) runs only where it exists,
   # and its netboot mode reproduces this link (addresses, served boot file, reserved MAC, netconsole).
-  environment.etc."ndh/rescue-mode.json".text = builtins.toJSON {
-    inherit (cfg) target variant;
-    inherit (server)
-      serverIp
-      subnetPrefix
-      tftpRoot
-      bootfile
-      ;
-    inherit rescueSocket machines;
+  environment.etc = {
+    "ndh/rescue-mode.json".text = builtins.toJSON (
+      {
+        inherit (cfg) target variant;
+        inherit (server)
+          serverIp
+          subnetPrefix
+          tftpRoot
+          bootfile
+          ;
+        inherit rescueSocket machines;
+      }
+      // lib.optionalAttrs (cfg.variant == "netinstall") {
+        install = {
+          bundle = toString installBundle;
+          system = toString installBundle.system;
+        };
+      }
+    );
+  }
+  // lib.optionalAttrs (cfg.variant == "netinstall") {
+    "ndh/netinstall-bundle".source = installBundle;
   };
 }
