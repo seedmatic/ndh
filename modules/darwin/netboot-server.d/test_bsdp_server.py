@@ -102,6 +102,21 @@ class ReplyPortTest(unittest.TestCase):
         self.assertNotIn(8, bsdp)
         self.assertEqual(bsdp[4], b"\x80\x00")
 
+    def test_rescue_dhcp_keeps_netboot_without_advertising_a_default_router(self):
+        mac = bytes.fromhex("020000000042")
+        packets = {
+            "offer": self.server["build_offer"](1234, 0, mac, "127.0.0.15"),
+            "ack-list": self.server["build_ack"](1234, 0, mac, "127.0.0.15", 1),
+            "ack-select": self.server["build_ack"](1234, 0, mac, "127.0.0.15", 2),
+        }
+        for name, packet in packets.items():
+            with self.subTest(reply=name):
+                options = self.server["parse_options"](packet, 240)
+                self.assertNotIn(3, options)
+                self.assertEqual(options[54], socket.inet_aton("127.0.0.1"))
+                self.assertEqual(options[66], b"127.0.0.1")
+                self.assertEqual(options[67], b"nixos-netboot.efi")
+
     def test_select_ack_confirms_selection_instead_of_reporting_failure(self):
         bsdp = self.server["parse_options"](self.server["build_bsdp_select_ack"](), 0)
         self.assertEqual(bsdp[1], b"\x02")

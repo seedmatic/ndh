@@ -81,6 +81,21 @@ uses an isolated private link; do not activate two servers on the same physical 
 This does not make arbitrary fleet machines netboot-capable: another target still needs its own
 working boot profile and, for `netrescue`, compatible installed store layers.
 
+The rescue segment is local-only: DHCP supplies an address and netboot server/file,
+but no router option. Internet's default route must come from the other connection
+(Wi-Fi on the physical iMac, the second QEMU NIC's LAN/NAT stand-in).
+QEMU keeps the rescue NIC first so that stage one's `eth0` and netconsole stay consistent;
+interface enumeration must not make the isolated rescue server an Internet gateway.
+Existing clients must renew their DHCP lease after the server update. To remove a
+previous rescue default route temporarily without disconnecting `eth0`, run on Kiwi:
+
+[source,shell]
+----
+sudo nmcli device modify eth0 ipv4.never-default yes
+ip route get 1.1.1.1
+curl --connect-timeout 5 --max-time 15 -I https://cache.nixos.org
+----
+
 For netinstall, the marker also records `install.bundle` and `install.system`.
 `/etc/ndh/netinstall-bundle` points to that generation's immutable bundle on Darwin.
 The guest's `/etc/ndh/netinstall-system` pins the same installed system path; the installer refuses

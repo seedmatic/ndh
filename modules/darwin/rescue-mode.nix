@@ -2,7 +2,7 @@
 # Imported only by the <host>-netrescue / <host>-netinstall variants, so the plain host neither runs
 # the server nor builds the UKI; the next plain switch, or a return to an earlier generation, ends it.
 # Every server uses the selected target's private catalog segment: each one has its own link to its
-# targets, isolated by NAT, so only one server answers on a given link.
+# targets, isolated on a host-only network, so only one server answers on a given link.
 {
   config,
   lib,
