@@ -37,9 +37,22 @@
   boot.initrd.network.ssh = {
     enable = true;
     port = 22;
+    # The public UKI carries no private key; sshd generates its identity in RAM.
     ignoreEmptyHostKeys = true;
-    authorizedKeys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
-    ];
+    extraConfig = "HostKey /run/netboot-ssh/ssh_host_ed25519_key";
+  };
+  boot.initrd.systemd.extraBin.ssh-keygen = "${config.programs.ssh.package}/bin/ssh-keygen";
+  boot.initrd.systemd.services.sshd = {
+    preStart = ''
+      if [ ! -e /run/netboot-ssh/ssh_host_ed25519_key ]; then
+        ${config.programs.ssh.package}/bin/ssh-keygen -q -t ed25519 -N "" \
+          -f /run/netboot-ssh/ssh_host_ed25519_key
+      fi
+    '';
+    serviceConfig = {
+      RuntimeDirectory = "netboot-ssh";
+      RuntimeDirectoryMode = "0700";
+      RuntimeDirectoryPreserve = "restart";
+    };
   };
 }

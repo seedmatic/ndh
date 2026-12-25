@@ -48,6 +48,26 @@ uses an isolated private link; do not activate two servers on the same physical 
 This does not make arbitrary fleet machines netboot-capable: another target still needs its own
 working boot profile and, for `netrescue`, compatible installed store layers.
 
+== Stage-1 SSH on Kiwi
+
+Both Kiwi netboot variants authorize the operator's public key from the root authorized keys
+in the initrd. Before starting `sshd`, stage 1 generates an ephemeral Ed25519 host key in
+`/run/netboot-ssh`, with a private runtime directory. It survives daemon restarts but not a reboot.
+No private host key is embedded in the UKI; this key is not the installed host's SSH/SOPS identity.
+
+Connect from the Darwin server with the matching operator private key:
+
+[source,shell]
+----
+ssh -i <operator-private-key> -o UserKnownHostsFile=<rescue-known-hosts> root@<kiwi-rescue-address>
+----
+
+The host fingerprint changes on every boot. Verify it through the emulator console with
+`ssh-keygen -lf /run/netboot-ssh/ssh_host_ed25519_key.pub` before accepting it; remove a previous
+entry from the dedicated rescue known-hosts file only after verifying the new fingerprint.
+The address comes from the selected target's rescue DHCP reservation. SSH is stopped when
+stage 1 finishes; this does not keep the guest in the initrd or provision installation secrets.
+
 == Current Kiwi link
 
 [cols="1,3"]
