@@ -332,6 +332,11 @@ uses the reserved MAC. A second emulated NIC uses QEMU user networking for the L
 It keeps per-machine disk/NVRAM state under `$XDG_STATE_HOME/ndh/qemu-host/kiwi`
 (default `~/.local/state/ndh/qemu-host/kiwi`).
 
+QEMU exposes standard VGA rather than the iMac's Radeon HD 2600.
+The shared installed Xorg configuration tries Radeon first, then `modesetting`
+for QEMU's `bochs` DRM device. Stage-one netinstall remains text-only.
+Validate the installed desktop separately with `journalctl -b -u display-manager`.
+
 The command prints serial/monitor socket paths and the netconsole log.
 Check DHCP and TFTP, then host-key generation and an authenticated stage-1 SSH login.
 For netrescue, additionally verify all three EROFS mounts, overlay ordering and the read-only pool
