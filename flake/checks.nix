@@ -2403,6 +2403,30 @@ in
         python3 ${../modules/nixos/netrescue.d}/test_find_system.py
         touch "$out"
       '';
+  kiwi-standalone =
+    let
+      isStandalone =
+        system:
+        let
+          cfg = system.config;
+        in
+        !(system.options ? sops)
+        && !(cfg.system.activationScripts ? setupSecrets)
+        && !(cfg.systemd.services ? sops-install-secrets)
+        && !(cfg.systemd.services ? NetworkManager-ensure-profiles)
+        && cfg.networking.networkmanager.ensureProfiles.environmentFiles == [ ]
+        && cfg.networking.networkmanager.ensureProfiles.profiles == { };
+    in
+    assert lib.all isStandalone (
+      map (name: self.nixosConfigurations.${name}) [
+        "kiwi"
+        "kiwi-bringup"
+        "imac-base"
+      ]
+    );
+    pkgs.runCommand "kiwi-standalone" { } ''
+      touch "$out"
+    '';
   netboot-server-variants =
     let
       servers = lib.filter (m: m.kind == "darwin") catalogData.machines;

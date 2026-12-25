@@ -1064,16 +1064,12 @@ let
       ndhStoreApi = mkNdhStoreApiFor (pkgsFor {
         system = "x86_64-linux";
       });
-      sopsNix = inputs.sops-nix;
       nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
       imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
       nixBashTrampoline = ndhNixBashTrampolineLinux;
       inherit poolName espLabel name;
       shellBoot = true;
       extraModules = [
-        {
-          system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
-        }
         {
           imac.qemuDebug = true;
         }
@@ -1339,16 +1335,12 @@ rec {
                     ndhStoreApi = mkNdhStoreApiFor (pkgsFor {
                       system = "aarch64-linux";
                     });
-                    sopsNix = inputs.sops-nix;
                     nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
                     imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
                     nixBashTrampoline = ndhNixBashTrampolineLinux;
                     inherit poolName espLabel name;
                     shellBoot = true;
                     extraModules = [
-                      {
-                        system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops during build'";
-                      }
                       {
                         imac.qemuDebug = true;
                       }
@@ -1605,7 +1597,6 @@ rec {
           system = "x86_64-linux";
           pkgs = pkgsFor { system = "x86_64-linux"; };
           modules = [
-            inputs.sops-nix.nixosModules.sops
             ../hosts/kiwi/nixos.nix
             ../hosts/kiwi/hardware-configuration.nix
             {
@@ -1618,11 +1609,6 @@ rec {
                   mode = "0600";
                 }
               ) wiredProfiles;
-              config.networking.networkmanager.ensureProfiles.profiles.zygonet-Plus = {
-                wifi.mac-address = catalogData.netplan.lan.hosts.kiwi-wifi.mac;
-                ipv4.route-metric = 100;
-                ipv6.route-metric = 100;
-              };
             }
             kiwiNetconsole
           ];
@@ -1686,11 +1672,7 @@ rec {
         system = "x86_64-linux";
         pkgs = pkgsFor { system = "x86_64-linux"; };
         modules = [
-          inputs.sops-nix.nixosModules.sops
           ../modules/nixos/imac.nix
-          {
-            system.activationScripts.setupSecrets.text = nixpkgs.lib.mkForce "echo 'skipping sops in shared image base'";
-          }
         ];
       };
       kiwi = mkKiwiSystem "tank" "kiwi-ESP";

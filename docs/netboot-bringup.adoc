@@ -89,13 +89,24 @@ interface enumeration must not make the isolated rescue server an Internet gatew
 The installed Kiwi configurations match their wired NetworkManager profiles by the
 catalog MACs, never by interface names: `kiwi-ethernet` uses Kiwi's Ethernet MAC;
 `kiwi-qemu-lan` uses the Wi-Fi reservation MAC that QEMU assigns to its LAN stand-in.
-The Wi-Fi and emulated LAN routes have metric 100, ahead of Ethernet's 600.
+The emulated LAN route has metric 100, ahead of Ethernet's 600.
 Ethernet can still provide a fallback default route on a real LAN, but rescue DHCP
 never supplies one. Public wired profiles live in `/etc/NetworkManager/system-connections`
-with mode `0600`, independently of the Wi-Fi secret setup.
-The existing Wi-Fi profile matches the catalog's permanent Wi-Fi MAC as well as
-its SSID/type; it does not clone the address. The physical Wi-Fi and emulated LAN
-profiles share this MAC but select different connection types.
+with mode `0600`, without any secret-decryption dependency.
+Physical Wi-Fi profiles and credentials are managed locally by NetworkManager,
+not by SOPS or a generated profile. On the physical iMac, select the Wi-Fi device
+with `nmcli device status`, then connect interactively:
+
+[source,shell]
+----
+sudo nmcli --ask device wifi connect zygonet-Plus ifname <wifi-interface>
+sudo nmcli connection modify zygonet-Plus ipv4.route-metric 100 ipv6.route-metric 100
+sudo nmcli connection up zygonet-Plus
+----
+
+The interactive prompt keeps the password out of shell history and the Nix store.
+NetworkManager stores the system connection locally; subsequent switches do not
+replace it with a declarative Wi-Fi profile.
 After switching the installed system, reload and activate the QEMU guest's profiles
 to replace previously active ad-hoc connections, bringing up the Internet connection first:
 
@@ -139,9 +150,12 @@ The stack is *nixos → iMac → host → upper*:
   both shared bases. Hostname, ZFS host ID and network placement remain host-specific.
 * The upper is writable: tmpfs during netrescue, ZFS-backed in the installed system.
 
-`imac-base` is a technical store seed, not an installed host. Its SOPS activation is suppressed,
-matching the existing disk-image build policy. Normal installed targets retain SOPS activation;
-its dependencies belong to the host delta when absent from the shared seed.
+`imac-base` is a technical store seed, not an installed host. The shared iMac module,
+Kiwi's installed configurations and its disk images do not import SOPS.
+Kiwi is standalone, outside the fleet; boot, EROFS layers and netrescue do not
+require a fleet decryption identity.
+The `fan-control` unit runs only when its Apple SMC control file exists.
+QEMU does not expose it, so the unit is skipped rather than failing.
 
 Targets register their installed configuration through `install.configuration` in
 `flake/netboot-targets.nix`. `<target>-install-bundle` packages are generated from that registry;
@@ -205,8 +219,8 @@ tree to manual modprobe, kernel autoloading, udev and systemd, even when the ins
 the same release string but different modules. No installed store paths are overwritten or mounted
 over. A rescue payload that does not match its own running kernel fails explicitly before replacing
 the booted-system link. Hardware support and firmware requirements of the selected kernel still
-apply. Installed network configuration, services and SOPS identity requirements apply after
-switch-root; the initrd's temporary SSH identity is not the installed host identity.
+apply. Installed network configuration and services apply after switch-root.
+Kiwi has no SOPS dependency; the initrd's temporary SSH identity is not the installed host identity.
 
 [cols="2,2,3"]
 |===
@@ -281,7 +295,7 @@ dependencies do not become accessible in the initrd merely by adding a profile t
 Both Kiwi netboot variants authorize the operator's public key from the root authorized keys
 in the initrd. Before starting `sshd`, stage 1 generates an ephemeral Ed25519 host key in
 `/run/netboot-ssh`, with a private runtime directory. It survives daemon restarts but not a reboot.
-No private host key is embedded in the UKI; this key is not the installed host's SSH/SOPS identity.
+No private host key is embedded in the UKI; this key is not the installed host's persistent SSH identity.
 
 Connect from the Darwin server with the matching operator private key:
 
@@ -412,8 +426,8 @@ finalization, without running its disk-image VM or enabling the EFI debug shell.
 It contains the three EROFS images, their sizes and SHA-256 hashes, the union registration, the target
 system path, a prebuilt disko formatter and the guest installation scripts.
 The target system is the normal `kiwi` configuration, with pool `tank` and ESP label `kiwi-ESP`.
-SOPS identity provisioning is not part of this step and still needs addressing before relying on
-the installed system's secrets.
+The standalone installed system does not need a SOPS key; Wi-Fi credentials are managed
+locally by NetworkManager.
 
 Activate the target's netinstall generation to build and pin the bundle using the configured Linux
 builder. Then use the active bundle, not an arbitrary `result` from another revision:
@@ -629,22 +643,19 @@ Apple's daemon; that requires an explicit `launchctl enable system/com.apple.tft
 * A complete physical Kiwi boot, Apple's firmware EFI/TFTP size limits and transfer time.
   Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ.
 
-== Next installation work — brainstorming, not implemented
+== Standalone identity and remaining installation work
 
 Keep three identities separate: the operator's authentication key, the ephemeral initrd server key,
-and the installed host's persistent SSH/SOPS identity. Generating the rescue key does not provision
+and the installed host's persistent SSH identity. Generating the rescue key does not provision
 the latter.
 
-The next design should reuse the existing keyring/host-key and sops-nix bootstrap mechanisms
-(`docs/ssh-keys-architecture.adoc`, `modules/.common.d/host-key.nix`, `modules/.common.d/sops.nix`
-and `sops.d/bootstrap.sh`). Kiwi currently decrypts through
-`sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ]` in its installed configuration.
-The common host-key location and import candidates are not automatically wired into Kiwi netinstall.
+Installed OpenSSH manages its own host keys. Kiwi does not use SOPS and needs
+no fleet identity to activate its configuration. Physical Wi-Fi credentials
+are configured locally through NetworkManager. Future fleet enrollment would
+be a separate change, not a prerequisite for internal-disk boot or netrescue.
 
-Still to decide and implement:
+Remaining installation work:
 
-* How the persistent identity reaches the guest and is installed at the path its SOPS configuration uses.
-* Whether provisioning should stay in stage 1 or use an authenticated operator push after stage 2.
 * How the selected Darwin server supplies future configuration updates and Nix closure/cache access.
   Initial installation now uses the coherent streamed bundle described above.
 * End-to-end validation of the explicit disk confirmation and disko/nixos-install procedure.
@@ -652,7 +663,7 @@ Still to decide and implement:
 
 A stage-1 TFTP secret download was discussed earlier, but no such client unit or Darwin key deposit
 exists. The DHCP MAC filter does not secure TFTP. Do not publish a private key in the UKI/Nix store,
-or treat the ephemeral rescue key as the installed host's SOPS identity.
+or treat the ephemeral rescue key as the installed host's persistent SSH identity.
 
 == See also
 
