@@ -78,7 +78,7 @@ in
       format = "ssh";
       # Signing goes through the agent, which only the operator seats (the Macs) hold: the agent is never forwarded, so a
       # Linux guest commits unsigned and the work is signed and pushed from the operator seat.
-      signByDefault = pkgs.stdenv.isDarwin;
+      signByDefault = pkgs.stdenv.hostPlatform.isDarwin;
     };
 
     settings = {

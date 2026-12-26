@@ -67,7 +67,7 @@ in
         knownHosts=/etc/ssh/ssh_known_hosts
         trustedCa=${lib.escapeShellArg trustedCa}
         # /etc/ssl/cert.pem is the darwin system bundle; add it only when present, so this
-        # script stays platform-agnostic rather than branching on pkgs.stdenv.isDarwin.
+        # script stays platform-agnostic rather than branching on pkgs.stdenv.hostPlatform.isDarwin.
         if [[ -r /etc/ssl/cert.pem ]]; then bundles+=(/etc/ssl/cert.pem); fi
 
         failures=0

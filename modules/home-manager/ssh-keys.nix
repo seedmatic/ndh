@@ -25,7 +25,8 @@ let
   loggerTagExtract = "home-manager.activationScripts.${userName}.extractSSHKeys";
   loggerTagAuthorized = "home-manager.activationScripts.${userName}.ensureAuthorizedKeys";
   perUserKeysDir = sshPaths.secretsKeysDir;
-  systemManagedSshKeysPipeline = pkgs.stdenv.isLinux || pkgs.stdenv.isDarwin;
+  systemManagedSshKeysPipeline =
+    pkgs.stdenv.hostPlatform.isLinux || pkgs.stdenv.hostPlatform.isDarwin;
   # HM is user-scope by construction → consume the `user.yaml` slice of
   # the enrichment split regardless of what other profiles the host
   # participates in. The enrichment service (modules/darwin/ssh-keys-
@@ -142,7 +143,7 @@ in
   # On NixOS the dedicated systemd units (ssh-keys-enrichment + ssh-extract-keys)
   # handle both steps; HM only needs to run its own user-context extract here
   # to land keys under the user home.
-  home.activation = lib.mkIf pkgs.stdenv.isLinux (
+  home.activation = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
     let
       sshExtractKeysSplitExpFile = ndh.store.installScript {
         name = "ssh-extract-keys.split-exp.yq";

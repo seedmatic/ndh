@@ -3,21 +3,24 @@
   stdenv,
   lib,
 }:
+let
+  version = "1.0.5";
+in
 stdenv.mkDerivation {
   pname = "cra";
-  version = "latest";
+  inherit version;
 
   src = pkgs.fetchurl {
     url =
       if stdenv.hostPlatform.isAarch64 then
-        "https://github.com/crabrowser/cra/releases/latest/download/Cra.dmg"
+        "https://github.com/crabrowser/cra/releases/download/v${version}/Cra.dmg"
       else
-        "https://github.com/crabrowser/cra/releases/latest/download/Cra-Intel.dmg";
+        "https://github.com/crabrowser/cra/releases/download/v${version}/Cra-Intel.dmg";
     sha256 =
       if stdenv.hostPlatform.isAarch64 then
-        "197ccvxb0s20rd7fpyfwsvryn79y6xxkbgqydfdbb60i0bh6mqd3"
+        "11clk93pyxn6ppisq35pp0pl7ahayq209w1mkl85x802v9apimhw"
       else
-        "1xypnjym4xhlcwad8ijd26i96diz3wgmy6q4dgw8m7mizgfy94fn";
+        "0rka0dfs2kd2gyr0bgg843v750vwlagyy1p6pvnjbyh41arjcjj7";
   };
 
   unpackCmd = ''

@@ -134,9 +134,9 @@ Always guard platform-specific code:
 ```nix
 # ✅ Correct
 config = {
-  environment.systemPackages = lib.optionals pkgs.stdenv.isDarwin [
+  environment.systemPackages = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
     pkgs.darwin-only-tool
-  ] ++ lib.optionals pkgs.stdenv.isLinux [
+  ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     pkgs.linux-only-tool
   ];
 };

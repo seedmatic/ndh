@@ -63,9 +63,9 @@ let
 
   homeDirectoryString = toString homeDirectory;
   homeDirectorySafe =
-    if pkgs.stdenv.isLinux then
+    if pkgs.stdenv.hostPlatform.isLinux then
       "/home/${userName}"
-    else if pkgs.stdenv.isDarwin && builtins.match ".* .*" homeDirectoryString != null then
+    else if pkgs.stdenv.hostPlatform.isDarwin && builtins.match ".* .*" homeDirectoryString != null then
       "/Users/${userName}"
     else
       homeDirectoryString;

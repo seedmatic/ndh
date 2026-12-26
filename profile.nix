@@ -14,7 +14,8 @@ let
   catalog = ndhContext.catalog;
   catalogUser = catalog.user;
   cfg = config.profile;
-  defaultUserHome = if stdenv.isDarwin then "Users" else "${config.users.defaultUserHome}";
+  defaultUserHome =
+    if stdenv.hostPlatform.isDarwin then "Users" else "${config.users.defaultUserHome}";
 in
 {
   options = {

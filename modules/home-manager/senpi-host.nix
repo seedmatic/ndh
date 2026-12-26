@@ -13,7 +13,7 @@ let
   # whole user session (LD_LIBRARY_PATH scoped to the omo process only).
   # Guarded for non-Linux: omo uses the native keychain there.
   omoWrapped =
-    if pkgs.stdenv.isLinux then
+    if pkgs.stdenv.hostPlatform.isLinux then
       pkgs.writeShellApplication {
         name = "omo";
         text = ''
@@ -55,14 +55,14 @@ in
     # set a global LD_PRELOAD/LD_LIBRARY_PATH in the session (that would touch
     # every executable); instead omo is wrapped (omoWrapped) and the daemon
     # units set LD_LIBRARY_PATH themselves.
-    home.packages = lib.mkIf pkgs.stdenv.isLinux [
+    home.packages = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
       pkgs.libsecret
       pkgs.gnome-keyring
       pkgs.glib
       omoWrapped
     ];
 
-    services.gnome-keyring.enable = lib.mkIf pkgs.stdenv.isLinux true;
+    services.gnome-keyring.enable = lib.mkIf pkgs.stdenv.hostPlatform.isLinux true;
 
     # Copy the senpi plugin (with tcp-bridge extension) to a user-owned directory.
     home.activation.seedOmoPlugin = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -80,26 +80,28 @@ in
 
     # Run the TCP bridge as a standalone user service (the Pi extension does not
     # execute inside the host-supervisor process).
-    systemd.user.services.${unitName} = lib.mkIf (pkgs.stdenv.isLinux && cfg.tcpBridge.enable) {
-      Unit = {
-        Description = "Senpi TCP bridge (RPC Unix socket -> TCP)";
-        After = [ "default.target" ];
-      };
-      Service = {
-        Environment = [
-          "LD_LIBRARY_PATH=${pkgs.libsecret}/lib"
-          "SENPI_TCP_BRIDGE_PORT=${toString cfg.tcpBridge.port}"
-          "SENPI_TCP_BRIDGE_HOST=${cfg.tcpBridge.host}"
-          "SENPI_RPC_SOCKET=%h/.omo/agent/rpc/rpc.sock"
-        ];
-        ExecStart = "${pkgs.nodejs}/bin/node ${senpiPlugin}/extensions/tcp-bridge.js";
-        Restart = "on-failure";
-        RestartSec = 2;
-      };
-      Install = {
-        WantedBy = [ "default.target" ];
-      };
-    };
+    systemd.user.services.${unitName} =
+      lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && cfg.tcpBridge.enable)
+        {
+          Unit = {
+            Description = "Senpi TCP bridge (RPC Unix socket -> TCP)";
+            After = [ "default.target" ];
+          };
+          Service = {
+            Environment = [
+              "LD_LIBRARY_PATH=${pkgs.libsecret}/lib"
+              "SENPI_TCP_BRIDGE_PORT=${toString cfg.tcpBridge.port}"
+              "SENPI_TCP_BRIDGE_HOST=${cfg.tcpBridge.host}"
+              "SENPI_RPC_SOCKET=%h/.omo/agent/rpc/rpc.sock"
+            ];
+            ExecStart = "${pkgs.nodejs}/bin/node ${senpiPlugin}/extensions/tcp-bridge.js";
+            Restart = "on-failure";
+            RestartSec = 2;
+          };
+          Install = {
+            WantedBy = [ "default.target" ];
+          };
+        };
 
     # Override the (broken) omo-session-host service to use the user-owned launch spec,
     # so the daemon loads the product plugin and tcp-bridge extension.

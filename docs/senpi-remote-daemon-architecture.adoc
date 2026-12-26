@@ -471,7 +471,7 @@ Host module (`senpi-host.nix`) is imported by `hosts/{bioskop,nikopol}/nixos.nix
 plugin copy, tcp-bridge, gnome-keyring). Client module (`senpi-client.nix`) is imported by
 `hosts/{bioskop,nikopol}/darwin.nix` (CLI/TUI attach helper, no daemon, no plugin copy). It does four things:
 
-1. **Linux environment** (guarded by `pkgs.stdenv.isLinux`): installs
+1. **Linux environment** (guarded by `pkgs.stdenv.hostPlatform.isLinux`): installs
    `libsecret`/`gnome-keyring`/`glib`, enables `services.gnome-keyring`. Does NOT set a
    global `LD_PRELOAD`/`LD_LIBRARY_PATH` in the session; instead `omo` is wrapped
    (`omoWrapped`, `writeShellApplication`) so `LD_LIBRARY_PATH` is scoped to the omo

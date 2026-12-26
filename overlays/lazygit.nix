@@ -14,7 +14,7 @@ let
     nativeBuildInputs = [
       prev.git # Add git for tests
     ]
-    ++ prev.lib.optionals prev.stdenv.isDarwin [
+    ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [
       prev.darwin.cctools
     ];
 
@@ -35,5 +35,5 @@ let
   };
 in
 {
-  lazygit = if prev.stdenv.isDarwin then darwinLazygit else prev.lazygit;
+  lazygit = if prev.stdenv.hostPlatform.isDarwin then darwinLazygit else prev.lazygit;
 }

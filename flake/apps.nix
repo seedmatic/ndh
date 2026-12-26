@@ -106,6 +106,16 @@ forAllSystems (
         exec check-jsonschema --schemafile "$schema" "$target"
       '';
     };
+    craBumpPackage = pkgsForSystem.writeShellApplication {
+      name = "cra-bump";
+      runtimeInputs = [
+        pkgsForSystem.curl
+        pkgsForSystem.jq
+        pkgsForSystem.nix
+        pkgsForSystem.python3
+      ];
+      text = builtins.readFile ../pkgs/cra-bump.d/bump-cra.sh;
+    };
     # The envs vendored under .flox-envs.d arrive WITHOUT their manifest.lock: fleet
     # gitignores it, and the lock is what makes an env includable — so a fresh clone
     # cannot activate the flox seat until this runs ("manifest and lockfile are out of sync").
@@ -313,6 +323,11 @@ forAllSystems (
       type = "app";
       program = "${sshKeysValidatorPackage}/bin/ssh-keys-v2-validate";
       meta.description = "Validate ssh keys.yaml against its JSON schema (sops-decrypts first) — src: modules/home-manager/ssh.d/keys.schema.yaml";
+    };
+    cra-bump = {
+      type = "app";
+      program = "${craBumpPackage}/bin/cra-bump";
+      meta.description = "Bump pkgs/cra.nix to a (given or latest) Cra release and refresh both arch sha256 — src: pkgs/cra-bump.d/";
     };
     lock-flox-envs = {
       type = "app";

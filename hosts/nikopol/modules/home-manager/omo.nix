@@ -13,7 +13,7 @@ let
   catalog = if ndhContext != null then ndhContext.catalog else { };
   fabricGateway = (catalog.netplan.baremetal.nikopol.netGateway or null);
   gatewayHost =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       (if fabricGateway != null then fabricGateway else "nixos.nikopol")
     else
       "127.0.0.1";

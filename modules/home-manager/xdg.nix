@@ -16,7 +16,7 @@
     cacheHome = config.home.homeDirectory + "/.cache";
 
     userDirs = {
-      enable = pkgs.stdenv.isLinux;
+      enable = pkgs.stdenv.hostPlatform.isLinux;
     };
   };
 }
