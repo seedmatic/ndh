@@ -31,7 +31,7 @@ let
     ${
       if cfg.ipxeImage != null then
         ''
-          cp ${cfg.ipxeImage} $out/${cfg.bootfile}
+          cp ${cfg.ipxeImage}/ipxe.efi $out/${cfg.bootfile}
         ''
       else
         ''
