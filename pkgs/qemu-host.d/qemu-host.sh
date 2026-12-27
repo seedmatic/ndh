@@ -8,7 +8,7 @@ marker=/run/current-system/etc/ndh/rescue-mode.json
 
 usage() {
   cat >&2 <<EOF
-usage: qemu-host <machine> <mode> [--disk FILE|/dev/diskN] [--headless]
+usage: qemu-host <machine> <mode> [--disk FILE|/dev/diskN] [--res WxH] [--headless]
        qemu-host --list
   machine   one of: $(yq -r 'keys | join(" ")' "$profiles")
   mode      what the machine boots; the internal disk is always attached (the install target):
@@ -19,6 +19,7 @@ usage: qemu-host <machine> <mode> [--disk FILE|/dev/diskN] [--headless]
                               by the rescue generation's BSDP/DHCP + TFTP as the real machine is;
                               the kernel's netconsole stream lands in the rescue generation's log for it
   --disk      internal disk (default: a sparse raw image in the machine's state dir, created on first run)
+  --res       display resolution (default: the iMac's own); a smaller one makes the console text larger
   --headless  no window (serial and monitor stay on their sockets)
 Runs only on the rescue generation of this darwin host: ndh-switch --netrescue|--netinstall <host> <rev>.
 EOF
@@ -51,12 +52,17 @@ external | iso)
 *) usage ;;
 esac
 
-disk="" headless=0
+disk="" headless=0 res=""
 while (($#)); do
   case $1 in
   --disk)
     [[ -n ${2:-} ]] || usage
     disk=$2
+    shift 2
+    ;;
+  --res)
+    [[ ${2:-} =~ ^[0-9]+x[0-9]+$ ]] || usage
+    res=$2
     shift 2
     ;;
   --headless) headless=1 && shift ;;
@@ -139,7 +145,9 @@ echo "qemu-host: LAN $(profile lan.mac) -> $(profile lan.ip) (gateway $(profile 
 if ((headless)); then
   args+=(-display none)
 else
-  args+=(-vga none -device "$(profile qemu.display.device),xres=$(profile qemu.display.xres),yres=$(profile qemu.display.yres)" -display cocoa)
+  xres=$(profile qemu.display.xres) yres=$(profile qemu.display.yres)
+  [[ -z $res ]] || { xres=${res%x*} yres=${res#*x}; }
+  args+=(-vga none -device "$(profile qemu.display.device),xres=$xres,yres=$yres" -display cocoa)
 fi
 
 echo "qemu-host: $machine ($(profile model)), rescue generation (server $(yq -r .serverIp "$marker"))"
