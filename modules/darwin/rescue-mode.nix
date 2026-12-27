@@ -88,7 +88,7 @@ in
         "http.server"
         "8080"
         "--directory"
-        "/tmp/ipxe-http"
+        "/private/tftpboot"
       ];
       KeepAlive = true;
       RunAtLoad = true;
