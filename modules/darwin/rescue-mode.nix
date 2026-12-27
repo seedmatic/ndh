@@ -7,6 +7,7 @@
   config,
   lib,
   pkgs,
+  pkgsLinux,
   self,
   ...
 }:
@@ -66,13 +67,9 @@ in
     ipxeBootUrl = "http://${link.serverIp}:8080/boot.ipxe";
     # Serve iPXE over TFTP instead of the UKI. When set, the TFTP payload
     # is ipxe.efi, which chains to boot.ipxe over HTTP.
-    ipxeImage = pkgs.pkgsCross.gnu64.ipxe.override {
-      embedScript = pkgs.writeText "ipxe-boot.ipxe" ''
-        #!ipxe
-        dhcp
-        chain ${link.serverIp}:8080/boot.ipxe
-      '';
-      firmwareBinary = "ipxe.efi";
+    ipxeImage = import ../../packages/ndh-ipxe {
+      inherit pkgs pkgsLinux;
+      serverIp = link.serverIp;
     };
   };
 

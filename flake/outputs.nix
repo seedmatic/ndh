@@ -1554,6 +1554,9 @@ rec {
                 ../modules/darwin/rescue-mode.nix
                 { ndh.rescueMode = { inherit target variant; }; }
               ];
+              specialArgs = {
+                pkgsLinux = pkgsFor { system = "x86_64-linux"; };
+              };
             };
         in
         nixpkgs.lib.concatMap (
