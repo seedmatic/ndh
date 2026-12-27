@@ -4,7 +4,7 @@
   lib,
 }:
 let
-  version = "1.0.5";
+  version = "1.0.6";
 in
 stdenv.mkDerivation {
   pname = "cra";
@@ -18,9 +18,9 @@ stdenv.mkDerivation {
         "https://github.com/crabrowser/cra/releases/download/v${version}/Cra-Intel.dmg";
     sha256 =
       if stdenv.hostPlatform.isAarch64 then
-        "11clk93pyxn6ppisq35pp0pl7ahayq209w1mkl85x802v9apimhw"
+        "0ljg7km3n0mknsfw5p4qbhlhq1w4na9331h2ylq229akhs8r13h1"
       else
-        "0rka0dfs2kd2gyr0bgg843v750vwlagyy1p6pvnjbyh41arjcjj7";
+        "092a7wxb98787k25zm0pkz0jwsgiv386kgic2jzg3jaxgv49ww0j";
   };
 
   unpackCmd = ''
