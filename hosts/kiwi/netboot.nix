@@ -17,7 +17,10 @@
     earlyprintk = lib.mkForce "efi,keep";
     earlycon = "efifb";
     keepBootcon = true;
-    extra = [ "console=ttyS0,115200" ];
+    extra = [
+      "console=ttyS0,115200"
+      "video=efifb:i20"
+    ];
   };
 
   # Netconsole: stream kernel log to the rescue host over UDP.
