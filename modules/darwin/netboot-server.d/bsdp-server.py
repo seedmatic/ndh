@@ -83,6 +83,11 @@ def allocate_ip(mac):
             return ip
     return None
 
+def is_ipxe_client(options):
+    # iPXE announces itself with user class "iPXE" (77) and its feature option (175); firmware PXE
+    # (Apple BSDP, OVMF) sends neither and must keep the TFTP bootfile.
+    return options.get(77) == b"iPXE" or 175 in options
+
 def build_offer(xid, ciaddr, chaddr, yiaddr_ip, is_ipxe=False):
     op = 2; htype = 1; hlen = 6; hops = 0
     secs = 0; flags = 0
@@ -208,7 +213,7 @@ def main():
                 continue
             ciaddr_str = socket.inet_ntoa(struct.pack("!I", ciaddr)) if ciaddr != 0 else "0.0.0.0"
             bsdp_mt = get_bsdp_msg_type(options.get(43, b''))
-            is_ipxe = 43 not in options
+            is_ipxe = is_ipxe_client(options)
             print(f"{'DISCOVER' if msg_type == 1 else 'INFORM' if msg_type == 8 else 'MSG' + str(msg_type)} from {mac} ({ciaddr_str}), BSDP mt={bsdp_mt}, ipxe={is_ipxe}", flush=True)
             if msg_type == 1:
                 ip = allocate_ip(mac)

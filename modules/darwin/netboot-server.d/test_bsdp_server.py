@@ -117,6 +117,14 @@ class ReplyPortTest(unittest.TestCase):
                 self.assertEqual(options[66], b"127.0.0.1")
                 self.assertEqual(options[67], b"nixos-netboot.efi")
 
+    def test_only_ipxe_clients_are_sent_the_http_boot_url(self):
+        is_ipxe_client = self.server["is_ipxe_client"]
+        # Firmware PXE (OVMF) sends neither BSDP nor iPXE options: it must get the TFTP bootfile.
+        self.assertFalse(is_ipxe_client({53: b"\x01"}))
+        self.assertFalse(is_ipxe_client({53: b"\x01", 43: b"\x01\x01\x01"}))
+        self.assertTrue(is_ipxe_client({53: b"\x01", 77: b"iPXE"}))
+        self.assertTrue(is_ipxe_client({53: b"\x01", 175: b"\x01\x01\x01"}))
+
     def test_select_ack_confirms_selection_instead_of_reporting_failure(self):
         bsdp = self.server["parse_options"](self.server["build_bsdp_select_ack"](), 0)
         self.assertEqual(bsdp[1], b"\x02")
