@@ -234,12 +234,15 @@ let
 
   # The builders are tart/vz guests without nested virt (no /dev/kvm), and an
   # aarch64 host cannot accelerate an x86_64 guest anyway: run under TCG, and
-  # take KVM only when an x86_64 builder happens to expose /dev/kvm.
+  # take KVM only when the *actual* build host is x86_64 and exposes /dev/kvm.
+  # hostPkgs' platform is NOT a reliable signal here: when cross-building the
+  # x86_64 image on an aarch64 builder, hostPkgs is x86_64-linux but the host
+  # kernel is aarch64, so /dev/kvm (aarch64 nested virt) cannot run an x86_64
+  # guest — qemu would try KVM, fail with "kvm version too old", and fall back
+  # to TCG (slow, degraded).  Probe the real host arch at runtime instead.
   hostQemuWrapper = hostPkgs.writeShellScript "qemu-system-x86_64-accel" ''
     accel=tcg
-    ${lib.optionalString hostPkgs.stdenv.hostPlatform.isx86_64 ''
-      if [ -w /dev/kvm ]; then accel=kvm:tcg; fi
-    ''}
+    if [ "$(uname -m)" = "x86_64" ] && [ -w /dev/kvm ]; then accel=kvm:tcg; fi
     exec ${hostPkgs.qemu}/bin/qemu-system-x86_64 -machine accel=$accel "$@"
   '';
 
