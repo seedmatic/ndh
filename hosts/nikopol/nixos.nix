@@ -13,7 +13,6 @@ in
     ../../modules/nixos/mcp-browser-forward.nix
     ../../modules/nixos/host-nixos-base.nix
     ../../modules/nixos/netconsole-host.nix
-    ../../modules/nixos/senpi.nix
   ];
 
   config = {
@@ -88,7 +87,6 @@ in
 
     # omo (AI coding assistant) on NixOS
     home-manager.users.${config.profile.user.name}.imports = [
-      ../../modules/home-manager/senpi-host.nix
       ./modules/home-manager/omo.nix
       ./modules/home-manager/ssh-lan-override.nix
     ];
