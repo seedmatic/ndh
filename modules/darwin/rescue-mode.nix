@@ -60,6 +60,10 @@ in
     # Netboot installer UKI (autonome, réseau/SSH en initrd, zfs/disko).
     # Le rescue atterrit sur l'environnement netboot, pas sur bringup.
     ukiImage = netboot.system.build.uki;
+    # iPXE chainloading: serve kernel+initrd over HTTP to bypass the TFTP/UKI
+    # size limit (~32MB). The BSDP server detects iPXE clients and sends this
+    # URL instead of the UKI bootfile.
+    ipxeBootUrl = "http://${link.serverIp}:8080/boot.ipxe";
   };
 
   launchd.daemons = {
@@ -69,6 +73,20 @@ in
       RunAtLoad = true;
       StandardOutPath = "/var/log/ndhrescue.log";
       StandardErrorPath = "/var/log/ndhrescue.log";
+    };
+    ipxe-http.serviceConfig = {
+      ProgramArguments = [
+        "${pkgs.python3}/bin/python3"
+        "-m"
+        "http.server"
+        "8080"
+        "--directory"
+        "/tmp/ipxe-http"
+      ];
+      KeepAlive = true;
+      RunAtLoad = true;
+      StandardOutPath = "/var/log/ipxe-http.log";
+      StandardErrorPath = "/var/log/ipxe-http.log";
     };
   }
   // lib.mapAttrs' (
