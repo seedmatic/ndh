@@ -23,7 +23,7 @@ let
   # The host's one rescue interface for its emulated machines (rescue-mode.d/ndhrescue.sh): a vmnet
   # host-mode network without macOS DHCP (a network identifier is set), so bsdp-server is its only DHCP.
   # macOS names the bridge itself (bridgeN, no rename: `ifconfig name` is refused), so the script takes
-  # the bridge that appears and gives it the link's server address. The identifier is fixed so every
+  # the bridge that appears (vmnet is told the server address as its gateway, so it is the bridge's address). The identifier is fixed so every
   # run joins the same isolated network.
   rescueSocket = "/var/run/ndhrescue.sock";
   ndhrescue = pkgs.writeShellScript "ndhrescue" (

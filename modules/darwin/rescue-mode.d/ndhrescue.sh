@@ -4,7 +4,7 @@ bridges() { ifconfig -l | tr ' ' '\n' | sed -n '/^bridge/p' | sort; }
 
 before=$(bridges)
 rm -f @socket@
-@socketVmnet@ --vmnet-mode=host --vmnet-network-identifier=@networkId@ @socket@ &
+@socketVmnet@ --vmnet-mode=host --vmnet-gateway=@serverIp@ --vmnet-network-identifier=@networkId@ @socket@ &
 daemon=$!
 trap 'kill $daemon 2>/dev/null || true' TERM INT
 
@@ -19,6 +19,8 @@ done
   echo "ndhrescue: no vmnet bridge appeared" >&2
   exit 1
 }
-ifconfig "$bridge" inet @serverIp@/24 alias
+# vmnet gives the bridge the gateway address as its only address, so replies (tftpd) leave
+# from it; an alias beside vmnet's own address left tftpd answering from the wrong source.
+ifconfig "$bridge" | grep -q "inet @serverIp@ " || ifconfig "$bridge" inet @serverIp@/24 alias
 echo "ndhrescue: $bridge carries @serverIp@/24 (socket @socket@)"
 wait "$daemon"
