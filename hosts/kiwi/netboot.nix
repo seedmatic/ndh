@@ -1,6 +1,7 @@
 # kiwi (iMac8,1) profile layered on modules/nixos/nerd-netboot.nix.
 {
   lib,
+  pkgs,
   ...
 }:
 {
@@ -21,6 +22,18 @@
     keepBootcon = lib.mkForce false;
     extra = [ "console=ttyS0,115200" ];
   };
+
+  # The iMac's UGA firmware gives the kernel no efifb: the screen stays blank until radeon
+  # KMS takes over. Load it first in stage 1 (firmware is pulled in by its modinfo,
+  # hardware.firmware) so the initrd console is visible. Only the R600-family blobs are
+  # shipped, not the whole linux-firmware set.
+  boot.initrd.kernelModules = lib.mkBefore [ "radeon" ];
+  hardware.firmware = [
+    (pkgs.runCommand "radeon-r600-firmware" { } ''
+      mkdir -p $out/lib/firmware/radeon
+      cp ${pkgs.linux-firmware}/lib/firmware/radeon/{R600,RV6,RV7}* $out/lib/firmware/radeon/
+    '')
+  ];
 
   # Netconsole: stream kernel log to the rescue host over UDP.
   # kiwi's NIC is sky2; e1000 is qemu's stand-in for it (hosts/kiwi/imac.nix), for the emulated netboot.
