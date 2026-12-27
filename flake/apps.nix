@@ -421,6 +421,11 @@ forAllSystems (
         program = "${(import ../pkgs/qemu-host-shell.nix { pkgs = pkgsHost; })}/bin/qemu-host-shell";
         meta.description = "Attach to the debug shell of a running kiwi diskbuild qemu guest via shell.sock";
       };
+      kiwi-boot-next = {
+        type = "app";
+        program = "${import ../pkgs/kiwi-boot-next.nix { pkgs = pkgsHost; }}/bin/kiwi-boot-next";
+        meta.description = "Reboot kiwi over SSH into a chosen source — internal|external|netboot [--host HOST] [--no-reboot]; netboot needs the N key at the chime — src: pkgs/kiwi-boot-next.nix";
+      };
     }
   )
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") (
