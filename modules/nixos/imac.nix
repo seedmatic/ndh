@@ -85,6 +85,12 @@
         loader.systemd-boot.enable = true;
         loader.efi.canTouchEfiVariables = true;
 
+        # Apple SMC: fan control and sensors (/sys/devices/platform/applesmc.768)
+        kernelModules = [
+          "applesmc"
+          "coretemp"
+        ];
+
         # Netconsole built into the kernel so the stage-1 log stream starts
         # with the very first kernel messages (before initrd module loading).
         # Netconsole and the NIC driver (sky2) are loaded as modules in initrd.
