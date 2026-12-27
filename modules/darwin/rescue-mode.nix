@@ -64,6 +64,16 @@ in
     # size limit (~32MB). The BSDP server detects iPXE clients and sends this
     # URL instead of the UKI bootfile.
     ipxeBootUrl = "http://${link.serverIp}:8080/boot.ipxe";
+    # Serve iPXE over TFTP instead of the UKI. When set, the TFTP payload
+    # is ipxe.efi, which chains to boot.ipxe over HTTP.
+    ipxeImage = pkgs.ipxe.override {
+      embedScript = pkgs.writeText "ipxe-boot.ipxe" ''
+        #!ipxe
+        dhcp
+        chain ${link.serverIp}:8080/boot.ipxe
+      '';
+      firmwareBinary = "ipxe.efi";
+    };
   };
 
   launchd.daemons = {

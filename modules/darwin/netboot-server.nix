@@ -23,11 +23,21 @@ let
       lib.mapAttrs' (mac: ip: lib.nameValuePair (lib.toLower mac) ip) cfg.staticLeases
     );
   };
-  # The Apple EFI firmware (N key) runs a single EFI binary fetched over TFTP, so the
-  # whole installer (kernel + initrd + cmdline) is one UKI served as the boot file.
+  # The Apple EFI firmware (N key) runs a single EFI binary fetched over TFTP.
+  # When ipxeImage is set, serve iPXE (which chains to boot.ipxe over HTTP)
+  # instead of the UKI, bypassing the TFTP/UKI size limit.
   tftpPayload = pkgs.runCommand "netboot-tftp-root" { } ''
     mkdir -p $out
-    cp ${cfg.ukiImage}/*.efi $out/${cfg.bootfile}
+    ${
+      if cfg.ipxeImage != null then
+        ''
+          cp ${cfg.ipxeImage} $out/${cfg.bootfile}
+        ''
+      else
+        ''
+          cp ${cfg.ukiImage}/*.efi $out/${cfg.bootfile}
+        ''
+    }
   '';
 in
 {
@@ -94,6 +104,16 @@ in
         Unified kernel image (system.build.uki of an x86_64 netboot installer
         configuration): a directory holding one .efi that bundles kernel,
         initrd and kernel command line.
+      '';
+    };
+
+    ipxeImage = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = ''
+        Path to an iPXE EFI binary (ipxe.efi) to serve over TFTP instead of
+        the UKI. When set, the TFTP payload serves iPXE, which chains to
+        boot.ipxe over HTTP, bypassing the TFTP/UKI size limit.
       '';
     };
 
