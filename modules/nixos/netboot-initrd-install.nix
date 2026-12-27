@@ -12,7 +12,9 @@
       options = [ "mode=0755" ];
     };
   };
-  boot.kernelParams = [ "rd.systemd.unit=ndh-netinstall.target" ];
+  # Keep the inherited framebuffer/console params from netboot.nix; only add the
+  # netinstall target selector instead of replacing the whole kernel command line.
+  ndh.boot.kernelParams.extra = [ "rd.systemd.unit=ndh-netinstall.target" ];
   boot.initrd.supportedFilesystems = {
     erofs = true;
     zfs = true;

@@ -4,6 +4,7 @@ import struct
 
 SERVER_IP = "@serverIp@"
 BOOTFILE = "@bootfile@"
+IPXE_BOOT_URL = "@ipxeBootUrl@"
 IMAGE_ID = 0x81000001
 IMAGE_NAME = "NetBoot"
 IP_POOL_START = @ipPoolStart@
@@ -82,7 +83,7 @@ def allocate_ip(mac):
             return ip
     return None
 
-def build_offer(xid, ciaddr, chaddr, yiaddr_ip):
+def build_offer(xid, ciaddr, chaddr, yiaddr_ip, is_ipxe=False):
     op = 2; htype = 1; hlen = 6; hops = 0
     secs = 0; flags = 0
     yiaddr = struct.unpack("!I", socket.inet_aton(yiaddr_ip))[0]
@@ -90,7 +91,8 @@ def build_offer(xid, ciaddr, chaddr, yiaddr_ip):
     giaddr = 0
     chaddr_padded = chaddr + b'\x00' * (16 - len(chaddr))
     sname = b"@serverName@" + b'\x00' * (64 - @serverNameLen@)
-    file_name = BOOTFILE.encode() + b'\x00' * (128 - len(BOOTFILE))
+    _bf = IPXE_BOOT_URL if is_ipxe else BOOTFILE
+    file_name = _bf.encode() + b'\x00' * (128 - len(_bf))
     pkt = struct.pack("!BBBB IHHIIII 16s 64s 128s".replace(" ", ""),
         op, htype, hlen, hops, xid, secs, flags,
         ciaddr, yiaddr, siaddr, giaddr,
@@ -107,14 +109,15 @@ def build_offer(xid, ciaddr, chaddr, yiaddr_ip):
     vc = b"AAPLBSDPC"
     opts += bytes([60, len(vc)]) + vc
     opts += bytes([66, len(SERVER_IP)]) + SERVER_IP.encode()
-    opts += bytes([67, len(BOOTFILE)]) + BOOTFILE.encode()
+    bootfile_opt = IPXE_BOOT_URL if is_ipxe else BOOTFILE
+    opts += bytes([67, len(bootfile_opt)]) + bootfile_opt.encode()
     opts += bytes([255])
     pkt += bytes(opts)
     if len(pkt) < 300:
         pkt += b'\x00' * (300 - len(pkt))
     return pkt
 
-def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type):
+def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type, is_ipxe=False):
     op = 2; htype = 1; hlen = 6; hops = 0
     secs = 0; flags = 0
     yiaddr = struct.unpack("!I", socket.inet_aton(yiaddr_ip))[0]
@@ -122,7 +125,8 @@ def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type):
     giaddr = 0
     chaddr_padded = chaddr + b'\x00' * (16 - len(chaddr))
     sname = b"@serverName@" + b'\x00' * (64 - @serverNameLen@)
-    file_name = BOOTFILE.encode() + b'\x00' * (128 - len(BOOTFILE))
+    _bf = IPXE_BOOT_URL if is_ipxe else BOOTFILE
+    file_name = _bf.encode() + b'\x00' * (128 - len(_bf))
     pkt = struct.pack("!BBBB IHHIIII 16s 64s 128s".replace(" ", ""),
         op, htype, hlen, hops, xid, secs, flags,
         ciaddr, yiaddr, siaddr, giaddr,
@@ -142,7 +146,8 @@ def build_ack(xid, ciaddr, chaddr, yiaddr_ip, bsdp_type):
     vc = b"AAPLBSDPC"
     opts += bytes([60, len(vc)]) + vc
     opts += bytes([66, len(SERVER_IP)]) + SERVER_IP.encode()
-    opts += bytes([67, len(BOOTFILE)]) + BOOTFILE.encode()
+    bootfile_opt = IPXE_BOOT_URL if is_ipxe else BOOTFILE
+    opts += bytes([67, len(bootfile_opt)]) + bootfile_opt.encode()
     opts += bytes([255])
     pkt += bytes(opts)
     if len(pkt) < 300:
@@ -203,15 +208,16 @@ def main():
                 continue
             ciaddr_str = socket.inet_ntoa(struct.pack("!I", ciaddr)) if ciaddr != 0 else "0.0.0.0"
             bsdp_mt = get_bsdp_msg_type(options.get(43, b''))
-            print(f"{'DISCOVER' if msg_type == 1 else 'INFORM' if msg_type == 8 else 'MSG' + str(msg_type)} from {mac} ({ciaddr_str}), BSDP mt={bsdp_mt}", flush=True)
+            is_ipxe = 43 not in options
+            print(f"{'DISCOVER' if msg_type == 1 else 'INFORM' if msg_type == 8 else 'MSG' + str(msg_type)} from {mac} ({ciaddr_str}), BSDP mt={bsdp_mt}, ipxe={is_ipxe}", flush=True)
             if msg_type == 1:
                 ip = allocate_ip(mac)
                 if not ip:
                     print("  -> No IP available", flush=True)
                     continue
-                resp = build_offer(xid, 0, chaddr, ip)
+                resp = build_offer(xid, 0, chaddr, ip, is_ipxe)
                 send_reply(sock, resp, "255.255.255.255", ifindex)
-                print(f"  -> OFFER (IP={ip}, BSDP LIST) to broadcast:68", flush=True)
+                print(f"  -> OFFER (IP={ip}, BSDP LIST, ipxe={is_ipxe}) to broadcast:68", flush=True)
             elif msg_type == 3:
                 ip = None
                 for k, v in leases.items():
@@ -223,9 +229,9 @@ def main():
                 if not ip:
                     print("  -> No IP available", flush=True)
                     continue
-                resp = build_ack(xid, 0, chaddr, ip, 1)
+                resp = build_ack(xid, 0, chaddr, ip, 1, is_ipxe)
                 send_reply(sock, resp, "255.255.255.255", ifindex)
-                print(f"  -> ACK (IP={ip}) to broadcast:68", flush=True)
+                print(f"  -> ACK (IP={ip}, ipxe={is_ipxe}) to broadcast:68", flush=True)
             elif msg_type == 8:
                 if bsdp_mt == 2:
                     bsdp_resp = 2
@@ -235,7 +241,7 @@ def main():
                 if not ip:
                     print("  -> No IP available", flush=True)
                     continue
-                resp = build_ack(xid, ciaddr, chaddr, ip, bsdp_resp)
+                resp = build_ack(xid, ciaddr, chaddr, ip, bsdp_resp, is_ipxe)
                 if ciaddr != 0:
                     send_reply(sock, resp, ciaddr_str, ifindex)
                     print(f"  -> ACK ({'LIST' if bsdp_resp == 1 else 'SELECT/ACK'}) to {ciaddr_str}:68", flush=True)

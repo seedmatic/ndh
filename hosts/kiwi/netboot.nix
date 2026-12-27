@@ -14,7 +14,9 @@
   ndh.boot.kernelParams = {
     kiwiHardware = true;
     console = "tty0";
-    earlyprintk = "efi";
+    earlyprintk = "efi,keep";
+    earlycon = "efifb";
+    keepBootcon = true;
     extra = [ "console=ttyS0,115200" ];
   };
 

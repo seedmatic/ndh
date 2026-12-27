@@ -11,6 +11,7 @@ let
   bsdpServerScript = pkgs.replaceVars ./netboot-server.d/bsdp-server.py {
     serverIp = cfg.serverIp;
     bootfile = cfg.bootfile;
+    ipxeBootUrl = cfg.ipxeBootUrl;
     subnetPrefix = cfg.subnetPrefix;
     ipPoolStart = toString cfg.ipPoolStart;
     ipPoolEnd = toString cfg.ipPoolEnd;
@@ -73,6 +74,17 @@ in
       description = ''
         Boot file served to the Apple firmware. Must be an EFI binary: Apple's
         NetBoot cannot run a BIOS loader such as pxelinux.0.
+      '';
+    };
+
+    ipxeBootUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = ''
+        URL of the iPXE boot script (boot.ipxe) served over HTTP. When set,
+        the BSDP server detects iPXE clients (requests without option 43) and
+        sends this URL instead of BOOTFILE, enabling HTTP-based kernel/initrd
+        loading that bypasses the TFTP/UKI size limit.
       '';
     };
 

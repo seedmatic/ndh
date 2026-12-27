@@ -1,0 +1,1866 @@
+Dec 27 07:36:23 kiwi kernel: Linux version 6.12.121 (nixbld@localhost) (gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.46) #1-NixOS SMP PREEMPT_DYNAMIC @1796515670
+Dec 27 07:36:23 kiwi kernel: Command line: initrd=\EFI\nixos\hmc0l0jxx20sqllgfxqy69j1fszfhyy4-initrd-linux-6.12.121-initrd.efi init=/nix/store/sr971cwgb12msnff1zkmgwvk0jwbh049-nixos-system-kiwi-26.11.20261214.58ac2f0/init ignore_loglevel loglevel=8 netconsole.netconsole=6666@192.168.1.160/eth0,6666@192.168.1.129/ tsc=unstable console=tty0 earlyprintk=efi zfs.zfs_arc_max=67108864 memmap=16K$0x7b160000 nokaslr rd.shell rd.debug rd.systemd.debug_shell nohibernate root=fstab loglevel=4 lsm=landlock,yama,bpf
+Dec 27 07:36:23 kiwi kernel: BIOS-provided physical RAM map:
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x0000000000000000-0x000000000008efff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000000008f000-0x000000000008ffff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x0000000000090000-0x000000000009ffff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x00000000000a0000-0x00000000000bffff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x0000000000100000-0x000000007e7c7fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007e7c8000-0x000000007e7c8fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007e7c9000-0x000000007e833fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007e834000-0x000000007e839fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007e83a000-0x000000007e846fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007e847000-0x000000007e848fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007e849000-0x000000007e8c0fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007e8c1000-0x000000007e8c1fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007e8c2000-0x000000007ed13fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed14000-0x000000007ed15fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed16000-0x000000007ed17fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed18000-0x000000007ed19fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed1a000-0x000000007ed1bfff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed1c000-0x000000007ed1efff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed1f000-0x000000007ed1ffff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed20000-0x000000007ed23fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed24000-0x000000007ed26fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed27000-0x000000007ed27fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed28000-0x000000007ed2cfff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed2d000-0x000000007ed30fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed31000-0x000000007ed3efff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed3f000-0x000000007ed40fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed41000-0x000000007ed43fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ed44000-0x000000007ef44fff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007ef45000-0x000000007effafff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007effb000-0x000000007effcfff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007effd000-0x000000007effffff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f000000-0x000000007f001fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f002000-0x000000007f053fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f054000-0x000000007f069fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f06a000-0x000000007f076fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f077000-0x000000007f077fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f078000-0x000000007f07bfff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f07c000-0x000000007f08ffff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f090000-0x000000007f0a5fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f0a6000-0x000000007f0a8fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f0a9000-0x000000007f0aafff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f0ab000-0x000000007f0abfff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f0ac000-0x000000007f0affff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f0b0000-0x000000007f0b3fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f0b4000-0x000000007f0b6fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f0b7000-0x000000007f0b7fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f0b8000-0x000000007f4e4fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f4e5000-0x000000007f4e6fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f4e7000-0x000000007f50bfff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f50c000-0x000000007f50cfff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007f50d000-0x000000007faa5fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007faa6000-0x000000007faa6fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007faa7000-0x000000007fe9dfff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007fe9e000-0x000000007fe9efff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007fe9f000-0x000000007febffff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007fec0000-0x000000007fec3fff] ACPI data
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007fec4000-0x000000007fec5fff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007fec6000-0x000000007fec8fff] ACPI data
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007fec9000-0x000000007fedefff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007fedf000-0x000000007feeefff] ACPI data
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007feef000-0x000000007fef8fff] usable
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x000000007fef9000-0x000000007fffffff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x00000000f00f8000-0x00000000f00f8fff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+Dec 27 07:36:23 kiwi kernel: BIOS-e820: [mem 0x00000000fffa0000-0x00000000fffcffff] reserved
+Dec 27 07:36:23 kiwi kernel: printk: debug: ignoring loglevel setting.
+Dec 27 07:36:23 kiwi kernel: NX (Execute Disable) protection: active
+Dec 27 07:36:23 kiwi kernel: APIC: Static calls initialized
+Dec 27 07:36:23 kiwi kernel: e820: update [mem 0x78f23018-0x78f3c057] usable ==> usable
+Dec 27 07:36:23 kiwi kernel: e820: update [mem 0x78f11018-0x78f2232d] usable ==> usable
+Dec 27 07:36:23 kiwi kernel: extended physical RAM map:
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x0000000000000000-0x000000000008efff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000000008f000-0x000000000008ffff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x0000000000090000-0x000000000009ffff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x00000000000a0000-0x00000000000bffff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x0000000000100000-0x0000000078f11017] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x0000000078f11018-0x0000000078f2232d] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x0000000078f2232e-0x0000000078f23017] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x0000000078f23018-0x0000000078f3c057] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x0000000078f3c058-0x000000007b15ffff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007b160000-0x000000007b163fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007b164000-0x000000007e7c7fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007e7c8000-0x000000007e7c8fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007e7c9000-0x000000007e833fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007e834000-0x000000007e839fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007e83a000-0x000000007e846fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007e847000-0x000000007e848fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007e849000-0x000000007e8c0fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007e8c1000-0x000000007e8c1fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007e8c2000-0x000000007ed13fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed14000-0x000000007ed15fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed16000-0x000000007ed17fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed18000-0x000000007ed19fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed1a000-0x000000007ed1bfff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed1c000-0x000000007ed1efff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed1f000-0x000000007ed1ffff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed20000-0x000000007ed23fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed24000-0x000000007ed26fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed27000-0x000000007ed27fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed28000-0x000000007ed2cfff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed2d000-0x000000007ed30fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed31000-0x000000007ed3efff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed3f000-0x000000007ed40fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed41000-0x000000007ed43fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ed44000-0x000000007ef44fff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007ef45000-0x000000007effafff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007effb000-0x000000007effcfff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007effd000-0x000000007effffff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f000000-0x000000007f001fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f002000-0x000000007f053fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f054000-0x000000007f069fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f06a000-0x000000007f076fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f077000-0x000000007f077fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f078000-0x000000007f07bfff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f07c000-0x000000007f08ffff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f090000-0x000000007f0a5fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f0a6000-0x000000007f0a8fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f0a9000-0x000000007f0aafff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f0ab000-0x000000007f0abfff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f0ac000-0x000000007f0affff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f0b0000-0x000000007f0b3fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f0b4000-0x000000007f0b6fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f0b7000-0x000000007f0b7fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f0b8000-0x000000007f4e4fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f4e5000-0x000000007f4e6fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f4e7000-0x000000007f50bfff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f50c000-0x000000007f50cfff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007f50d000-0x000000007faa5fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007faa6000-0x000000007faa6fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007faa7000-0x000000007fe9dfff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007fe9e000-0x000000007fe9efff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007fe9f000-0x000000007febffff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007fec0000-0x000000007fec3fff] ACPI data
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007fec4000-0x000000007fec5fff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007fec6000-0x000000007fec8fff] ACPI data
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007fec9000-0x000000007fedefff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007fedf000-0x000000007feeefff] ACPI data
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007feef000-0x000000007fef8fff] usable
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x000000007fef9000-0x000000007fffffff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x00000000f00f8000-0x00000000f00f8fff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+Dec 27 07:36:23 kiwi kernel: reserve setup_data: [mem 0x00000000fffa0000-0x00000000fffcffff] reserved
+Dec 27 07:36:23 kiwi kernel: user-defined physical RAM map:
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x0000000000000000-0x000000000008efff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000000008f000-0x000000000008ffff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x0000000000090000-0x000000000009ffff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x00000000000a0000-0x00000000000bffff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x0000000000100000-0x0000000078f11017] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x0000000078f11018-0x0000000078f2232d] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x0000000078f2232e-0x0000000078f23017] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x0000000078f23018-0x0000000078f3c057] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x0000000078f3c058-0x000000007b15ffff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007b160000-0x000000007b163fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007b164000-0x000000007e7c7fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007e7c8000-0x000000007e7c8fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007e7c9000-0x000000007e833fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007e834000-0x000000007e839fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007e83a000-0x000000007e846fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007e847000-0x000000007e848fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007e849000-0x000000007e8c0fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007e8c1000-0x000000007e8c1fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007e8c2000-0x000000007ed13fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed14000-0x000000007ed15fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed16000-0x000000007ed17fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed18000-0x000000007ed19fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed1a000-0x000000007ed1bfff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed1c000-0x000000007ed1efff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed1f000-0x000000007ed1ffff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed20000-0x000000007ed23fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed24000-0x000000007ed26fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed27000-0x000000007ed27fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed28000-0x000000007ed2cfff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed2d000-0x000000007ed30fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed31000-0x000000007ed3efff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed3f000-0x000000007ed40fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed41000-0x000000007ed43fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ed44000-0x000000007ef44fff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007ef45000-0x000000007effafff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007effb000-0x000000007effcfff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007effd000-0x000000007effffff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f000000-0x000000007f001fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f002000-0x000000007f053fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f054000-0x000000007f069fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f06a000-0x000000007f076fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f077000-0x000000007f077fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f078000-0x000000007f07bfff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f07c000-0x000000007f08ffff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f090000-0x000000007f0a5fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f0a6000-0x000000007f0a8fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f0a9000-0x000000007f0aafff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f0ab000-0x000000007f0abfff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f0ac000-0x000000007f0affff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f0b0000-0x000000007f0b3fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f0b4000-0x000000007f0b6fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f0b7000-0x000000007f0b7fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f0b8000-0x000000007f4e4fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f4e5000-0x000000007f4e6fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f4e7000-0x000000007f50bfff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f50c000-0x000000007f50cfff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007f50d000-0x000000007faa5fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007faa6000-0x000000007faa6fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007faa7000-0x000000007fe9dfff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007fe9e000-0x000000007fe9efff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007fe9f000-0x000000007febffff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007fec0000-0x000000007fec3fff] ACPI data
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007fec4000-0x000000007fec5fff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007fec6000-0x000000007fec8fff] ACPI data
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007fec9000-0x000000007fedefff] ACPI NVS
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007fedf000-0x000000007feeefff] ACPI data
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007feef000-0x000000007fef8fff] usable
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x000000007fef9000-0x000000007fffffff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x00000000f00f8000-0x00000000f00f8fff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+Dec 27 07:36:23 kiwi kernel: user: [mem 0x00000000fffa0000-0x00000000fffcffff] reserved
+Dec 27 07:36:23 kiwi kernel: efi: EFI v1.1 by Apple
+Dec 27 07:36:23 kiwi kernel: efi: ACPI=0x7feee000 ACPI 2.0=0x7feee014 SMBIOS=0x7fec5000 RNG=0x7fec3f98 INITRD=0x7e8e5c98 
+Dec 27 07:36:23 kiwi kernel: random: crng init done
+Dec 27 07:36:23 kiwi kernel: efi: Not removing mem188: MMIO range=[0xf00f8000-0xf00f8fff] (4KB) from e820 map
+Dec 27 07:36:23 kiwi kernel: efi: Not removing mem189: MMIO range=[0xfed1c000-0xfed1ffff] (16KB) from e820 map
+Dec 27 07:36:23 kiwi kernel: efi: Not removing mem190: MMIO range=[0xfffa0000-0xfffcffff] (192KB) from e820 map
+Dec 27 07:36:23 kiwi kernel: SMBIOS 2.4 present.
+Dec 27 07:36:23 kiwi kernel: DMI: Apple Inc. iMac8,1/Mac-F227BEC8, BIOS     IM81.88Z.00C1.B00.0802091538 02/09/08
+Dec 27 07:36:23 kiwi kernel: DMI: Memory slots populated: 2/2
+Dec 27 07:36:23 kiwi kernel: tsc: Fast TSC calibration using PIT
+Dec 27 07:36:23 kiwi kernel: tsc: Detected 2790.973 MHz processor
+Dec 27 07:36:23 kiwi kernel: e820: update [mem 0x00000000-0x00000fff] usable ==> reserved
+Dec 27 07:36:23 kiwi kernel: e820: remove [mem 0x000a0000-0x000fffff] usable
+Dec 27 07:36:23 kiwi kernel: last_pfn = 0x7fef9 max_arch_pfn = 0x400000000
+Dec 27 07:36:23 kiwi kernel: MTRR map: 8 entries (5 fixed + 3 variable; max 21), built from 8 variable MTRRs
+Dec 27 07:36:23 kiwi kernel: x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+Dec 27 07:36:23 kiwi kernel: Secure boot disabled
+Dec 27 07:36:23 kiwi kernel: RAMDISK: [mem 0x73891000-0x756f1fff]
+Dec 27 07:36:23 kiwi kernel: ACPI: Early table checksum verification disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: RSDP 0x000000007FEEE014 000024 (v02 APPLE )
+Dec 27 07:36:23 kiwi kernel: ACPI: XSDT 0x000000007FEEE1C0 00007C (v01 APPLE  Apple00  000000C1      01000013)
+Dec 27 07:36:23 kiwi kernel: ACPI: FACP 0x000000007FEEC000 0000F4 (v03 APPLE  Apple00  000000C1 Loki 0000005F)
+Dec 27 07:36:23 kiwi kernel: ACPI: DSDT 0x000000007FEE2000 003DA8 (v01 APPLE  iMac     00080001 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: FACS 0x000000007FECC000 000040
+Dec 27 07:36:23 kiwi kernel: ACPI: FACS 0x000000007FECC000 000040
+Dec 27 07:36:23 kiwi kernel: ACPI: HPET 0x000000007FEEB000 000038 (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Dec 27 07:36:23 kiwi kernel: ACPI: APIC 0x000000007FEEA000 000068 (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Dec 27 07:36:23 kiwi kernel: ACPI: MCFG 0x000000007FEE9000 00003C (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Dec 27 07:36:23 kiwi kernel: ACPI: ASF! 0x000000007FEE8000 0000A5 (v32 APPLE  Apple00  00000001 Loki 0000005F)
+Dec 27 07:36:23 kiwi kernel: ACPI: SBST 0x000000007FEE7000 000030 (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Dec 27 07:36:23 kiwi kernel: ACPI: ECDT 0x000000007FEE6000 000053 (v01 APPLE  Apple00  00000001 Loki 0000005F)
+Dec 27 07:36:23 kiwi kernel: ACPI: SSDT 0x000000007FEDF000 000137 (v01 APPLE  SataAhci 00001000 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: SSDT 0x000000007FEC8000 0004DC (v01 APPLE  CpuPm    00003000 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: SSDT 0x000000007FEC7000 00025F (v01 APPLE  Cpu0Tst  00003000 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: SSDT 0x000000007FEC6000 0000A6 (v01 APPLE  Cpu1Tst  00003000 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving FACP table memory at [mem 0x7feec000-0x7feec0f3]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving DSDT table memory at [mem 0x7fee2000-0x7fee5da7]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving FACS table memory at [mem 0x7fecc000-0x7fecc03f]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving FACS table memory at [mem 0x7fecc000-0x7fecc03f]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving HPET table memory at [mem 0x7feeb000-0x7feeb037]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving APIC table memory at [mem 0x7feea000-0x7feea067]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving MCFG table memory at [mem 0x7fee9000-0x7fee903b]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving ASF! table memory at [mem 0x7fee8000-0x7fee80a4]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving SBST table memory at [mem 0x7fee7000-0x7fee702f]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving ECDT table memory at [mem 0x7fee6000-0x7fee6052]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving SSDT table memory at [mem 0x7fedf000-0x7fedf136]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving SSDT table memory at [mem 0x7fec8000-0x7fec84db]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving SSDT table memory at [mem 0x7fec7000-0x7fec725e]
+Dec 27 07:36:23 kiwi kernel: ACPI: Reserving SSDT table memory at [mem 0x7fec6000-0x7fec60a5]
+Dec 27 07:36:23 kiwi kernel: ACPI: DMI detected to setup _OSI("Darwin"): Apple hardware
+Dec 27 07:36:23 kiwi kernel: No NUMA configuration found
+Dec 27 07:36:23 kiwi kernel: Faking a node at [mem 0x0000000000000000-0x000000007fef8fff]
+Dec 27 07:36:23 kiwi kernel: NODE_DATA(0) allocated [mem 0x7fef38c0-0x7fef8dff]
+Dec 27 07:36:23 kiwi kernel: Zone ranges:
+Dec 27 07:36:23 kiwi kernel:   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+Dec 27 07:36:23 kiwi kernel:   DMA32    [mem 0x0000000001000000-0x000000007fef8fff]
+Dec 27 07:36:23 kiwi kernel:   Normal   empty
+Dec 27 07:36:23 kiwi kernel:   Device   empty
+Dec 27 07:36:23 kiwi kernel: Movable zone start for each node
+Dec 27 07:36:23 kiwi kernel: Early memory node ranges
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x0000000000001000-0x000000000008efff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x0000000000090000-0x000000000009ffff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x0000000000100000-0x000000007b15ffff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007b164000-0x000000007e7c7fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007e7c9000-0x000000007e833fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007e83a000-0x000000007e846fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007e849000-0x000000007e8c0fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007e8c2000-0x000000007ed13fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007ed16000-0x000000007ed17fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007ed1a000-0x000000007ed1bfff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007ed1f000-0x000000007ed1ffff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007ed24000-0x000000007ed26fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007ed28000-0x000000007ed2cfff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007ed31000-0x000000007ed3efff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007ed41000-0x000000007ed43fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007ef45000-0x000000007effafff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007effd000-0x000000007effffff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f002000-0x000000007f053fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f06a000-0x000000007f076fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f078000-0x000000007f07bfff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f090000-0x000000007f0a5fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f0a9000-0x000000007f0aafff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f0ac000-0x000000007f0affff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f0b4000-0x000000007f0b6fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f0b8000-0x000000007f4e4fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f4e7000-0x000000007f50bfff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007f50d000-0x000000007faa5fff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007faa7000-0x000000007fe9dfff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007fe9f000-0x000000007febffff]
+Dec 27 07:36:23 kiwi kernel:   node   0: [mem 0x000000007feef000-0x000000007fef8fff]
+Dec 27 07:36:23 kiwi kernel: Initmem setup node 0 [mem 0x0000000000001000-0x000000007fef8fff]
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA: 96 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 4 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 6 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 2 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 2 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 2 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 3 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 4 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 4 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 2 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 513 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 2 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 2 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 22 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 20 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 3 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 4 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 2 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 1 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 47 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: On node 0, zone DMA32: 263 pages in unavailable ranges
+Dec 27 07:36:23 kiwi kernel: ACPI: PM-Timer IO Port: 0x408
+Dec 27 07:36:23 kiwi kernel: ACPI: LAPIC_NMI (acpi_id[0x00] high edge lint[0x1])
+Dec 27 07:36:23 kiwi kernel: ACPI: LAPIC_NMI (acpi_id[0x01] high edge lint[0x1])
+Dec 27 07:36:23 kiwi kernel: IOAPIC[0]: apic_id 1, version 32, address 0xfec00000, GSI 0-23
+Dec 27 07:36:23 kiwi kernel: ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+Dec 27 07:36:23 kiwi kernel: ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+Dec 27 07:36:23 kiwi kernel: ACPI: Using ACPI (MADT) for SMP configuration information
+Dec 27 07:36:23 kiwi kernel: ACPI: HPET id: 0x8086a201 base: 0xfed00000
+Dec 27 07:36:23 kiwi kernel: CPU topo: Max. logical packages:   1
+Dec 27 07:36:23 kiwi kernel: CPU topo: Max. logical dies:       1
+Dec 27 07:36:23 kiwi kernel: CPU topo: Max. dies per package:   1
+Dec 27 07:36:23 kiwi kernel: CPU topo: Max. threads per core:   1
+Dec 27 07:36:23 kiwi kernel: CPU topo: Num. cores per package:     2
+Dec 27 07:36:23 kiwi kernel: CPU topo: Num. threads per package:   2
+Dec 27 07:36:23 kiwi kernel: CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x0008f000-0x0008ffff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x000a0000-0x000fffff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7b160000-0x7b163fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7e7c8000-0x7e7c8fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7e834000-0x7e839fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7e847000-0x7e848fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7e8c1000-0x7e8c1fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7ed14000-0x7ed15fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7ed18000-0x7ed19fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7ed1c000-0x7ed1efff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7ed20000-0x7ed23fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7ed27000-0x7ed27fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7ed2d000-0x7ed30fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7ed3f000-0x7ed40fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7ed44000-0x7ef44fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7effb000-0x7effcfff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f000000-0x7f001fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f054000-0x7f069fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f077000-0x7f077fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f07c000-0x7f08ffff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f0a6000-0x7f0a8fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f0ab000-0x7f0abfff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f0b0000-0x7f0b3fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f0b7000-0x7f0b7fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f4e5000-0x7f4e6fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7f50c000-0x7f50cfff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7faa6000-0x7faa6fff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7fe9e000-0x7fe9efff]
+Dec 27 07:36:23 kiwi kernel: PM: hibernation: Registered nosave memory: [mem 0x7fec0000-0x7feeefff]
+Dec 27 07:36:23 kiwi kernel: [mem 0x80000000-0xf00f7fff] available for PCI devices
+Dec 27 07:36:23 kiwi kernel: Booting paravirtualized kernel on bare hardware
+Dec 27 07:36:23 kiwi kernel: clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+Dec 27 07:36:23 kiwi kernel: setup_percpu: NR_CPUS:512 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+Dec 27 07:36:23 kiwi kernel: percpu: Embedded 116 pages/cpu s294912 r65536 d114688 u1048576
+Dec 27 07:36:23 kiwi kernel: pcpu-alloc: s294912 r65536 d114688 u1048576 alloc=1*2097152
+Dec 27 07:36:23 kiwi kernel: pcpu-alloc: [0] 0 1 
+Dec 27 07:36:23 kiwi kernel: Kernel command line: initrd=\EFI\nixos\hmc0l0jxx20sqllgfxqy69j1fszfhyy4-initrd-linux-6.12.121-initrd.efi init=/nix/store/sr971cwgb12msnff1zkmgwvk0jwbh049-nixos-system-kiwi-26.11.20261214.58ac2f0/init ignore_loglevel loglevel=8 netconsole.netconsole=6666@192.168.1.160/eth0,6666@192.168.1.129/ tsc=unstable console=tty0 earlyprintk=efi zfs.zfs_arc_max=67108864 memmap=16K$0x7b160000 nokaslr rd.shell rd.debug rd.systemd.debug_shell nohibernate root=fstab loglevel=4 lsm=landlock,yama,bpf
+Dec 27 07:36:23 kiwi kernel: tsc: Marking TSC unstable due to boot parameter
+Dec 27 07:36:23 kiwi kernel: Unknown kernel command line parameters "nokaslr", will be passed to user space.
+Dec 27 07:36:23 kiwi kernel: Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: Fallback order for Node 0: 0 
+Dec 27 07:36:23 kiwi kernel: Built 1 zonelists, mobility grouping on.  Total pages: 523274
+Dec 27 07:36:23 kiwi kernel: Policy zone: DMA32
+Dec 27 07:36:23 kiwi kernel: mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+Dec 27 07:36:23 kiwi kernel: SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+Dec 27 07:36:23 kiwi kernel: allocated 4194304 bytes of page_ext
+Dec 27 07:36:23 kiwi kernel: Kernel/User page tables isolation: enabled
+Dec 27 07:36:23 kiwi kernel: ftrace: allocating 46817 entries in 184 pages
+Dec 27 07:36:23 kiwi kernel: ftrace: allocated 184 pages with 4 groups
+Dec 27 07:36:23 kiwi kernel: Dynamic Preempt: voluntary
+Dec 27 07:36:23 kiwi kernel: rcu: Preemptible hierarchical RCU implementation.
+Dec 27 07:36:23 kiwi kernel: rcu:         RCU event tracing is enabled.
+Dec 27 07:36:23 kiwi kernel: rcu:         RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=2.
+Dec 27 07:36:23 kiwi kernel:         Trampoline variant of Tasks RCU enabled.
+Dec 27 07:36:23 kiwi kernel:         Rude variant of Tasks RCU enabled.
+Dec 27 07:36:23 kiwi kernel:         Tracing variant of Tasks RCU enabled.
+Dec 27 07:36:23 kiwi kernel: rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+Dec 27 07:36:23 kiwi kernel: rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+Dec 27 07:36:23 kiwi kernel: RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+Dec 27 07:36:23 kiwi kernel: RCU Tasks Rude: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+Dec 27 07:36:23 kiwi kernel: RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+Dec 27 07:36:23 kiwi kernel: NR_IRQS: 33024, nr_irqs: 440, preallocated irqs: 16
+Dec 27 07:36:23 kiwi kernel: rcu: srcu_init: Setting srcu_struct sizes based on contention.
+Dec 27 07:36:23 kiwi kernel: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+Dec 27 07:36:23 kiwi kernel: kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)
+Dec 27 07:36:23 kiwi kernel: Console: colour dummy device 80x25
+Dec 27 07:36:23 kiwi kernel: printk: legacy console [tty0] enabled
+Dec 27 07:36:23 kiwi kernel: ACPI: Core revision 20240827
+Dec 27 07:36:23 kiwi kernel: clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 133484882848 ns
+Dec 27 07:36:23 kiwi kernel: APIC: Switch to symmetric I/O mode setup
+Dec 27 07:36:23 kiwi kernel: ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+Dec 27 07:36:23 kiwi kernel: Calibrating delay loop (skipped), value calculated using timer frequency.. 5581.94 BogoMIPS (lpj=2790973)
+Dec 27 07:36:23 kiwi kernel: CPU0: Thermal monitoring enabled (TM2)
+Dec 27 07:36:23 kiwi kernel: Last level iTLB entries: 4KB 128, 2MB 4, 4MB 4
+Dec 27 07:36:23 kiwi kernel: Last level dTLB entries: 4KB 256, 2MB 0, 4MB 32, 1GB 0
+Dec 27 07:36:23 kiwi kernel: process: using mwait in idle threads
+Dec 27 07:36:23 kiwi kernel: Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+Dec 27 07:36:23 kiwi kernel: Spectre V2 : Mitigation: Retpolines
+Dec 27 07:36:23 kiwi kernel: Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+Dec 27 07:36:23 kiwi kernel: Speculative Store Bypass: Vulnerable
+Dec 27 07:36:23 kiwi kernel: MDS: Vulnerable: Clear CPU buffers attempted, no microcode
+Dec 27 07:36:23 kiwi kernel: MMIO Stale Data: Unknown: No mitigations
+Dec 27 07:36:23 kiwi kernel: x86/fpu: x87 FPU will use FXSAVE
+Dec 27 07:36:23 kiwi kernel: Freeing SMP alternatives memory: 40K
+Dec 27 07:36:23 kiwi kernel: pid_max: default: 32768 minimum: 301
+Dec 27 07:36:23 kiwi kernel: LSM: initializing lsm=lockdown,capability,landlock,yama,bpf,ima
+Dec 27 07:36:23 kiwi kernel: landlock: Up and running.
+Dec 27 07:36:23 kiwi kernel: Yama: becoming mindful.
+Dec 27 07:36:23 kiwi kernel: LSM support for eBPF active
+Dec 27 07:36:23 kiwi kernel: VFS: Disk quotas dquot_6.6.0
+Dec 27 07:36:23 kiwi kernel: VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+Dec 27 07:36:23 kiwi kernel: Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: smpboot: CPU0: Intel(R) Core(TM)2 Duo CPU     E8235  @ 2.80GHz (family: 0x6, model: 0x17, stepping: 0x6)
+Dec 27 07:36:23 kiwi kernel: Performance Events: PEBS fmt0+, Core2 events, 4-deep LBR, Intel PMU driver.
+Dec 27 07:36:23 kiwi kernel: ... version:                2
+Dec 27 07:36:23 kiwi kernel: ... bit width:              40
+Dec 27 07:36:23 kiwi kernel: ... generic registers:      2
+Dec 27 07:36:23 kiwi kernel: ... value mask:             000000ffffffffff
+Dec 27 07:36:23 kiwi kernel: ... max period:             000000007fffffff
+Dec 27 07:36:23 kiwi kernel: ... fixed-purpose events:   3
+Dec 27 07:36:23 kiwi kernel: ... event mask:             0000000700000003
+Dec 27 07:36:23 kiwi kernel: signal: max sigframe size: 1440
+Dec 27 07:36:23 kiwi kernel: rcu: Hierarchical SRCU implementation.
+Dec 27 07:36:23 kiwi kernel: rcu:         Max phase no-delay instances is 400.
+Dec 27 07:36:23 kiwi kernel: Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+Dec 27 07:36:23 kiwi kernel: NMI watchdog: Enabled. Permanently consumes one hw-PMU counter.
+Dec 27 07:36:23 kiwi kernel: smp: Bringing up secondary CPUs ...
+Dec 27 07:36:23 kiwi kernel: smpboot: x86: Booting SMP configuration:
+Dec 27 07:36:23 kiwi kernel: .... node  #0, CPUs:      #1
+Dec 27 07:36:23 kiwi kernel: smp: Brought up 1 node, 2 CPUs
+Dec 27 07:36:23 kiwi kernel: smpboot: Total of 2 processors activated (11163.89 BogoMIPS)
+Dec 27 07:36:23 kiwi kernel: Memory: 1845020K/2093096K available (18432K kernel code, 5397K rwdata, 12992K rodata, 6540K init, 4396K bss, 235948K reserved, 0K cma-reserved)
+Dec 27 07:36:23 kiwi kernel: devtmpfs: initialized
+Dec 27 07:36:23 kiwi kernel: x86/mm: Memory block size: 128MB
+Dec 27 07:36:23 kiwi kernel: ACPI: PM: Registering ACPI NVS region [mem 0x0008f000-0x0008ffff] (4096 bytes)
+Dec 27 07:36:23 kiwi kernel: ACPI: PM: Registering ACPI NVS region [mem 0x7ed44000-0x7ef44fff] (2101248 bytes)
+Dec 27 07:36:23 kiwi kernel: ACPI: PM: Registering ACPI NVS region [mem 0x7effb000-0x7effcfff] (8192 bytes)
+Dec 27 07:36:23 kiwi kernel: ACPI: PM: Registering ACPI NVS region [mem 0x7fec4000-0x7fec5fff] (8192 bytes)
+Dec 27 07:36:23 kiwi kernel: ACPI: PM: Registering ACPI NVS region [mem 0x7fec9000-0x7fedefff] (90112 bytes)
+Dec 27 07:36:23 kiwi kernel: futex hash table entries: 512 (order: 3, 32768 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: pinctrl core: initialized pinctrl subsystem
+Dec 27 07:36:23 kiwi kernel: PM: RTC time: 07:36:18, date: 2026-12-27
+Dec 27 07:36:23 kiwi kernel: NET: Registered PF_NETLINK/PF_ROUTE protocol family
+Dec 27 07:36:23 kiwi kernel: DMA: preallocated 256 KiB GFP_KERNEL pool for atomic allocations
+Dec 27 07:36:23 kiwi kernel: DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+Dec 27 07:36:23 kiwi kernel: DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+Dec 27 07:36:23 kiwi kernel: audit: initializing netlink subsys (disabled)
+Dec 27 07:36:23 kiwi kernel: audit: type=2000 audit(1798356978.150:1): state=initialized audit_enabled=0 res=1
+Dec 27 07:36:23 kiwi kernel: thermal_sys: Registered thermal governor 'fair_share'
+Dec 27 07:36:23 kiwi kernel: thermal_sys: Registered thermal governor 'bang_bang'
+Dec 27 07:36:23 kiwi kernel: thermal_sys: Registered thermal governor 'step_wise'
+Dec 27 07:36:23 kiwi kernel: thermal_sys: Registered thermal governor 'user_space'
+Dec 27 07:36:23 kiwi kernel: thermal_sys: Registered thermal governor 'power_allocator'
+Dec 27 07:36:23 kiwi kernel: cpuidle: using governor menu
+Dec 27 07:36:23 kiwi kernel: efi: Freeing EFI boot services memory: 21936K
+Dec 27 07:36:23 kiwi kernel: acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+Dec 27 07:36:23 kiwi kernel: PCI: ECAM [mem 0xf0000000-0xffffffff] (base 0xf0000000) for domain 0000 [bus 00-ff]
+Dec 27 07:36:23 kiwi kernel: PCI: not using ECAM ([mem 0xf0000000-0xffffffff] not reserved)
+Dec 27 07:36:23 kiwi kernel: PCI: Using configuration type 1 for base access
+Dec 27 07:36:23 kiwi kernel: kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+Dec 27 07:36:23 kiwi kernel: HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+Dec 27 07:36:23 kiwi kernel: HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+Dec 27 07:36:23 kiwi kernel: fbcon: Taking over console
+Dec 27 07:36:23 kiwi kernel: ACPI: Disabled all _OSI OS vendors
+Dec 27 07:36:23 kiwi kernel: ACPI: Added _OSI(Module Device)
+Dec 27 07:36:23 kiwi kernel: ACPI: Added _OSI(Processor Device)
+Dec 27 07:36:23 kiwi kernel: ACPI: Added _OSI(Processor Aggregator Device)
+Dec 27 07:36:23 kiwi kernel: ACPI: Added _OSI(Darwin)
+Dec 27 07:36:23 kiwi kernel: ACPI: 5 ACPI AML tables successfully acquired and loaded
+Dec 27 07:36:23 kiwi kernel: ACPI: EC: EC started
+Dec 27 07:36:23 kiwi kernel: ACPI: EC: interrupt blocked
+Dec 27 07:36:23 kiwi kernel: ACPI: EC: EC_CMD/EC_SC=0x66, EC_DATA=0x62
+Dec 27 07:36:23 kiwi kernel: ACPI: EC: Boot ECDT EC used to handle transactions
+Dec 27 07:36:23 kiwi kernel: ACPI: BIOS _OSI(Darwin) query honored via DMI
+Dec 27 07:36:23 kiwi kernel: ACPI: Dynamic OEM Table Load:
+Dec 27 07:36:23 kiwi kernel: ACPI: SSDT 0xFFFF888005523000 0002FE (v01 APPLE  Cpu0Ist  00003000 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: Dynamic OEM Table Load:
+Dec 27 07:36:23 kiwi kernel: ACPI: SSDT 0xFFFF888005522400 00028F (v01 APPLE  Cpu0Cst  00003001 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: Dynamic OEM Table Load:
+Dec 27 07:36:23 kiwi kernel: ACPI: SSDT 0xFFFF88800564FA00 0000C8 (v01 APPLE  Cpu1Ist  00003000 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: Dynamic OEM Table Load:
+Dec 27 07:36:23 kiwi kernel: ACPI: SSDT 0xFFFF888005721840 000085 (v01 APPLE  Cpu1Cst  00003000 INTL 20061109)
+Dec 27 07:36:23 kiwi kernel: ACPI: Interpreter enabled
+Dec 27 07:36:23 kiwi kernel: ACPI: PM: (supports S0 S3 S4 S5)
+Dec 27 07:36:23 kiwi kernel: ACPI: Using IOAPIC for interrupt routing
+Dec 27 07:36:23 kiwi kernel: PCI: ECAM [mem 0xf0000000-0xffffffff] (base 0xf0000000) for domain 0000 [bus 00-ff]
+Dec 27 07:36:23 kiwi kernel: PCI: ECAM [mem 0xf0000000-0xffffffff] reserved as ACPI motherboard resource
+Dec 27 07:36:23 kiwi kernel: PCI: ECAM [mem 0xf0000000-0xf3ffffff] (base 0xf0000000) for 0000 [bus00-3f] (size reduced!)
+Dec 27 07:36:23 kiwi kernel: PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+Dec 27 07:36:23 kiwi kernel: PCI: Using E820 reservations for host bridge windows
+Dec 27 07:36:23 kiwi kernel: ACPI: Enabled 11 GPEs in block 00 to 1F
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+Dec 27 07:36:23 kiwi kernel: acpi PNP0A08:00: _OSC: OS assumes control of [PCIeHotplug SHPCHotplug AER PCIeCapability LTR DPC]
+Dec 27 07:36:23 kiwi kernel: acpi PNP0A08:00: [Firmware Info]: ECAM [mem 0xf0000000-0xf3ffffff] for domain 0000 [bus 00-3f] only partially covers this bridge
+Dec 27 07:36:23 kiwi kernel: PCI host bridge to bus 0000:00
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000fffff window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: root bus resource [mem 0x80000000-0xfebfffff window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: root bus resource [bus 00-ff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:00.0: [8086:2a00] type 00 class 0x060000 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0: [8086:2a01] type 01 class 0x060400 PCIe Root Port
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0: PCI bridge to [bus 01]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0:   bridge window [io  0x6000-0x6fff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0:   bridge window [mem 0x90500000-0x905fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0:   bridge window [mem 0x80000000-0x8fffffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1a.0: [8086:2834] type 00 class 0x0c0300 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1a.0: BAR 4 [io  0x70c0-0x70df]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1a.1: [8086:2835] type 00 class 0x0c0300 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1a.1: BAR 4 [io  0x70a0-0x70bf]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1a.7: [8086:283a] type 00 class 0x0c0320 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1a.7: BAR 0 [mem 0x90604c00-0x90604fff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1a.7: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1b.0: [8086:284b] type 00 class 0x040300 PCIe Root Complex Integrated Endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1b.0: BAR 0 [mem 0x90600000-0x90603fff 64bit]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1b.0: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: [8086:283f] type 01 class 0x060400 PCIe Root Port
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: PCI bridge to [bus 02]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0:   bridge window [mem 0x90400000-0x904fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: [8086:2845] type 01 class 0x060400 PCIe Root Port
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: PCI bridge to [bus 03]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3:   bridge window [mem 0x90300000-0x903fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: [8086:2847] type 01 class 0x060400 PCIe Root Port
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: PCI bridge to [bus 04]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4:   bridge window [mem 0x90200000-0x902fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5: [8086:2849] type 01 class 0x060400 PCIe Root Port
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5: PCI bridge to [bus 05]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5:   bridge window [io  0x5000-0x5fff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5:   bridge window [mem 0x90100000-0x901fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.0: [8086:2830] type 00 class 0x0c0300 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.0: BAR 4 [io  0x7080-0x709f]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.1: [8086:2831] type 00 class 0x0c0300 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.1: BAR 4 [io  0x7060-0x707f]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.2: [8086:2832] type 00 class 0x0c0300 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.2: BAR 4 [io  0x7040-0x705f]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.7: [8086:2836] type 00 class 0x0c0320 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.7: BAR 0 [mem 0x90604800-0x90604bff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.7: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0: [8086:2448] type 01 class 0x060401 conventional PCI bridge
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0: PCI bridge to [bus 06] (subtractive decode)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0:   bridge window [mem 0x90000000-0x900fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.0: [8086:2815] type 00 class 0x060100 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.0: quirk: [io  0x0400-0x047f] claimed by ICH6 ACPI/GPIO/TCO
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.0: quirk: [io  0x0500-0x053f] claimed by ICH6 GPIO
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.0: ICH7 LPC Generic IO decode 1 PIO at 0680 (mask 000f)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.0: ICH7 LPC Generic IO decode 2 PIO at 1640 (mask 000f)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.0: ICH7 LPC Generic IO decode 4 PIO at 0300 (mask 001f)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.1: [8086:2850] type 00 class 0x01018f conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.1: BAR 0 [io  0x7108-0x710f]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.1: BAR 1 [io  0x711c-0x711f]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.1: BAR 2 [io  0x7100-0x7107]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.1: BAR 3 [io  0x7118-0x711b]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.1: BAR 4 [io  0x70e0-0x70ef]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.2: [8086:2829] type 00 class 0x010601 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.2: BAR 0 [io  0x70f8-0x70ff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.2: BAR 1 [io  0x7114-0x7117]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.2: BAR 2 [io  0x70f0-0x70f7]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.2: BAR 3 [io  0x7110-0x7113]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.2: BAR 4 [io  0x7020-0x703f]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.2: BAR 5 [mem 0x90604000-0x906047ff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.2: PME# supported from D3hot
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.3: [8086:283e] type 00 class 0x0c0500 conventional PCI endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.3: BAR 0 [mem 0x90605000-0x906050ff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1f.3: BAR 4 [io  0xefa0-0xefbf]
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: [1002:9583] type 00 class 0x030000 PCIe Legacy Endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: BAR 0 [mem 0x80000000-0x8fffffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: BAR 2 [mem 0x90520000-0x9052ffff 64bit]
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: BAR 4 [io  0x6000-0x60ff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: ROM [mem 0x90500000-0x9051ffff pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: enabling Extended Tags
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: supports D1 D2
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0: PCI bridge to [bus 01]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: PCI bridge to [bus 02]
+Dec 27 07:36:23 kiwi kernel: pci 0000:03:00.0: [11c1:5901] type 00 class 0x0c0010 PCIe Endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:03:00.0: BAR 0 [mem 0x90300000-0x90300fff 64bit]
+Dec 27 07:36:23 kiwi kernel: pci 0000:03:00.0: supports D1 D2
+Dec 27 07:36:23 kiwi kernel: pci 0000:03:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: PCI bridge to [bus 03]
+Dec 27 07:36:23 kiwi kernel: pci 0000:04:00.0: [14e4:4328] type 00 class 0x028000 PCIe Endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:04:00.0: BAR 0 [mem 0x90200000-0x90203fff 64bit]
+Dec 27 07:36:23 kiwi kernel: pci 0000:04:00.0: enabling Extended Tags
+Dec 27 07:36:23 kiwi kernel: pci 0000:04:00.0: supports D1 D2
+Dec 27 07:36:23 kiwi kernel: pci 0000:04:00.0: PME# supported from D0 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: PCI bridge to [bus 04]
+Dec 27 07:36:23 kiwi kernel: pci 0000:05:00.0: [11ab:436a] type 00 class 0x020000 PCIe Legacy Endpoint
+Dec 27 07:36:23 kiwi kernel: pci 0000:05:00.0: BAR 0 [mem 0x90100000-0x90103fff 64bit]
+Dec 27 07:36:23 kiwi kernel: pci 0000:05:00.0: BAR 2 [io  0x5000-0x50ff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:05:00.0: ROM [mem 0xfffe0000-0xffffffff pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:05:00.0: supports D1 D2
+Dec 27 07:36:23 kiwi kernel: pci 0000:05:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5: PCI bridge to [bus 05]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:06: extended config space not accessible
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0: PCI bridge to [bus 06] (subtractive decode)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0:   bridge window [io  0x0000-0x0cf7 window] (subtractive decode)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0:   bridge window [io  0x0d00-0xffff window] (subtractive decode)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0:   bridge window [mem 0x000a0000-0x000fffff window] (subtractive decode)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0:   bridge window [mem 0x80000000-0xfebfffff window] (subtractive decode)
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKA configured for IRQ 0
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKA disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKB configured for IRQ 0
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKB disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKC configured for IRQ 0
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKC disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKD configured for IRQ 0
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKD disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKE configured for IRQ 0
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKE disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKF configured for IRQ 0
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKF disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKG configured for IRQ 0
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKG disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKH configured for IRQ 0
+Dec 27 07:36:23 kiwi kernel: ACPI: PCI: Interrupt link LNKH disabled
+Dec 27 07:36:23 kiwi kernel: ACPI: EC: interrupt unblocked
+Dec 27 07:36:23 kiwi kernel: ACPI: EC: event unblocked
+Dec 27 07:36:23 kiwi kernel: ACPI: EC: EC_CMD/EC_SC=0x66, EC_DATA=0x62
+Dec 27 07:36:23 kiwi kernel: ACPI: EC: GPE=0x17
+Dec 27 07:36:23 kiwi kernel: ACPI: \_SB_.PCI0.LPCB.EC__: Boot ECDT EC initialization complete
+Dec 27 07:36:23 kiwi kernel: ACPI: \_SB_.PCI0.LPCB.EC__: EC: Used to handle transactions and events
+Dec 27 07:36:23 kiwi kernel: iommu: Default domain type: Translated
+Dec 27 07:36:23 kiwi kernel: iommu: DMA domain TLB invalidation policy: lazy mode
+Dec 27 07:36:23 kiwi kernel: ACPI: bus type USB registered
+Dec 27 07:36:23 kiwi kernel: usbcore: registered new interface driver usbfs
+Dec 27 07:36:23 kiwi kernel: usbcore: registered new interface driver hub
+Dec 27 07:36:23 kiwi kernel: usbcore: registered new device driver usb
+Dec 27 07:36:23 kiwi kernel: efivars: Registered efivars operations
+Dec 27 07:36:23 kiwi kernel: NetLabel: Initializing
+Dec 27 07:36:23 kiwi kernel: NetLabel:  domain hash size = 128
+Dec 27 07:36:23 kiwi kernel: NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+Dec 27 07:36:23 kiwi kernel: NetLabel:  unlabeled traffic allowed by default
+Dec 27 07:36:23 kiwi kernel: PCI: Using ACPI for IRQ routing
+Dec 27 07:36:23 kiwi kernel: PCI: pci_cache_line_size set to 64 bytes
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x0008f000-0x0008ffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x78f11018-0x7bffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x78f23018-0x7bffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7b160000-0x7bffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7e7c8000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7e834000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7e847000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7e8c1000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7ed14000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7ed18000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7ed1c000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7ed20000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7ed27000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7ed2d000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7ed3f000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7ed44000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7effb000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f000000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f054000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f077000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f07c000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f0a6000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f0ab000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f0b0000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f0b7000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f4e5000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7f50c000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7faa6000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7fe9e000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7fec0000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: e820: reserve RAM buffer [mem 0x7fef9000-0x7fffffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: vgaarb: setting as boot VGA device
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: vgaarb: bridge control possible
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: vgaarb: VGA device added: decodes=io+mem,owns=none,locks=none
+Dec 27 07:36:23 kiwi kernel: vgaarb: loaded
+Dec 27 07:36:23 kiwi kernel: hpet: 3 channels of 0 reserved for per-cpu timers
+Dec 27 07:36:23 kiwi kernel: hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+Dec 27 07:36:23 kiwi kernel: hpet0: 3 comparators, 64-bit 14.318180 MHz counter
+Dec 27 07:36:23 kiwi kernel: clocksource: Switched to clocksource hpet
+Dec 27 07:36:23 kiwi kernel: pnp: PnP ACPI init
+Dec 27 07:36:23 kiwi kernel: system 00:00: [mem 0xfed1c000-0xfed1ffff] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:00: [mem 0xfed14000-0xfed17fff] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:00: [mem 0xfed18000-0xfed18fff] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:00: [mem 0xfed19000-0xfed19fff] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:00: [mem 0xf0000000-0xf3ffffff] could not be reserved
+Dec 27 07:36:23 kiwi kernel: system 00:00: [mem 0xfed20000-0xfed3ffff] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:00: [mem 0xfed45000-0xfed8ffff] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:01: [mem 0xfed00000-0xfed003ff] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:02: [io  0x0680-0x069f] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:02: [io  0x0800-0x080f] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:02: [io  0x0810-0x0817] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:02: [io  0x0400-0x047f] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:02: [io  0x0500-0x053f] has been reserved
+Dec 27 07:36:23 kiwi kernel: system 00:02: [io  0x1640-0x164f] has been reserved
+Dec 27 07:36:23 kiwi kernel: pnp: PnP ACPI: found 4 devices
+Dec 27 07:36:23 kiwi kernel: pci 0000:01:00.0: assigning 78 device properties
+Dec 27 07:36:23 kiwi kernel: pci 0000:03:00.0: assigning 2 device properties
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1b.0: assigning 4 device properties
+Dec 27 07:36:23 kiwi kernel: clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+Dec 27 07:36:23 kiwi kernel: NET: Registered PF_INET protocol family
+Dec 27 07:36:23 kiwi kernel: IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: TCP: Hash tables configured (established 16384 bind 16384)
+Dec 27 07:36:23 kiwi kernel: MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: UDP hash table entries: 1024 (order: 3, 32768 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: UDP-Lite hash table entries: 1024 (order: 3, 32768 bytes, linear)
+Dec 27 07:36:23 kiwi kernel: NET: Registered PF_UNIX/PF_LOCAL protocol family
+Dec 27 07:36:23 kiwi kernel: NET: Registered PF_XDP protocol family
+Dec 27 07:36:23 kiwi kernel: pci 0000:05:00.0: ROM [mem 0xfffe0000-0xffffffff pref]: can't claim; no compatible bridge window
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: bridge window [io  0x1000-0x0fff] to [bus 02] add_size 1000
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: bridge window [mem 0x00100000-0x000fffff 64bit pref] to [bus 02] add_size 200000 add_align 100000
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: bridge window [io  0x1000-0x0fff] to [bus 03] add_size 1000
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: bridge window [mem 0x00100000-0x000fffff 64bit pref] to [bus 03] add_size 200000 add_align 100000
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: bridge window [io  0x1000-0x0fff] to [bus 04] add_size 1000
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: bridge window [mem 0x00100000-0x000fffff 64bit pref] to [bus 04] add_size 200000 add_align 100000
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5: bridge window [mem 0x00100000-0x000fffff 64bit pref] to [bus 05] add_size 200000 add_align 100000
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: bridge window [mem 0x90700000-0x908fffff 64bit pref]: assigned
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: bridge window [mem 0x90900000-0x90afffff 64bit pref]: assigned
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: bridge window [mem 0x90b00000-0x90cfffff 64bit pref]: assigned
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5: bridge window [mem 0x90d00000-0x90efffff 64bit pref]: assigned
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: bridge window [io  0x2000-0x2fff]: assigned
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: bridge window [io  0x3000-0x3fff]: assigned
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: bridge window [io  0x4000-0x4fff]: assigned
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0: PCI bridge to [bus 01]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0:   bridge window [io  0x6000-0x6fff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0:   bridge window [mem 0x90500000-0x905fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:01.0:   bridge window [mem 0x80000000-0x8fffffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0: PCI bridge to [bus 02]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0:   bridge window [io  0x2000-0x2fff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0:   bridge window [mem 0x90400000-0x904fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.0:   bridge window [mem 0x90700000-0x908fffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3: PCI bridge to [bus 03]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3:   bridge window [io  0x3000-0x3fff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3:   bridge window [mem 0x90300000-0x903fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.3:   bridge window [mem 0x90900000-0x90afffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4: PCI bridge to [bus 04]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4:   bridge window [io  0x4000-0x4fff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4:   bridge window [mem 0x90200000-0x902fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.4:   bridge window [mem 0x90b00000-0x90cfffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:05:00.0: ROM [mem 0x90120000-0x9013ffff pref]: assigned
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5: PCI bridge to [bus 05]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5:   bridge window [io  0x5000-0x5fff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5:   bridge window [mem 0x90100000-0x901fffff]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1c.5:   bridge window [mem 0x90d00000-0x90efffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0: PCI bridge to [bus 06]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1e.0:   bridge window [mem 0x90000000-0x900fffff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000fffff window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:00: resource 7 [mem 0x80000000-0xfebfffff window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:01: resource 0 [io  0x6000-0x6fff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:01: resource 1 [mem 0x90500000-0x905fffff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:01: resource 2 [mem 0x80000000-0x8fffffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:02: resource 0 [io  0x2000-0x2fff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:02: resource 1 [mem 0x90400000-0x904fffff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:02: resource 2 [mem 0x90700000-0x908fffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:03: resource 0 [io  0x3000-0x3fff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:03: resource 1 [mem 0x90300000-0x903fffff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:03: resource 2 [mem 0x90900000-0x90afffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:04: resource 0 [io  0x4000-0x4fff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:04: resource 1 [mem 0x90200000-0x902fffff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:04: resource 2 [mem 0x90b00000-0x90cfffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:05: resource 0 [io  0x5000-0x5fff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:05: resource 1 [mem 0x90100000-0x901fffff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:05: resource 2 [mem 0x90d00000-0x90efffff 64bit pref]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:06: resource 1 [mem 0x90000000-0x900fffff]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:06: resource 4 [io  0x0000-0x0cf7 window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:06: resource 5 [io  0x0d00-0xffff window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:06: resource 6 [mem 0x000a0000-0x000fffff window]
+Dec 27 07:36:23 kiwi kernel: pci_bus 0000:06: resource 7 [mem 0x80000000-0xfebfffff window]
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1a.7: enabling device (0000 -> 0002)
+Dec 27 07:36:23 kiwi kernel: pci 0000:00:1d.7: enabling device (0000 -> 0002)
+Dec 27 07:36:23 kiwi kernel: PCI: CLS 256 bytes, default 64
+Dec 27 07:36:23 kiwi kernel: Trying to unpack rootfs image as initramfs...
+Dec 27 07:36:23 kiwi kernel: Initialise system trusted keyrings
+Dec 27 07:36:23 kiwi kernel: Key type blacklist registered
+Dec 27 07:36:23 kiwi kernel: workingset: timestamp_bits=40 max_order=19 bucket_order=0
+Dec 27 07:36:23 kiwi kernel: integrity: Platform Keyring initialized
+Dec 27 07:36:23 kiwi kernel: integrity: Machine keyring initialized
+Dec 27 07:36:23 kiwi kernel: Key type asymmetric registered
+Dec 27 07:36:23 kiwi kernel: Asymmetric key parser 'x509' registered
+Dec 27 07:36:23 kiwi kernel: Block layer SCSI generic (bsg) driver version 0.4 loaded (major 249)
+Dec 27 07:36:23 kiwi kernel: io scheduler mq-deadline registered
+Dec 27 07:36:23 kiwi kernel: io scheduler kyber registered
+Dec 27 07:36:23 kiwi kernel: pcieport 0000:00:01.0: pciehp: Slot #1 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise- Interlock- NoCompl+ IbPresDis- LLActRep-
+Dec 27 07:36:23 kiwi kernel: pcieport 0000:00:1c.0: enabling device (0000 -> 0003)
+Dec 27 07:36:23 kiwi kernel: pcieport 0000:00:1c.0: pciehp: Slot #0 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl- IbPresDis- LLActRep+ (with Cmd Compl erratum)
+Dec 27 07:36:23 kiwi kernel: pcieport 0000:00:1c.3: pciehp: Slot #3 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl- IbPresDis- LLActRep+ (with Cmd Compl erratum)
+Dec 27 07:36:23 kiwi kernel: pcieport 0000:00:1c.4: pciehp: Slot #4 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl- IbPresDis- LLActRep+ (with Cmd Compl erratum)
+Dec 27 07:36:23 kiwi kernel: pcieport 0000:00:1c.5: pciehp: Slot #5 AttnBtn- PwrCtrl- MRL- AttnInd- PwrInd- HotPlug+ Surprise+ Interlock- NoCompl- IbPresDis- LLActRep+ (with Cmd Compl erratum)
+Dec 27 07:36:23 kiwi kernel: Monitor-Mwait will be used to enter C-1 state
+Dec 27 07:36:23 kiwi kernel: Monitor-Mwait will be used to enter C-2 state
+Dec 27 07:36:23 kiwi kernel: Monitor-Mwait will be used to enter C-3 state
+Dec 27 07:36:23 kiwi kernel: Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+Dec 27 07:36:23 kiwi kernel: Linux agpgart interface v0.103
+Dec 27 07:36:23 kiwi kernel: ACPI: bus type drm_connector registered
+Dec 27 07:36:23 kiwi kernel: usbcore: registered new interface driver usbserial_generic
+Dec 27 07:36:23 kiwi kernel: usbserial: USB Serial support registered for generic
+Dec 27 07:36:23 kiwi kernel: intel_pstate: CPU model not supported
+Dec 27 07:36:23 kiwi kernel: pstore: Using crash dump compression: deflate
+Dec 27 07:36:23 kiwi kernel: pstore: Registered efi_pstore as persistent store backend
+Dec 27 07:36:23 kiwi kernel: drop_monitor: Initializing network drop monitor service
+Dec 27 07:36:23 kiwi kernel: NET: Registered PF_INET6 protocol family
+Dec 27 07:36:23 kiwi kernel: Freeing initrd memory: 31108K
+Dec 27 07:36:23 kiwi kernel: Segment Routing with IPv6
+Dec 27 07:36:23 kiwi kernel: In-situ OAM (IOAM) with IPv6
+Dec 27 07:36:23 kiwi kernel: microcode: Current revision: 0x0000060c
+Dec 27 07:36:23 kiwi kernel: IPI shorthand broadcast: enabled
+Dec 27 07:36:23 kiwi kernel: registered taskstats version 1
+Dec 27 07:36:23 kiwi kernel: Loading compiled-in X.509 certificates
+Dec 27 07:36:23 kiwi kernel: Demotion targets for Node 0: null
+Dec 27 07:36:23 kiwi kernel: Key type .fscrypt registered
+Dec 27 07:36:23 kiwi kernel: Key type fscrypt-provisioning registered
+Dec 27 07:36:23 kiwi kernel: ima: No TPM chip found, activating TPM-bypass!
+Dec 27 07:36:23 kiwi kernel: ima: Allocated hash algorithm: sha1
+Dec 27 07:36:23 kiwi kernel: ima: No architecture policies found
+Dec 27 07:36:23 kiwi kernel: PM:   Magic number: 6:389:623
+Dec 27 07:36:23 kiwi kernel: RAS: Correctable Errors collector initialized.
+Dec 27 07:36:23 kiwi kernel: Unstable clock detected, switching default tracing clock to "global"
+                             If you want to keep using the local clock, then add:
+                               "trace_clock=local"
+                             on the kernel command line
+Dec 27 07:36:23 kiwi kernel: clk: Disabling unused clocks
+Dec 27 07:36:23 kiwi kernel: PM: genpd: Disabling unused power domains
+Dec 27 07:36:23 kiwi kernel: Freeing unused decrypted memory: 2028K
+Dec 27 07:36:23 kiwi kernel: Freeing unused kernel image (initmem) memory: 6540K
+Dec 27 07:36:23 kiwi kernel: Write protecting the kernel read-only data: 32768k
+Dec 27 07:36:23 kiwi kernel: Freeing unused kernel image (rodata/data gap) memory: 1344K
+Dec 27 07:36:23 kiwi kernel: x86/mm: Checked W+X mappings: passed, no W+X pages found.
+Dec 27 07:36:23 kiwi kernel: x86/mm: Checking user space page tables
+Dec 27 07:36:23 kiwi kernel: x86/mm: Checked W+X mappings: passed, no W+X pages found.
+Dec 27 07:36:23 kiwi kernel: Run /init as init process
+Dec 27 07:36:23 kiwi kernel:   with arguments:
+Dec 27 07:36:23 kiwi kernel:     /init
+Dec 27 07:36:23 kiwi kernel:     nokaslr
+Dec 27 07:36:23 kiwi kernel:   with environment:
+Dec 27 07:36:23 kiwi kernel:     HOME=/
+Dec 27 07:36:23 kiwi kernel:     TERM=linux
+Dec 27 07:36:23 kiwi systemd[1]: Setting '/proc/sys/kernel/printk_devkmsg' to 'on'
+Dec 27 07:36:23 kiwi systemd[1]: Smack is not enabled in the kernel.
+Dec 27 07:36:23 kiwi systemd[1]: Skipping AppArmor initialization: not supported by the kernel, disabled, or libapparmor not installed.
+Dec 27 07:36:23 kiwi systemd[1]: No IMA custom policy file /etc/ima/ima-policy, ignoring: No such file or directory
+Dec 27 07:36:23 kiwi systemd[1]: IPE support is disabled in the kernel, ignoring: No such file or directory
+Dec 27 07:36:23 kiwi systemd[1]: Loaded shared library 'libkmod.so.2' via dlopen().
+Dec 27 07:36:23 kiwi systemd[1]: Loading module: autofs4
+Dec 27 07:36:23 kiwi kernel: autofs4: module verification failed: signature and/or required key missing - tainting kernel
+Dec 27 07:36:23 kiwi systemd[1]: Inserted module 'autofs4'
+Dec 27 07:36:23 kiwi systemd[1]: No virtualization found in DMI vendor table.
+Dec 27 07:36:23 kiwi systemd[1]: Unable to read /sys/firmware/dmi/entries/0-0/raw, using the virtualization information found in DMI vendor table, ignoring: No such file or directory
+Dec 27 07:36:23 kiwi systemd[1]: UML virtualization not found in /proc/cpuinfo.
+Dec 27 07:36:23 kiwi systemd[1]: Virtualization XEN not found, /proc/xen does not exist
+Dec 27 07:36:23 kiwi systemd[1]: No virtualization found in CPUID
+Dec 27 07:36:23 kiwi systemd[1]: This platform does not support /proc/device-tree
+Dec 27 07:36:23 kiwi systemd[1]: This platform does not support /proc/sysinfo
+Dec 27 07:36:23 kiwi systemd[1]: Found VM virtualization none
+Dec 27 07:36:23 kiwi systemd[1]: Loading module: dmi-sysfs
+Dec 27 07:36:23 kiwi systemd[1]: Failed to find module 'dmi-sysfs'
+Dec 27 07:36:23 kiwi systemd[1]: Not enabling 'usrquota' for 'tmpfs' as kernel lacks support for it.
+Dec 27 07:36:23 kiwi systemd[1]: Mounting tmpfs (tmpfs) on /dev/shm (MS_NOSUID|MS_NODEV|MS_STRICTATIME "mode=01777")...
+Dec 27 07:36:23 kiwi systemd[1]: Mounting devpts (devpts) on /dev/pts (MS_NOSUID|MS_NOEXEC "mode=0600,gid=3")...
+Dec 27 07:36:23 kiwi systemd[1]: Mounting tmpfs (tmpfs) on /run (MS_NOSUID|MS_NODEV|MS_STRICTATIME "mode=0755,size=20%,nr_inodes=800k")...
+Dec 27 07:36:23 kiwi systemd[1]: Mounting cgroup2 (cgroup2) on /sys/fs/cgroup (MS_NOSUID|MS_NODEV|MS_NOEXEC "nsdelegate,memory_recursiveprot,memory_hugetlb_accounting")...
+Dec 27 07:36:23 kiwi systemd[1]: Mounting pstore (pstore) on /sys/fs/pstore (MS_NOSUID|MS_NODEV|MS_NOEXEC "")...
+Dec 27 07:36:23 kiwi systemd[1]: Mounting efivarfs (efivarfs) on /sys/firmware/efi/efivars (MS_NOSUID|MS_NODEV|MS_NOEXEC "")...
+Dec 27 07:36:23 kiwi systemd[1]: Mounting bpf (bpf) on /sys/fs/bpf (MS_NOSUID|MS_NODEV|MS_NOEXEC "mode=0700")...
+Dec 27 07:36:23 kiwi systemd[1]: Setting 'PATH=/bin:/sbin' in our own environment.
+Dec 27 07:36:23 kiwi systemd[1]: Setting 'SYSTEMD_SYSROOT_FSTAB=/nix/store/mxw4zzcwvczpvknzx3pivfbkpa4xllrf-initrd-fstab' in our own environment.
+Dec 27 07:36:23 kiwi systemd[1]: Bind-mounting /usr on /usr (MS_BIND|MS_REC "")...
+Dec 27 07:36:23 kiwi systemd[1]: Changing mount flags /usr (MS_RDONLY|MS_REMOUNT|MS_BIND "")...
+Dec 27 07:36:23 kiwi systemd[1]: Successfully made /usr/ read-only.
+Dec 27 07:36:23 kiwi systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+Dec 27 07:36:23 kiwi systemd[1]: CPUID func 1 0
+Dec 27 07:36:23 kiwi systemd[1]: CPUID result 10676 20800 8e3bd bfebfbff
+Dec 27 07:36:23 kiwi systemd[1]: CPUID is hypervisor: no
+Dec 27 07:36:23 kiwi systemd[1]: Detected architecture x86-64.
+Dec 27 07:36:23 kiwi systemd[1]: Running in initrd.
+Dec 27 07:36:23 kiwi systemd[1]: Kernel version 6.12.121, our baseline is 5.14
+Dec 27 07:36:23 kiwi systemd[1]: No credentials passed via /.extra/credentials/.
+Dec 27 07:36:23 kiwi systemd[1]: No credentials passed via /.extra/global_credentials/.
+Dec 27 07:36:23 kiwi systemd[1]: No credentials passed via /.extra/system_credentials/.
+Dec 27 07:36:23 kiwi systemd[1]: No credentials passed via fw_cfg.
+Dec 27 07:36:23 kiwi systemd[1]: Acquired 0 regular credentials, 0 untrusted credentials.
+Dec 27 07:36:23 kiwi systemd[1]: Successfully opened new '/etc/machine-id' file.
+Dec 27 07:36:23 kiwi systemd[1]: Unable to read current machine ID, acquiring new one: No medium found
+Dec 27 07:36:23 kiwi systemd[1]: Initializing machine ID from random generator.
+Dec 27 07:36:23 kiwi systemd[1]: Hostname set to <kiwi>.
+Dec 27 07:36:23 kiwi systemd[1]: Successfully added address 127.0.0.1 to loopback interface
+Dec 27 07:36:23 kiwi systemd[1]: Successfully added address ::1 to loopback interface
+Dec 27 07:36:23 kiwi systemd[1]: Successfully brought loopback interface up
+Dec 27 07:36:23 kiwi systemd[1]: Setting '/proc/sys/net/unix/max_dgram_qlen' to '512'
+Dec 27 07:36:23 kiwi systemd[1]: Setting '/proc/sys/fs/file-max' to '9223372036854775807'
+Dec 27 07:36:23 kiwi systemd[1]: Setting '/proc/sys/fs/nr_open' to '2147483584'
+Dec 27 07:36:23 kiwi systemd[1]: Successfully bumped fs.nr_open to 2147483584
+Dec 27 07:36:23 kiwi systemd[1]: OSC sequence for boot successfully written: \033]3008;start=499df5e80a22483e8b44353fb1a30939;user=root;hostname=kiwi;machineid=a97d14afe3d64621948b8b6e2c482f3d;bootid=007548db801c4d80979c179e3fe5f838;pid=1;pidfdid=301;comm=systemd;type=boot\033\\
+Dec 27 07:36:23 kiwi systemd[1]: Reading EFI variable /sys/firmware/efi/efivars/LoaderTimeInitUSec-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f.
+Dec 27 07:36:23 kiwi systemd[1]: Reading EFI variable /sys/firmware/efi/efivars/LoaderTimeExecUSec-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f.
+Dec 27 07:36:23 kiwi systemd[1]: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi systemd[1]: libbpf: prog 'sd_bind4': failed to attach to cgroup: -EBADF
+Dec 27 07:36:23 kiwi systemd[1]: libbpf: prog 'sd_restrictif_i': failed to attach to cgroup: -EBADF
+Dec 27 07:36:23 kiwi systemd[1]: libbpf: prog 'sd_bind_interface': failed to attach to cgroup: -EBADF
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'cpu' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'cpuacct' supported: no
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'cpuset' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'io' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'blkio' supported: no
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'memory' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'devices' supported: no
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'pids' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'bpf-firewall' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'bpf-devices' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'bpf-foreign' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'bpf-socket-bind' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'bpf-restrict-network-interfaces' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Controller 'bpf-bind-network-interface' supported: yes
+Dec 27 07:36:23 kiwi systemd[1]: Set up TFD_TIMER_CANCEL_ON_SET timerfd.
+Dec 27 07:36:23 kiwi systemd[1]: Failed to stat /etc/localtime, ignoring: No such file or directory
+Dec 27 07:36:23 kiwi systemd[1]: /etc/localtime doesn't exist yet, watching /etc instead.
+Dec 27 07:36:23 kiwi systemd[1]: bpf-restrict-fs: LSM BPF program attached
+Dec 27 07:36:23 kiwi systemd[1]: Using systemd-executor binary /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/systemd-executor.
+Dec 27 07:36:23 kiwi systemd[1]: Enabling (yes) showing of status (command line).
+Dec 27 07:36:23 kiwi systemd[1]: Successfully forked off '(sd-gens)' as PID 71.
+Dec 27 07:36:23 kiwi (sd-g[71]: Successfully forked off '(generators)' as PID 72.
+Dec 27 07:36:23 kiwi (gene[72]: About to execute /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-debug-generator
+Dec 27 07:36:23 kiwi (gene[72]: Successfully forked off '(exec-inner)' as PID 73.
+Dec 27 07:36:23 kiwi (gene[72]: About to execute /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-factory-reset-generator
+Dec 27 07:36:23 kiwi (gene[72]: Successfully forked off '(exec-inner)' as PID 74.
+Dec 27 07:36:23 kiwi (gene[72]: About to execute /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-fstab-generator
+Dec 27 07:36:23 kiwi (gene[72]: Successfully forked off '(exec-inner)' as PID 75.
+Dec 27 07:36:23 kiwi (gene[72]: About to execute /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-gpt-auto-generator
+Dec 27 07:36:23 kiwi (gene[72]: Successfully forked off '(exec-inner)' as PID 76.
+Dec 27 07:36:23 kiwi (gene[72]: About to execute /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-hibernate-resume-generator
+Dec 27 07:36:23 kiwi (gene[72]: Successfully forked off '(exec-inner)' as PID 77.
+Dec 27 07:36:23 kiwi (gene[72]: About to execute /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-run-generator
+Dec 27 07:36:23 kiwi (gene[72]: Successfully forked off '(exec-inner)' as PID 78.
+Dec 27 07:36:23 kiwi (gene[72]: About to execute /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-tpm2-generator
+Dec 27 07:36:23 kiwi (gene[72]: Successfully forked off '(exec-inner)' as PID 79.
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Disabling partition auto-detection, root= is neither unset, nor set to 'gpt-auto', 'gpt-auto-force', 'dissect' or 'dissect-force'.
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Using initrd's fstab for root= configuration.
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Parsing /etc/fstab...
+Dec 27 07:36:23 kiwi systemd-factory-reset-generator[74]: Reading EFI variable /sys/firmware/efi/efivars/FactoryResetRequest-8cf2644b-4b0b-428f-9387-6d876050dc67.
+Dec 27 07:36:23 kiwi systemd-factory-reset-generator[74]: open("/sys/firmware/efi/efivars/FactoryResetRequest-8cf2644b-4b0b-428f-9387-6d876050dc67") failed: No such file or directory
+Dec 27 07:36:23 kiwi systemd-factory-reset-generator[74]: EFI variable FactoryResetRequest is not set, skipping.
+Dec 27 07:36:23 kiwi systemd-factory-reset-generator[74]: Not in factory reset mode, skipping.
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Parsing /nix/store/mxw4zzcwvczpvknzx3pivfbkpa4xllrf-initrd-fstab...
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Failed to chase '/', using as-is: No such file or directory
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Canonicalized where=/ to /sysroot
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Found entry what=tank/root where=/sysroot type=zfs makefs=no growfs=no pcrfs=no validatefs=no noauto=no nofail=no
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Failed to chase '/nix', using as-is: No such file or directory
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Canonicalized where=/nix to /sysroot/nix
+Dec 27 07:36:23 kiwi systemd-fstab-generator[75]: Found entry what=tank/nix where=/sysroot/nix type=zfs makefs=no growfs=no pcrfs=no validatefs=no noauto=no nofail=no
+Dec 27 07:36:23 kiwi systemd-tpm2-generator[79]: Reading EFI variable /sys/firmware/efi/efivars/LoaderTpm2ActivePcrBanks-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f.
+Dec 27 07:36:23 kiwi systemd-gpt-auto-generator[76]: Disabling partition auto-detection, root= is neither unset, nor set to 'gpt-auto', 'gpt-auto-force', 'dissect' or 'dissect-force'.
+Dec 27 07:36:23 kiwi systemd-gpt-auto-generator[76]: Adding /sysefi/: /dev/disk/by-designator/esp fstype=vfat
+Dec 27 07:36:23 kiwi systemd-hibernate-resume-generator[77]: Reading EFI variable /sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67.
+Dec 27 07:36:23 kiwi systemd-hibernate-resume-generator[77]: open("/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67") failed: No such file or directory
+Dec 27 07:36:23 kiwi systemd-hibernate-resume-generator[77]: EFI variable HibernateLocation is not set, skipping.
+Dec 27 07:36:23 kiwi systemd-hibernate-resume-generator[77]: No resume device found, exiting.
+Dec 27 07:36:23 kiwi (gene[72]: '/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-run-generator' succeeded.
+Dec 27 07:36:23 kiwi systemd-gpt-auto-generator[76]: Checking was requested for /dev/disk/by-designator/esp, but fsck.vfat does not exist.
+Dec 27 07:36:23 kiwi (gene[72]: '/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-gpt-auto-generator' succeeded.
+Dec 27 07:36:23 kiwi (gene[72]: '/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-factory-reset-generator' succeeded.
+Dec 27 07:36:23 kiwi (gene[72]: '/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-hibernate-resume-generator' succeeded.
+Dec 27 07:36:23 kiwi (gene[72]: '/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-debug-generator' succeeded.
+Dec 27 07:36:23 kiwi systemd-tpm2-generator[79]: Loaded shared library 'libtss2-esys.so.0' via dlopen().
+Dec 27 07:36:23 kiwi systemd-tpm2-generator[79]: Loaded shared library 'libtss2-rc.so.0' via dlopen().
+Dec 27 07:36:23 kiwi systemd-tpm2-generator[79]: Loaded shared library 'libtss2-mu.so.0' via dlopen().
+Dec 27 07:36:23 kiwi systemd-tpm2-generator[79]: Not generating tpm2.target synchronization point, as firmware reports no TPM2 present.
+Dec 27 07:36:23 kiwi (gene[72]: '/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-tpm2-generator' succeeded.
+Dec 27 07:36:23 kiwi (gene[72]: '/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system-generators/systemd-fstab-generator' succeeded.
+Dec 27 07:36:23 kiwi (sd-g[71]: '(generators)' succeeded.
+Dec 27 07:36:23 kiwi systemd[1]: '(sd-gens)' succeeded.
+Dec 27 07:36:23 kiwi systemd[1]: Looking for unit files in (higher priority first):
+Dec 27 07:36:23 kiwi systemd[1]:         /etc/systemd/system.control
+Dec 27 07:36:23 kiwi systemd[1]:         /run/systemd/system.control
+Dec 27 07:36:23 kiwi systemd[1]:         /run/systemd/transient
+Dec 27 07:36:23 kiwi systemd[1]:         /run/systemd/generator.early
+Dec 27 07:36:23 kiwi systemd[1]:         /etc/systemd/system
+Dec 27 07:36:23 kiwi systemd[1]:         /etc/systemd/system.attached
+Dec 27 07:36:23 kiwi systemd[1]:         /run/systemd/system
+Dec 27 07:36:23 kiwi systemd[1]:         /run/systemd/system.attached
+Dec 27 07:36:23 kiwi systemd[1]:         /run/systemd/generator
+Dec 27 07:36:23 kiwi systemd[1]:         /usr/local/lib/systemd/system
+Dec 27 07:36:23 kiwi systemd[1]:         /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/system
+Dec 27 07:36:23 kiwi systemd[1]:         /usr/lib/systemd/system
+Dec 27 07:36:23 kiwi systemd[1]:         /run/systemd/generator.late
+Dec 27 07:36:23 kiwi systemd[1]: Failed to determine whether '/run/systemd/transient' is the root file system: No such file or directory
+Dec 27 07:36:23 kiwi systemd[1]: Modification times have changed, need to update cache.
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs.target → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-zed.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-zed.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-volumes.target → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-volumes.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-volume-wait.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-volume-wait.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-trim@.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-trim@.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-trim-weekly@.timer → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-trim-weekly@.timer
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-trim-monthly@.timer → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-trim-monthly@.timer
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-share.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-share.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-scrub@.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-scrub@.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-scrub-weekly@.timer → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-scrub-weekly@.timer
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-scrub-monthly@.timer → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-scrub-monthly@.timer
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-mount@.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-mount@.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-mount.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-mount.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-load-key.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-load-key.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-import.target → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-import.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-import.service → /nix/store/c1m3385i8g13i41j404wzms1fr38w27z-zfs-user-2.4.5/etc/systemd/system/zfs-import.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/zfs-import-tank.service → /nix/store/qnqksnc9m9070k6yjzav500f5ap0mvqy-unit-zfs-import-tank.service/zfs-import-tank.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/umount.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/umount.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/tpm2.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/tpm2.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/timers.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/timers.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-vconsole-setup.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-vconsole-setup.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-udevd.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-udevd.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-udevd-varlink.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-udevd-varlink.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-udevd-kernel.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-udevd-kernel.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-udev-trigger.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-udev-trigger.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-tpm2-setup-early.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-tpm2-setup-early.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-tmpfiles-setup.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-tmpfiles-setup.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-tmpfiles-setup-sysroot.service → /nix/store/6626hyf3lgzc5fhnlcgsf0kpbjnakpmi-unit-systemd-tmpfiles-setup-sysroot.service/systemd-tmpfiles-setup-sysroot.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-tmpfiles-setup-dev.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-tmpfiles-setup-dev.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-tmpfiles-setup-dev-early.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-tmpfiles-setup-dev-early.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-sysctl.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-sysctl.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-resolved.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-resolved.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-resolved-varlink.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-resolved-varlink.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-resolved-monitor.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-resolved-monitor.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-reboot.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-reboot.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-poweroff.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-poweroff.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-pcrextend@.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-pcrextend@.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-pcrextend.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-pcrextend.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-networkd.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-networkd.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-networkd.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-networkd.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-networkd-wait-online@.service → /nix/store/b58giibj7h7iw63rj7anj4y5pgnf7v15-unit-systemd-networkd-wait-online-.service/systemd-networkd-wait-online@.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-networkd-wait-online.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-networkd-wait-online.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-networkd-varlink.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-networkd-varlink.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-networkd-varlink-metrics.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-networkd-varlink-metrics.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-networkd-resolve-hook.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-networkd-resolve-hook.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-network-generator.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-network-generator.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-modules-load.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-modules-load.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-loop@.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-loop@.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-kexec.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-kexec.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-journald.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-journald.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-journald.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-journald.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-journald-dev-log.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-journald-dev-log.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-journald-audit.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-journald-audit.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-hibernate-resume.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-hibernate-resume.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-halt.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-halt.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-fsck@.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-fsck@.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-factory-reset-complete.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-factory-reset-complete.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-bsod.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-bsod.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-ask-password-console.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-ask-password-console.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/systemd-ask-password-console.path → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/systemd-ask-password-console.path
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/sysroot-run.mount → /nix/store/sbi51kz7fali5q4rxmwngvy39f3795m6-unit-sysroot-run.mount/sysroot-run.mount
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/syslog.socket → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/syslog.socket
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/sysinit.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/sysinit.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/sys-kernel-config.mount → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/sys-kernel-config.mount
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/swap.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/swap.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/sshd.service → /nix/store/hx5ab8fmxdyb02azmmc1l0wrvvjg3zkb-unit-sshd.service/sshd.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/sockets.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/sockets.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/slices.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/slices.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/sigpwr.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/sigpwr.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/shutdown.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/shutdown.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/rpcbind.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/rpcbind.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/rescue.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/rescue.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/rescue.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/rescue.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/remote-fs.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/remote-fs.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/remote-fs-pre.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/remote-fs-pre.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/reboot.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/reboot.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/poweroff.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/poweroff.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/paths.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/paths.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/panic-on-fail.service → /nix/store/xdxjwqdzz0gqn5bjysyj735n3m5y75im-unit-panic-on-fail.service/panic-on-fail.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/nss-user-lookup.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/nss-user-lookup.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/nss-lookup.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/nss-lookup.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/network.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/network.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/network-pre.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/network-pre.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/network-online.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/network-online.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/multi-user.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/multi-user.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/modprobe@.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/modprobe@.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/local-fs.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/local-fs.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/local-fs-pre.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/local-fs-pre.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/kmod-static-nodes.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/kmod-static-nodes.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/kexec.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/kexec.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-udevadm-cleanup-db.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd-udevadm-cleanup-db.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-switch-root.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd-switch-root.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-switch-root.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd-switch-root.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-root-fs.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd-root-fs.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-root-device.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd-root-device.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-parse-etc.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd-parse-etc.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-nixos-activation.service → /nix/store/l2mpx9sjwdkhf2ajqbzkp6yc8gyh5ylp-unit-initrd-nixos-activation.service/initrd-nixos-activation.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-fs.target → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd-fs.target
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-find-nixos-closure.service → /nix/store/09k1yg594fhdbx0lhy7hklxb584lv3qm-unit-initrd-find-nixos-closure.service/initrd-find-nixos-closure.service
+Dec 27 07:36:23 kiwi systemd[1]: Linked unit file: /etc/systemd/system/initrd-cleanup.service → /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/example/systemd/system/initrd-cleanup.service
+Dec 27 07:36:23 kiwi systemd[1]: Too many messages being logged to kmsg, ignoring
+Dec 27 07:36:23 kiwi (sh)[81]: debug-shell.service: Found container virtualization none.
+Dec 27 07:36:23 kiwi (kmod)[82]: kmod-static-nodes.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (sh)[81]: debug-shell.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (sh)[81]: debug-shell.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (sh)[81]: debug-shell.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (modprobe)[83]: modprobe@configfs.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (sh)[81]: debug-shell.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (sh)[81]: debug-shell.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (sh)[81]: debug-shell.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (sh)[81]: debug-shell.service: debug-shell.service: Executing: /bin/sh
+Dec 27 07:36:23 kiwi (modprobe)[83]: modprobe@configfs.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (modprobe)[83]: modprobe@configfs.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (modprobe)[83]: modprobe@configfs.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (modprobe)[83]: modprobe@configfs.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (modprobe)[83]: modprobe@configfs.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (modprobe)[83]: modprobe@configfs.service: modprobe@configfs.service: Executing: modprobe -abq configfs
+Dec 27 07:36:23 kiwi (kmod)[82]: kmod-static-nodes.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (kmod)[82]: kmod-static-nodes.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (kmod)[82]: kmod-static-nodes.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (kmod)[82]: kmod-static-nodes.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (kmod)[82]: kmod-static-nodes.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (kmod)[82]: kmod-static-nodes.service: kmod-static-nodes.service: Executing: /nix/store/0gl7jm2bk229b2vg6fgh537lws0sryxj-kmod-31/bin/kmod static-nodes --format=tmpfiles --output=/run/tmpfiles.d/static-nodes.conf
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Successfully forked off '(sd-mkuserns)' as PID 89.
+Dec 27 07:36:23 kiwi (d-modules-load)[85]: systemd-modules-load.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Credential search path is: /etc/credstore:/run/credstore:/usr/local/lib/credstore:/usr/lib/credstore:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Credential search path is: /etc/credstore.encrypted:/run/credstore.encrypted:/usr/local/lib/credstore.encrypted:/usr/lib/credstore.encrypted:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore.encrypted
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Credential search path is: /etc/credstore:/run/credstore:/usr/local/lib/credstore:/usr/lib/credstore:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Credential search path is: /etc/credstore.encrypted:/run/credstore.encrypted:/usr/local/lib/credstore.encrypted:/usr/lib/credstore.encrypted:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore.encrypted
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Credential search path is: /etc/credstore:/run/credstore:/usr/local/lib/credstore:/usr/lib/credstore:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Credential search path is: /etc/credstore.encrypted:/run/credstore.encrypted:/usr/local/lib/credstore.encrypted:/usr/lib/credstore.encrypted:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore.encrypted
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Loaded shared library 'libacl.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Successfully reconfigured credentials fs to be read only.
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: ID-mapping is supported for exec directory /run/systemd/journal
+Dec 27 07:36:23 kiwi (d-modules-load)[85]: systemd-modules-load.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Credential search path is: /etc/credstore:/run/credstore:/usr/local/lib/credstore:/usr/lib/credstore:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Credential search path is: /etc/credstore.encrypted:/run/credstore.encrypted:/usr/local/lib/credstore.encrypted:/usr/lib/credstore.encrypted:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore.encrypted
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Loaded shared library 'libacl.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Successfully reconfigured credentials fs to be read only.
+Dec 27 07:36:23 kiwi (d-modules-load)[85]: systemd-modules-load.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (d-modules-load)[85]: systemd-modules-load.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (d-modules-load)[85]: systemd-modules-load.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (d-modules-load)[85]: systemd-modules-load.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (d-modules-load)[85]: systemd-modules-load.service: systemd-modules-load.service: Executing: /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/systemd-modules-load
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (work-generator)[86]: systemd-network-generator.service: systemd-network-generator.service: Executing: /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/systemd-network-generator
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (udevadm)[87]: systemd-udev-trigger.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi kernel: NET: Registered PF_PACKET protocol family
+Dec 27 07:36:23 kiwi (udevadm)[87]: systemd-udev-trigger.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (udevadm)[87]: systemd-udev-trigger.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (udevadm)[87]: systemd-udev-trigger.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (udevadm)[87]: systemd-udev-trigger.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (udevadm)[87]: systemd-udev-trigger.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Enabled MemoryDenyWriteExecute= with PR_SET_MDWE
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: Restricting namespace to: .
+Dec 27 07:36:23 kiwi (udevadm)[87]: systemd-udev-trigger.service: systemd-udev-trigger.service: Executing: udevadm trigger --type=all --action=add --prioritized-subsystem=module,block,tpmrm,net,tty,input
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: SystemCallFilter= allow-list in effect; adding 'write' syscall required for exec handoff.
+Dec 27 07:36:23 kiwi kernel: netpoll: netconsole: local port 6666
+Dec 27 07:36:23 kiwi kernel: netpoll: netconsole: local IPv4 address 192.168.1.160
+Dec 27 07:36:23 kiwi kernel: netpoll: netconsole: interface name 'eth0'
+Dec 27 07:36:23 kiwi kernel: netpoll: netconsole: local ethernet address 'ff:ff:ff:ff:ff:ff'
+Dec 27 07:36:23 kiwi kernel: netpoll: netconsole: remote port 6666
+Dec 27 07:36:23 kiwi kernel: netpoll: netconsole: remote IPv4 address 192.168.1.129
+Dec 27 07:36:23 kiwi kernel: netpoll: netconsole: remote ethernet address ff:ff:ff:ff:ff:ff
+Dec 27 07:36:23 kiwi kernel: netpoll: netconsole: eth0 doesn't exist, aborting
+Dec 27 07:36:23 kiwi kernel: netconsole: Not enabling netconsole for cmdline0. Netpoll setup failed
+Dec 27 07:36:23 kiwi kernel: printk: legacy console [netcon0] enabled
+Dec 27 07:36:23 kiwi kernel: netconsole: network logging started
+Dec 27 07:36:23 kiwi (mount)[92]: sys-kernel-config.mount: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-journald)[84]: systemd-journald.service: systemd-journald.service: Executing: /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/systemd-journald
+Dec 27 07:36:23 kiwi (mount)[92]: sys-kernel-config.mount: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (mount)[92]: sys-kernel-config.mount: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (mount)[92]: sys-kernel-config.mount: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (mount)[92]: sys-kernel-config.mount: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (mount)[92]: sys-kernel-config.mount: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (mount)[92]: sys-kernel-config.mount: sys-kernel-config.mount: Executing: /nix/store/6bgf7pl5z0mgiihb1mky17d20nil3n8d-util-linux-minimal-2.42.4-mount/bin/mount configfs /sys/kernel/config -t configfs -o nosuid,nodev,noexec
+Dec 27 07:36:23 kiwi systemd-journald[84]: Failed to read credential 'journal.forward_to_socket', ignoring: No such file or directory
+Dec 27 07:36:23 kiwi systemd-journald[84]: Failed to read credential journal.storage, ignoring: No such file or directory
+Dec 27 07:36:23 kiwi systemd-journald[84]: Failed to turn off SO_PASSRIGHTS, ignoring: Protocol not available
+Dec 27 07:36:23 kiwi systemd-journald[84]: Failed to turn off SO_PASSRIGHTS, ignoring: Protocol not available
+Dec 27 07:36:23 kiwi systemd-journald[84]: Collecting audit messages is disabled.
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Credential search path is: /etc/credstore:/run/credstore:/usr/local/lib/credstore:/usr/lib/credstore:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Credential search path is: /etc/credstore.encrypted:/run/credstore.encrypted:/usr/local/lib/credstore.encrypted:/usr/lib/credstore.encrypted:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore.encrypted
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Loaded shared library 'libacl.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Successfully reconfigured credentials fs to be read only.
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi systemd-journald[84]: Fixed min_use=7.5M max_use=37.5M max_size=4.6M min_size=512K keep_free=18.7M n_max_files=100
+Dec 27 07:36:23 kiwi systemd-journald[84]: Reserving 1023 entries in field hash table.
+Dec 27 07:36:23 kiwi kernel: sky2: driver version 1.30
+Dec 27 07:36:23 kiwi kernel: sky2 0000:05:00.0: Yukon-2 EC Ultra chip revision 3
+Dec 27 07:36:23 kiwi systemd-journald[84]: Reserving 8540 entries in data hash table.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Journal effective settings seal=no keyed_hash=yes compress=zstd compress_threshold_bytes=512B
+Dec 27 07:36:23 kiwi systemd-journald[84]: Vacuuming...
+Dec 27 07:36:23 kiwi systemd-journald[84]: Vacuuming done, freed 0B of archived journals from /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Flushing /dev/kmsg...
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[93]: systemd-tmpfiles-setup-dev-early.service: systemd-tmpfiles-setup-dev-early.service: Executing: systemd-tmpfiles --prefix=/dev --create --boot --graceful
+Dec 27 07:36:23 kiwi kernel: sky2 0000:05:00.0 eth0: addr 00:22:41:2d:98:66
+Dec 27 07:36:23 kiwi kernel: device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+Dec 27 07:36:23 kiwi kernel: device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@lists.linux.dev
+Dec 27 07:36:23 kiwi kernel: spl: loading out-of-tree module taints kernel.
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Credential search path is: /etc/credstore:/run/credstore:/usr/local/lib/credstore:/usr/lib/credstore:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Credential search path is: /etc/credstore.encrypted:/run/credstore.encrypted:/usr/local/lib/credstore.encrypted:/usr/lib/credstore.encrypted:/nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/credstore.encrypted
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Loaded shared library 'libacl.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Successfully reconfigured credentials fs to be read only.
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (stemd-tmpfiles)[94]: systemd-tmpfiles-setup-dev.service: systemd-tmpfiles-setup-dev.service: Executing: systemd-tmpfiles --prefix=/dev --create --boot
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Loaded shared library 'libbpf.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Loaded shared library 'libcryptsetup.so.12' via dlopen().
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Loaded shared library 'libseccomp.so.2' via dlopen().
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Shared library 'libcrypto.so.4' is not available: libcrypto.so.4: cannot open shared object file: No such file or directory
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Loaded shared library 'libcrypto.so.3' via dlopen().
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Changing mount propagation / (MS_REC|MS_SLAVE "")
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Bind-mounting / on /run/systemd/mount-rootfs (MS_BIND|MS_REC "")...
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Applying namespace mount on /run/systemd/mount-rootfs/proc/sys/kernel/domainname
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Bind-mounting /run/systemd/mount-rootfs/proc/sys/kernel/domainname on /run/systemd/mount-rootfs/proc/sys/kernel/domainname (MS_BIND|MS_REC "")...
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Successfully mounted /run/systemd/mount-rootfs/proc/sys/kernel/domainname to /run/systemd/mount-rootfs/proc/sys/kernel/domainname
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Applying namespace mount on /run/systemd/mount-rootfs/proc/sys/kernel/hostname
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Bind-mounting /run/systemd/mount-rootfs/proc/sys/kernel/hostname on /run/systemd/mount-rootfs/proc/sys/kernel/hostname (MS_BIND|MS_REC "")...
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Successfully mounted /run/systemd/mount-rootfs/proc/sys/kernel/hostname to /run/systemd/mount-rootfs/proc/sys/kernel/hostname
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Applying namespace mount on /run/systemd/mount-rootfs/run/credentials
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Bind-mounting /run/systemd/inaccessible/dir on /run/systemd/mount-rootfs/run/credentials (MS_BIND|MS_REC "")...
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Successfully mounted /run/systemd/inaccessible/dir to /run/systemd/mount-rootfs/run/credentials
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Failed to pivot root to new rootfs '/run/systemd/mount-rootfs': Invalid argument
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Failed to pivot into new rootfs '/run/systemd/mount-rootfs', will try to use MS_MOVE instead: Invalid argument
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Successfully switched root to '/run/systemd/mount-rootfs'.
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Set up mount namespace
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Set up UTS namespace
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: Enabled MemoryDenyWriteExecute= with PR_SET_MDWE
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: SystemCallFilter= allow-list in effect; adding 'write' syscall required for exec handoff.
+Dec 27 07:36:23 kiwi (systemd-udevd)[99]: systemd-udevd.service: systemd-udevd.service: Executing: /nix/store/n33w496givjhnhbz9k4175n2cj6sqwaq-systemd-262.2/lib/systemd/systemd-udevd
+Dec 27 07:36:23 kiwi systemd-journald[84]: systemd-journald running as PID 84 for the system.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Sent READY=1 notification.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Sent WATCHDOG=1 notification.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:23 kiwi kernel: sky2 0000:05:00.0 ens5: renamed from eth0
+Dec 27 07:36:23 kiwi systemd-journald[84]: Data hash table of /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal has a fill level at 75.0 (6407 of 8540 items, 4919296 file size, 767 bytes per hash table item), suggesting rotation.
+Dec 27 07:36:23 kiwi systemd-journald[84]: /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal: Journal header limits reached or header out-of-date, rotating.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Rotating journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Reserving 1023 entries in field hash table.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Reserving 8540 entries in data hash table.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-0000000000000001-000663989d2ef9cc.journal is asynchronously transitioning to archived.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Starting new asynchronous offlining operation for journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-0000000000000001-000663989d2ef9cc.journal.
+Dec 27 07:36:23 kiwi systemd-journald[84]: Vacuuming...
+Dec 27 07:36:23 kiwi systemd-journald[84]: Vacuuming done, freed 0B of archived journals from /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d.
+Dec 27 07:36:24 kiwi kernel: zfs: module license 'CDDL' taints kernel.
+Dec 27 07:36:24 kiwi kernel: Disabling lock debugging due to kernel taint
+Dec 27 07:36:24 kiwi kernel: zfs: module license taints kernel.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Data hash table of /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal has a fill level at 75.0 (6407 of 8540 items, 4919296 file size, 767 bytes per hash table item), suggesting rotation.
+Dec 27 07:36:24 kiwi systemd-journald[84]: /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal: Journal header limits reached or header out-of-date, rotating.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Rotating journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-0000000000000001-000663989d2ef9cc.journal is synchronously transitioning to archived.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-0000000000000001-000663989d2ef9cc.journal is already archived, waiting for offlining thread.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Joining journal offlining thread for /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-0000000000000001-000663989d2ef9cc.journal.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Journal offlining thread for /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-0000000000000001-000663989d2ef9cc.journal joined.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Reserving 1023 entries in field hash table.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Reserving 8540 entries in data hash table.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-00000000000009cf-000663989d344266.journal is asynchronously transitioning to archived.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Starting new asynchronous offlining operation for journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-00000000000009cf-000663989d344266.journal.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Vacuuming...
+Dec 27 07:36:24 kiwi systemd-journald[84]: Vacuuming done, freed 0B of archived journals from /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Data hash table of /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal has a fill level at 75.0 (6406 of 8540 items, 4919296 file size, 767 bytes per hash table item), suggesting rotation.
+Dec 27 07:36:24 kiwi systemd-journald[84]: /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal: Journal header limits reached or header out-of-date, rotating.
+Dec 27 07:36:24 kiwi systemd-journald[84]: Rotating journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal.
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1a.7: EHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1a.7: new USB bus registered, assigned bus number 1
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1a.7: debug port 1
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1a.7: irq 21, io mem 0x90604c00
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1a.7: USB 2.0 started, EHCI 1.00
+Dec 27 07:36:25 kiwi kernel: usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.12
+Dec 27 07:36:25 kiwi kernel: usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 27 07:36:25 kiwi kernel: usb usb1: Product: EHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: usb usb1: Manufacturer: Linux 6.12.121 ehci_hcd
+Dec 27 07:36:25 kiwi kernel: usb usb1: SerialNumber: 0000:00:1a.7
+Dec 27 07:36:25 kiwi kernel: hub 1-0:1.0: USB hub found
+Dec 27 07:36:25 kiwi kernel: hub 1-0:1.0: 4 ports detected
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1d.7: EHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1d.7: new USB bus registered, assigned bus number 2
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1d.7: debug port 1
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1d.7: irq 20, io mem 0x90604800
+Dec 27 07:36:25 kiwi kernel: ehci-pci 0000:00:1d.7: USB 2.0 started, EHCI 1.00
+Dec 27 07:36:25 kiwi kernel: usb usb2: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.12
+Dec 27 07:36:25 kiwi kernel: usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 27 07:36:25 kiwi kernel: usb usb2: Product: EHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: usb usb2: Manufacturer: Linux 6.12.121 ehci_hcd
+Dec 27 07:36:25 kiwi kernel: usb usb2: SerialNumber: 0000:00:1d.7
+Dec 27 07:36:25 kiwi kernel: hub 2-0:1.0: USB hub found
+Dec 27 07:36:25 kiwi kernel: hub 2-0:1.0: 6 ports detected
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1a.0: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1a.0: new USB bus registered, assigned bus number 3
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1a.0: detected 2 ports
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1a.0: irq 20, io port 0x000070c0
+Dec 27 07:36:25 kiwi kernel: usb usb3: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.12
+Dec 27 07:36:25 kiwi kernel: usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 27 07:36:25 kiwi kernel: usb usb3: Product: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: usb usb3: Manufacturer: Linux 6.12.121 uhci_hcd
+Dec 27 07:36:25 kiwi kernel: usb usb3: SerialNumber: 0000:00:1a.0
+Dec 27 07:36:25 kiwi kernel: hub 3-0:1.0: USB hub found
+Dec 27 07:36:25 kiwi kernel: hub 3-0:1.0: 2 ports detected
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1a.1: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1a.1: new USB bus registered, assigned bus number 4
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1a.1: detected 2 ports
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1a.1: irq 16, io port 0x000070a0
+Dec 27 07:36:25 kiwi kernel: SCSI subsystem initialized
+Dec 27 07:36:25 kiwi kernel: usb usb4: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.12
+Dec 27 07:36:25 kiwi kernel: usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 27 07:36:25 kiwi kernel: usb usb4: Product: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: usb usb4: Manufacturer: Linux 6.12.121 uhci_hcd
+Dec 27 07:36:25 kiwi kernel: usb usb4: SerialNumber: 0000:00:1a.1
+Dec 27 07:36:25 kiwi kernel: hub 4-0:1.0: USB hub found
+Dec 27 07:36:25 kiwi kernel: hub 4-0:1.0: 2 ports detected
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.0: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.0: new USB bus registered, assigned bus number 5
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.0: detected 2 ports
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.0: irq 16, io port 0x00007080
+Dec 27 07:36:25 kiwi kernel: usb usb5: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.12
+Dec 27 07:36:25 kiwi kernel: usb usb5: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 27 07:36:25 kiwi kernel: usb usb5: Product: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: usb usb5: Manufacturer: Linux 6.12.121 uhci_hcd
+Dec 27 07:36:25 kiwi kernel: usb usb5: SerialNumber: 0000:00:1d.0
+Dec 27 07:36:25 kiwi kernel: hub 5-0:1.0: USB hub found
+Dec 27 07:36:25 kiwi kernel: hub 5-0:1.0: 2 ports detected
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.1: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.1: new USB bus registered, assigned bus number 6
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.1: detected 2 ports
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.1: irq 18, io port 0x00007060
+Dec 27 07:36:25 kiwi kernel: usb usb6: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.12
+Dec 27 07:36:25 kiwi kernel: usb usb6: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 27 07:36:25 kiwi kernel: usb usb6: Product: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: usb usb6: Manufacturer: Linux 6.12.121 uhci_hcd
+Dec 27 07:36:25 kiwi kernel: usb usb6: SerialNumber: 0000:00:1d.1
+Dec 27 07:36:25 kiwi kernel: hub 6-0:1.0: USB hub found
+Dec 27 07:36:25 kiwi kernel: hub 6-0:1.0: 2 ports detected
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.2: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.2: new USB bus registered, assigned bus number 7
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.2: detected 2 ports
+Dec 27 07:36:25 kiwi kernel: uhci_hcd 0000:00:1d.2: irq 21, io port 0x00007040
+Dec 27 07:36:25 kiwi kernel: usb usb7: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.12
+Dec 27 07:36:25 kiwi kernel: usb usb7: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+Dec 27 07:36:25 kiwi kernel: usb usb7: Product: UHCI Host Controller
+Dec 27 07:36:25 kiwi kernel: usb usb7: Manufacturer: Linux 6.12.121 uhci_hcd
+Dec 27 07:36:25 kiwi kernel: usb usb7: SerialNumber: 0000:00:1d.2
+Dec 27 07:36:25 kiwi kernel: hub 7-0:1.0: USB hub found
+Dec 27 07:36:25 kiwi kernel: libata version 3.00 loaded.
+Dec 27 07:36:25 kiwi kernel: hub 7-0:1.0: 2 ports detected
+Dec 27 07:36:25 kiwi kernel: ata_piix 0000:00:1f.1: version 2.13
+Dec 27 07:36:25 kiwi kernel: scsi host0: ata_piix
+Dec 27 07:36:25 kiwi kernel: firewire_ohci 0000:03:00.0: added OHCI v1.10 device as card 0, 8 IR + 8 IT contexts, quirks 0x10, physUB
+Dec 27 07:36:25 kiwi kernel: ahci 0000:00:1f.2: version 3.0
+Dec 27 07:36:25 kiwi kernel: ahci 0000:00:1f.2: AHCI vers 0001.0100, 32 command slots, 3 Gbps, SATA mode
+Dec 27 07:36:25 kiwi kernel: ahci 0000:00:1f.2: 1/3 ports implemented (port mask 0x1)
+Dec 27 07:36:25 kiwi kernel: ahci 0000:00:1f.2: flags: 64bit ncq sntf pm led clo pio slum part ccc ems 
+Dec 27 07:36:25 kiwi kernel: scsi host1: ata_piix
+Dec 27 07:36:25 kiwi kernel: ata1: PATA max UDMA/100 cmd 0x7108 ctl 0x711c bmdma 0x70e0 irq 21 lpm-pol 0
+Dec 27 07:36:25 kiwi kernel: ata2: PATA max UDMA/100 cmd 0x7100 ctl 0x7118 bmdma 0x70e8 irq 21 lpm-pol 0
+Dec 27 07:36:25 kiwi kernel: scsi host2: ahci
+Dec 27 07:36:25 kiwi kernel: scsi host3: ahci
+Dec 27 07:36:25 kiwi kernel: scsi host4: ahci
+Dec 27 07:36:25 kiwi kernel: ata3: SATA max UDMA/133 abar m2048@0x90604000 port 0x90604100 irq 30 lpm-pol 3
+Dec 27 07:36:25 kiwi kernel: ata4: DUMMY
+Dec 27 07:36:25 kiwi kernel: ata5: DUMMY
+Dec 27 07:36:25 kiwi kernel: ZFS: Loaded module v2.4.5-1, ZFS pool version 5000, ZFS filesystem version 5
+Dec 27 07:36:25 kiwi kernel: usb 2-1: new high-speed USB device number 2 using ehci-pci
+Dec 27 07:36:25 kiwi kernel: ata1.00: ATAPI: OPTIARC  DVD RW AD-5630A, 1AHN, max UDMA/33
+Dec 27 07:36:25 kiwi kernel: usb 2-1: New USB device found, idVendor=0480, idProduct=a207, bcdDevice= 1.00
+Dec 27 07:36:25 kiwi kernel: usb 2-1: New USB device strings: Mfr=2, Product=3, SerialNumber=1
+Dec 27 07:36:25 kiwi kernel: usb 2-1: Product: External USB 3.0
+Dec 27 07:36:25 kiwi kernel: usb 2-1: Manufacturer: TOSHIBA
+Dec 27 07:36:25 kiwi kernel: usb 2-1: SerialNumber: 20171203025287
+Dec 27 07:36:25 kiwi kernel: scsi 0:0:0:0: CD-ROM            OPTIARC  DVD RW AD-5630A  1AHN PQ: 0 ANSI: 5
+Dec 27 07:36:25 kiwi kernel: usb 3-1: new full-speed USB device number 2 using uhci_hcd
+Dec 27 07:36:25 kiwi kernel: usb 2-4: new high-speed USB device number 3 using ehci-pci
+Dec 27 07:36:25 kiwi kernel: ata3: SATA link up 3.0 Gbps (SStatus 123 SControl 300)
+Dec 27 07:36:25 kiwi kernel: ata3.00: ACPI cmd ef/10:03:00:00:00:a0(SET FEATURES) filtered out
+Dec 27 07:36:25 kiwi kernel: ata3.00: supports DRM functions and may not be fully accessible
+Dec 27 07:36:25 kiwi kernel: ata3.00: ATA-10: CT1000MX500SSD1, M3CR023, max UDMA/133
+Dec 27 07:36:25 kiwi kernel: ata3.00: 1953525168 sectors, multi 1: LBA48 NCQ (depth 32), AA
+Dec 27 07:36:25 kiwi kernel: ata3.00: Features: Trust Dev-Sleep
+Dec 27 07:36:25 kiwi kernel: ata3.00: ACPI cmd ef/10:03:00:00:00:a0(SET FEATURES) filtered out
+Dec 27 07:36:25 kiwi kernel: ata3.00: supports DRM functions and may not be fully accessible
+Dec 27 07:36:25 kiwi kernel: ata3.00: configured for UDMA/133
+Dec 27 07:36:25 kiwi kernel: scsi 2:0:0:0: Direct-Access     ATA      CT1000MX500SSD1  023  PQ: 0 ANSI: 5
+Dec 27 07:36:25 kiwi kernel: sd 2:0:0:0: [sda] 1953525168 512-byte logical blocks: (1.00 TB/932 GiB)
+Dec 27 07:36:25 kiwi kernel: sd 2:0:0:0: [sda] 4096-byte physical blocks
+Dec 27 07:36:25 kiwi kernel: sd 2:0:0:0: [sda] Write Protect is off
+Dec 27 07:36:25 kiwi kernel: sd 2:0:0:0: [sda] Mode Sense: 00 3a 00 00
+Dec 27 07:36:25 kiwi kernel: sd 2:0:0:0: [sda] Write cache: enabled, read cache: enabled, doesn't support DPO or FUA
+Dec 27 07:36:25 kiwi kernel: sd 2:0:0:0: [sda] Preferred minimum I/O size 4096 bytes
+Dec 27 07:36:25 kiwi kernel:  sda: sda1 sda2
+Dec 27 07:36:25 kiwi kernel: sd 2:0:0:0: [sda] supports TCG Opal
+Dec 27 07:36:25 kiwi kernel: sd 2:0:0:0: [sda] Attached SCSI disk
+Dec 27 07:36:25 kiwi kernel: usb 3-1: New USB device found, idVendor=0a5c, idProduct=4500, bcdDevice= 1.00
+Dec 27 07:36:25 kiwi kernel: usb 3-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Dec 27 07:36:25 kiwi kernel: usb 3-1: Product: BRCM2046 Hub
+Dec 27 07:36:25 kiwi kernel: usb 3-1: Manufacturer: Apple Inc.
+Dec 27 07:36:25 kiwi kernel: hub 3-1:1.0: USB hub found
+Dec 27 07:36:25 kiwi kernel: hub 3-1:1.0: 3 ports detected
+Dec 27 07:36:25 kiwi kernel: sr 0:0:0:0: [sr0] scsi3-mmc drive: 24x/24x writer cd/rw xa/form2 cdda tray
+Dec 27 07:36:25 kiwi kernel: firewire_core 0000:03:00.0: created device fw0: GUID 002241fffe57a36a, S800
+Dec 27 07:36:25 kiwi kernel: usb 2-4: New USB device found, idVendor=05ac, idProduct=8502, bcdDevice= 1.60
+Dec 27 07:36:25 kiwi kernel: usb 2-4: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Dec 27 07:36:25 kiwi kernel: usb 2-4: Product: Built-in iSight
+Dec 27 07:36:25 kiwi kernel: usb 2-4: Manufacturer: Apple Inc.
+Dec 27 07:36:25 kiwi kernel: usb 2-4: SerialNumber: 8T87UD1FF0003L00
+Dec 27 07:36:25 kiwi kernel: cdrom: Uniform CD-ROM driver Revision: 3.20
+Dec 27 07:36:25 kiwi kernel: sr 0:0:0:0: Attached scsi CD-ROM sr0
+Dec 27 07:36:26 kiwi kernel: usb 3-1.1: new full-speed USB device number 3 using uhci_hcd
+Dec 27 07:36:26 kiwi kernel: usb 3-1.1: New USB device found, idVendor=05ac, idProduct=820f, bcdDevice= 2.08
+Dec 27 07:36:26 kiwi kernel: usb 3-1.1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Dec 27 07:36:26 kiwi kernel: usb 3-1.1: Product: Bluetooth USB Host Controller
+Dec 27 07:36:26 kiwi kernel: usb 3-1.1: Manufacturer: Apple Inc.
+Dec 27 07:36:26 kiwi kernel: usb 3-1.1: SerialNumber: 0021E9D68EC1
+Dec 27 07:36:26 kiwi kernel: usb 7-1: new low-speed USB device number 2 using uhci_hcd
+Dec 27 07:36:26 kiwi kernel: usb 3-1.2: new full-speed USB device number 4 using uhci_hcd
+Dec 27 07:36:26 kiwi kernel: usb 3-1.2: New USB device found, idVendor=05ac, idProduct=820a, bcdDevice= 1.00
+Dec 27 07:36:26 kiwi kernel: usb 3-1.2: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+Dec 27 07:36:26 kiwi kernel: hid: raw HID events driver (C) Jiri Kosina
+Dec 27 07:36:26 kiwi kernel: usbcore: registered new interface driver usbhid
+Dec 27 07:36:26 kiwi kernel: usbhid: USB HID core driver
+Dec 27 07:36:26 kiwi kernel: input: HID 05ac:820a as /devices/pci0000:00/0000:00:1a.0/usb3/3-1/3-1.2/3-1.2:1.0/0003:05AC:820A.0001/input/input0
+Dec 27 07:36:26 kiwi kernel: usb 7-1: New USB device found, idVendor=05ac, idProduct=8242, bcdDevice= 0.16
+Dec 27 07:36:26 kiwi kernel: usb 7-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Dec 27 07:36:26 kiwi kernel: usb 7-1: Product: IR Receiver
+Dec 27 07:36:26 kiwi kernel: usb 7-1: Manufacturer: Apple Computer, Inc.
+Dec 27 07:36:26 kiwi kernel: usb 3-1.3: new full-speed USB device number 5 using uhci_hcd
+Dec 27 07:36:26 kiwi systemd-factory-reset-generator[345]: Reading EFI variable /sys/firmware/efi/efivars/FactoryResetRequest-8cf2644b-4b0b-428f-9387-6d876050dc67.
+Dec 27 07:36:26 kiwi systemd-factory-reset-generator[345]: open("/sys/firmware/efi/efivars/FactoryResetRequest-8cf2644b-4b0b-428f-9387-6d876050dc67") failed: No such file or directory
+Dec 27 07:36:26 kiwi systemd-factory-reset-generator[345]: EFI variable FactoryResetRequest is not set, skipping.
+Dec 27 07:36:26 kiwi systemd-factory-reset-generator[345]: Not in factory reset mode, skipping.
+Dec 27 07:36:26 kiwi systemd-hibernate-resume-generator[349]: Reading EFI variable /sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67.
+Dec 27 07:36:26 kiwi systemd-hibernate-resume-generator[349]: open("/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67") failed: No such file or directory
+Dec 27 07:36:26 kiwi systemd-hibernate-resume-generator[349]: EFI variable HibernateLocation is not set, skipping.
+Dec 27 07:36:26 kiwi systemd-hibernate-resume-generator[349]: No resume device found, exiting.
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Disabling partition auto-detection, root= is neither unset, nor set to 'gpt-auto', 'gpt-auto-force', 'dissect' or 'dissect-force'.
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Using initrd's fstab for root= configuration.
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Parsing /etc/fstab...
+Dec 27 07:36:26 kiwi systemd-gpt-auto-generator[348]: Disabling partition auto-detection, root= is neither unset, nor set to 'gpt-auto', 'gpt-auto-force', 'dissect' or 'dissect-force'.
+Dec 27 07:36:26 kiwi systemd-gpt-auto-generator[348]: Adding /sysefi/: /dev/disk/by-designator/esp fstype=vfat
+Dec 27 07:36:26 kiwi systemd-gpt-auto-generator[348]: Checking was requested for /dev/disk/by-designator/esp, but fsck.vfat does not exist.
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Loaded shared library 'libmount.so.1' via dlopen().
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Parsing /nix/store/mxw4zzcwvczpvknzx3pivfbkpa4xllrf-initrd-fstab...
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Canonicalized where=/ to /sysroot
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Found entry what=tank/root where=/sysroot type=zfs makefs=no growfs=no pcrfs=no validatefs=no noauto=no nofail=no
+Dec 27 07:36:26 kiwi systemd-tpm2-generator[351]: Reading EFI variable /sys/firmware/efi/efivars/LoaderTpm2ActivePcrBanks-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f.
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Canonicalized where=/nix to /sysroot/nix
+Dec 27 07:36:26 kiwi systemd-fstab-generator[346]: Found entry what=tank/nix where=/sysroot/nix type=zfs makefs=no growfs=no pcrfs=no validatefs=no noauto=no nofail=no
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:820A.0001: input,hidraw0: USB HID v1.11 Keyboard [HID 05ac:820a] on usb-0000:00:1a.0-1.2/input0
+Dec 27 07:36:26 kiwi systemd-tpm2-generator[351]: Detected slow EFI variable read access on LoaderTpm2ActivePcrBanks-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f: 54.757ms
+Dec 27 07:36:26 kiwi systemd-tpm2-generator[351]: Loaded shared library 'libtss2-esys.so.0' via dlopen().
+Dec 27 07:36:26 kiwi systemd-tpm2-generator[351]: Loaded shared library 'libtss2-rc.so.0' via dlopen().
+Dec 27 07:36:26 kiwi systemd-tpm2-generator[351]: Loaded shared library 'libtss2-mu.so.0' via dlopen().
+Dec 27 07:36:26 kiwi systemd-tpm2-generator[351]: Not generating tpm2.target synchronization point, as firmware reports no TPM2 present.
+Dec 27 07:36:26 kiwi kernel: usb 3-1.3: New USB device found, idVendor=05ac, idProduct=820b, bcdDevice= 1.00
+Dec 27 07:36:26 kiwi kernel: usb 3-1.3: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+Dec 27 07:36:26 kiwi kernel: input: HID 05ac:820b as /devices/pci0000:00/0000:00:1a.0/usb3/3-1/3-1.3/3-1.3:1.0/0003:05AC:820B.0003/input/input1
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:820B.0003: input,hidraw1: USB HID v1.11 Mouse [HID 05ac:820b] on usb-0000:00:1a.0-1.3/input0
+Dec 27 07:36:26 kiwi kernel: usb 3-2: new full-speed USB device number 6 using uhci_hcd
+Dec 27 07:36:26 kiwi kernel: usb 3-2: New USB device found, idVendor=05ac, idProduct=0324, bcdDevice= 5.10
+Dec 27 07:36:26 kiwi kernel: usb 3-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Dec 27 07:36:26 kiwi kernel: usb 3-2: Product: Magic Trackpad
+Dec 27 07:36:26 kiwi kernel: usb 3-2: Manufacturer: Apple Inc.
+Dec 27 07:36:26 kiwi kernel: usb 3-2: SerialNumber: CC2HKG01DAA0000502
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:0324.0004: unknown main item tag 0x0
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:0324.0004: unknown main item tag 0x0
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:0324.0004: unknown main item tag 0x0
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:0324.0004: unknown main item tag 0x0
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:0324.0004: hiddev96,hidraw2: USB HID v1.10 Device [Apple Inc. Magic Trackpad] on usb-0000:00:1a.0-2/input0
+Dec 27 07:36:26 kiwi kernel: input: Apple Inc. Magic Trackpad Mouse as /devices/pci0000:00/0000:00:1a.0/usb3/3-2/3-2:1.1/0003:05AC:0324.0005/input/input2
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:0324.0005: input,hiddev97,hidraw3: USB HID v1.10 Mouse [Apple Inc. Magic Trackpad] on usb-0000:00:1a.0-2/input1
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:0324.0006: hiddev98,hidraw4: USB HID v1.10 Device [Apple Inc. Magic Trackpad] on usb-0000:00:1a.0-2/input2
+Dec 27 07:36:26 kiwi kernel: hid-generic 0003:05AC:0324.0007: hiddev99,hidraw5: USB HID v1.10 Device [Apple Inc. Magic Trackpad] on usb-0000:00:1a.0-2/input3
+Dec 27 07:36:27 kiwi kernel: usb 4-2: new full-speed USB device number 2 using uhci_hcd
+Dec 27 07:36:27 kiwi kernel: usb 4-2: New USB device found, idVendor=05ac, idProduct=0320, bcdDevice= 5.30
+Dec 27 07:36:27 kiwi kernel: usb 4-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Dec 27 07:36:27 kiwi kernel: usb 4-2: Product: Magic Keyboard
+Dec 27 07:36:27 kiwi kernel: usb 4-2: Manufacturer: Apple Inc.
+Dec 27 07:36:27 kiwi kernel: usb 4-2: SerialNumber: F0THM80E4QA0000GRB
+Dec 27 07:36:27 kiwi kernel: hid-generic 0003:05AC:0320.0008: unknown main item tag 0x0
+Dec 27 07:36:27 kiwi kernel: hid-generic 0003:05AC:0320.0008: unknown main item tag 0x0
+Dec 27 07:36:27 kiwi kernel: hid-generic 0003:05AC:0320.0008: unknown main item tag 0x0
+Dec 27 07:36:27 kiwi kernel: hid-generic 0003:05AC:0320.0008: unknown main item tag 0x0
+Dec 27 07:36:27 kiwi kernel: hid-generic 0003:05AC:0320.0008: hiddev100,hidraw6: USB HID v1.10 Device [Apple Inc. Magic Keyboard] on usb-0000:00:1a.1-2/input0
+Dec 27 07:36:27 kiwi kernel: input: Apple Inc. Magic Keyboard as /devices/pci0000:00/0000:00:1a.1/usb4/4-2/4-2:1.1/0003:05AC:0320.0009/input/input5
+Dec 27 07:36:27 kiwi kernel: hid-generic 0003:05AC:0320.0009: input,hiddev101,hidraw7: USB HID v1.10 Keyboard [Apple Inc. Magic Keyboard] on usb-0000:00:1a.1-2/input1
+Dec 27 07:36:31 kiwi systemd-journald[84]: Successfully sent stream file descriptor to service manager.
+Dec 27 07:36:39 kiwi systemd-journald[84]: Received SIGTERM from PID 1 (systemd).
+Dec 27 07:36:39 kiwi systemd-journald[84]: Exit event sources are now pending.
+Dec 27 07:36:39 kiwi systemd-journald[84]: systemd-journald stopped as PID 84 for the system.
+Dec 27 07:36:39 kiwi systemd-journald[84]: Journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-000000000000291f-000663989d53822a.journal is synchronously transitioning to archived.
+Dec 27 07:36:39 kiwi systemd-journald[84]: Journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-000000000000291f-000663989d53822a.journal is already archived, waiting for offlining thread.
+Dec 27 07:36:39 kiwi systemd-journald[84]: Joining journal offlining thread for /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-000000000000291f-000663989d53822a.journal.
+Dec 27 07:36:39 kiwi systemd-journald[84]: Journal offlining thread for /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system@a6d04eb8e5d34c52b296ab66384c430e-000000000000291f-000663989d53822a.journal joined.
+Dec 27 07:36:39 kiwi systemd-journald[84]: Journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal is synchronously transitioning to offline.
+Dec 27 07:36:39 kiwi systemd-journald[84]: Starting new synchronous offlining operation for journal file /run/log/journal/a97d14afe3d64621948b8b6e2c482f3d/system.journal.
+Dec 27 07:36:39 kiwi systemd-journald[84]: Failed to send notify message to '/run/systemd/notify': No such file or directory
+Dec 27 07:36:39 kiwi systemd[1]: systemd 262.2 running in system mode (+PAM +AUDIT -SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP +LIBARCHIVE)
+Dec 27 07:36:39 kiwi systemd[1]: Detected architecture x86-64.
+Dec 27 07:36:39 kiwi systemd[1]: bpf-restrict-fs: LSM BPF program attached
+Dec 27 07:36:39 kiwi systemd[1]: /etc/systemd/system/cups.socket:5: ListenStream= references a path below legacy directory /var/run/, updating /var/run/cups/cups.sock → /run/cups/cups.sock; please update the unit file accordingly.
+Dec 27 07:36:39 kiwi systemd[1]: initrd-switch-root.service: Deactivated successfully.
+Dec 27 07:36:39 kiwi systemd[1]: Stopped initrd-switch-root.service.
+Dec 27 07:36:39 kiwi systemd[1]: debug-shell.service: Scheduled restart job, restart counter is at 1.
+Dec 27 07:36:39 kiwi systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+Dec 27 07:36:39 kiwi systemd[1]: Created slice Slice /system/systemd-fsck.
+Dec 27 07:36:39 kiwi systemd[1]: Created slice User and Session Slice.
+Dec 27 07:36:39 kiwi systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+Dec 27 07:36:39 kiwi systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+Dec 27 07:36:39 kiwi systemd[1]: Expecting device /dev/disk/by-partlabel/kiwi-ESP...
+Dec 27 07:36:39 kiwi systemd[1]: Reached target Local Encrypted Volumes.
+Dec 27 07:36:39 kiwi systemd[1]: Reached target Login Prompts.
+Dec 27 07:36:39 kiwi systemd[1]: Stopped target initrd-fs.target.
+Dec 27 07:36:39 kiwi systemd[1]: Stopped target initrd-root-fs.target.
+Dec 27 07:36:39 kiwi systemd[1]: Stopped target initrd-switch-root.target.
+Dec 27 07:36:39 kiwi systemd[1]: Reached target Virtual Machines and Containers.
+Dec 27 07:36:39 kiwi systemd[1]: Reached target Path Units.
+Dec 27 07:36:39 kiwi systemd[1]: Reached target Remote File Systems.
+Dec 27 07:36:39 kiwi systemd[1]: Reached target Slice Units.
+Dec 27 07:36:39 kiwi systemd[1]: Reached target Swaps.
+Dec 27 07:36:39 kiwi systemd[1]: Reached target ZFS pool import target.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Query the User Interactively for a Password.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Process Core Dump Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Credential Encryption/Decryption.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Factory Reset Management.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Hostname Service Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Starting Journal Log Access Socket...
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Journal Audit Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Console Output Muting Service Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Userspace Out-Of-Memory (OOM) Killer Socket.
+Dec 27 07:36:39 kiwi systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-os
+Dec 27 07:36:39 kiwi systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Disk Repartitioning Service Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Resolve Monitor Varlink Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Resolve Service Varlink Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on udev Varlink Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Mounting Huge Pages File System...
+Dec 27 07:36:39 kiwi systemd[1]: Mounting POSIX Message Queue File System...
+Dec 27 07:36:39 kiwi systemd[1]: Mounting Kernel Debug File System...
+Dec 27 07:36:39 kiwi systemd[1]: Mounting Kernel Trace File System...
+Dec 27 07:36:39 kiwi systemd[1]: Started Early root shell on /dev/tty9 FOR DEBUGGING ONLY.
+Dec 27 07:36:39 kiwi systemd[1]: Starting Create List of Static Device Nodes...
+Dec 27 07:36:39 kiwi systemd[1]: Load Kernel Module configfs skipped, unmet condition check ConditionKernelModuleLoaded=!configfs
+Dec 27 07:36:39 kiwi systemd[1]: Mounting Kernel Configuration File System...
+Dec 27 07:36:39 kiwi systemd[1]: Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+Dec 27 07:36:39 kiwi systemd[1]: Load Kernel Module efi_pstore skipped, unmet condition check ConditionKernelModuleLoaded=!efi_pstore
+Dec 27 07:36:39 kiwi systemd[1]: Starting Load Kernel Module fuse...
+Dec 27 07:36:39 kiwi systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+Dec 27 07:36:39 kiwi systemd[1]: Starting Journal Service...
+Dec 27 07:36:39 kiwi systemd[1]: Starting Load Kernel Modules...
+Dec 27 07:36:39 kiwi systemd[1]: Starting Userspace Out-Of-Memory (OOM) Killer...
+Dec 27 07:36:39 kiwi systemd[1]: Starting Remount Root and Kernel File Systems...
+Dec 27 07:36:39 kiwi systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-os
+Dec 27 07:36:39 kiwi systemd[1]: Starting Coldplug All udev Devices...
+Dec 27 07:36:39 kiwi systemd[1]: zfs-import-tank.service: Deactivated successfully.
+Dec 27 07:36:39 kiwi systemd[1]: Stopped zfs-import-tank.service.
+Dec 27 07:36:39 kiwi systemd[1]: Listening on Journal Log Access Socket.
+Dec 27 07:36:39 kiwi systemd[1]: Finished Create List of Static Device Nodes.
+Dec 27 07:36:39 kiwi systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+Dec 27 07:36:39 kiwi kernel: fuse: init (API version 7.41)
+Dec 27 07:36:39 kiwi systemd[1]: modprobe@fuse.service: Deactivated successfully.
+Dec 27 07:36:39 kiwi systemd[1]: Finished Load Kernel Module fuse.
+Dec 27 07:36:39 kiwi systemd[1]: Mounting FUSE Control File System...
+Dec 27 07:36:39 kiwi systemd-journald[504]: Collecting audit messages is enabled.
+Dec 27 07:36:39 kiwi systemd[1]: Mounted Huge Pages File System.
+Dec 27 07:36:39 kiwi systemd[1]: Mounted POSIX Message Queue File System.
+Dec 27 07:36:39 kiwi systemd[1]: Mounted Kernel Debug File System.
+Dec 27 07:36:39 kiwi systemd[1]: Mounted Kernel Trace File System.
+Dec 27 07:36:39 kiwi systemd[1]: Mounted Kernel Configuration File System.
+Dec 27 07:36:39 kiwi systemd[1]: Mounted FUSE Control File System.
+Dec 27 07:36:39 kiwi systemd[1]: Started Journal Service.
+Dec 27 07:36:39 kiwi kernel: loop: module loaded
+Dec 27 07:36:47 kiwi systemd-journald[504]: Received client request to flush runtime journal.
+Dec 27 07:36:47 kiwi kernel: usbcore: registered new device driver apple-mfi-fastcharge
+Dec 27 07:36:47 kiwi kernel: apple 0003:05AC:0320.0008: unknown main item tag 0x0
+Dec 27 07:36:47 kiwi kernel: apple 0003:05AC:0320.0008: unknown main item tag 0x0
+Dec 27 07:36:47 kiwi kernel: apple 0003:05AC:0320.0008: unknown main item tag 0x0
+Dec 27 07:36:47 kiwi kernel: apple 0003:05AC:0320.0008: unknown main item tag 0x0
+Dec 27 07:36:47 kiwi kernel: apple 0003:05AC:0320.0008: hiddev100,hidraw6: USB HID v1.10 Device [Apple Inc. Magic Keyboard] on usb-0000:00:1a.1-2/input0
+Dec 27 07:36:47 kiwi kernel: input: Apple Inc. Magic Keyboard as /devices/pci0000:00/0000:00:1a.1/usb4/4-2/4-2:1.1/0003:05AC:0320.0009/input/input7
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0004: fixing up magicmouse battery report descriptor
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0004: unknown main item tag 0x0
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0004: unknown main item tag 0x0
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0004: unknown main item tag 0x0
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0004: unknown main item tag 0x0
+Dec 27 07:36:47 kiwi kernel: apple 0003:05AC:0320.0009: input,hiddev96,hidraw2: USB HID v1.10 Keyboard [Apple Inc. Magic Keyboard] on usb-0000:00:1a.1-2/input1
+Dec 27 07:36:47 kiwi kernel: input: Apple Inc. Magic Trackpad as /devices/pci0000:00/0000:00:1a.0/usb3/3-2/3-2:1.0/0003:05AC:0324.0004/input/input8
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0004: input,hiddev101,hidraw7: USB HID v1.10 Mouse [Apple Inc. Magic Trackpad] on usb-0000:00:1a.0-2/input0
+Dec 27 07:36:47 kiwi kernel: input: Apple Inc. Magic Trackpad as /devices/pci0000:00/0000:00:1a.0/usb3/3-2/3-2:1.1/0003:05AC:0324.0005/input/input9
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0005: input,hiddev97,hidraw3: USB HID v1.10 Mouse [Apple Inc. Magic Trackpad] on usb-0000:00:1a.0-2/input1
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0006: hiddev98,hidraw4: USB HID v1.10 Device [Apple Inc. Magic Trackpad] on usb-0000:00:1a.0-2/input2
+Dec 27 07:36:47 kiwi kernel: magicmouse 0003:05AC:0324.0007: hiddev99,hidraw5: USB HID v1.10 Device [Apple Inc. Magic Trackpad] on usb-0000:00:1a.0-2/input3
+Dec 27 07:36:47 kiwi kernel: input: Power Button as /devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0C:00/input/input10
+Dec 27 07:36:47 kiwi kernel: ACPI: video: Video Device [GFX0] (multi-head: yes  rom: no  post: no)
+Dec 27 07:36:47 kiwi kernel: mousedev: PS/2 mouse device common for all mice
+Dec 27 07:36:47 kiwi kernel: ACPI: button: Power Button [PWRB]
+Dec 27 07:36:47 kiwi kernel: input: Sleep Button as /devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0E:00/input/input11
+Dec 27 07:36:47 kiwi kernel: ACPI: button: Sleep Button [SLPB]
+Dec 27 07:36:47 kiwi kernel: input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input12
+Dec 27 07:36:47 kiwi kernel: ACPI: button: Power Button [PWRF]
+Dec 27 07:36:47 kiwi kernel: input: Video Bus as /devices/LNXSYSTM:00/LNXSYBUS:00/PNP0A08:00/device:01/LNXVIDEO:00/input/input13
+Dec 27 07:36:47 kiwi kernel: rtc_cmos 00:03: RTC can wake from S4
+Dec 27 07:36:47 kiwi kernel: rtc_cmos 00:03: registered as rtc0
+Dec 27 07:36:47 kiwi kernel: rtc_cmos 00:03: setting system clock to 2026-12-27T07:36:41 UTC (1798357001)
+Dec 27 07:36:47 kiwi kernel: rtc_cmos 00:03: alarms up to one month, y3k, 242 bytes nvram, hpet irqs
+Dec 27 07:36:47 kiwi kernel: Bluetooth: Core ver 2.22
+Dec 27 07:36:47 kiwi kernel: NET: Registered PF_BLUETOOTH protocol family
+Dec 27 07:36:47 kiwi kernel: Bluetooth: HCI device and connection manager initialized
+Dec 27 07:36:47 kiwi kernel: Bluetooth: HCI socket layer initialized
+Dec 27 07:36:47 kiwi kernel: Bluetooth: L2CAP socket layer initialized
+Dec 27 07:36:47 kiwi kernel: Bluetooth: SCO socket layer initialized
+Dec 27 07:36:47 kiwi kernel: b43-pci-bridge 0000:04:00.0: enabling device (0000 -> 0002)
+Dec 27 07:36:47 kiwi kernel: ACPI Warning: SystemIO range 0x0000000000000428-0x000000000000042F conflicts with OpRegion 0x0000000000000400-0x000000000000047F (\PMIO) (20240827/utaddress-204)
+Dec 27 07:36:47 kiwi kernel: ACPI: OSL: Resource conflict; ACPI support missing from driver?
+Dec 27 07:36:47 kiwi kernel: ACPI Warning: SystemIO range 0x0000000000000530-0x000000000000053F conflicts with OpRegion 0x0000000000000500-0x000000000000053B (\GPIO) (20240827/utaddress-204)
+Dec 27 07:36:47 kiwi kernel: ACPI: OSL: Resource conflict; ACPI support missing from driver?
+Dec 27 07:36:47 kiwi kernel: ACPI Warning: SystemIO range 0x0000000000000500-0x000000000000052F conflicts with OpRegion 0x0000000000000500-0x000000000000053B (\GPIO) (20240827/utaddress-204)
+Dec 27 07:36:47 kiwi kernel: ACPI: OSL: Resource conflict; ACPI support missing from driver?
+Dec 27 07:36:47 kiwi kernel: lpc_ich: Resource conflict(s) found affecting gpio_ich
+Dec 27 07:36:47 kiwi kernel: ssb: Found chip with id 0x4321, rev 0x05 and package 0x00
+Dec 27 07:36:47 kiwi kernel: input: Apple Computer, Inc. IR Receiver as /devices/pci0000:00/0000:00:1d.2/usb7/7-1/7-1:1.0/0003:05AC:8242.0002/input/input14
+Dec 27 07:36:47 kiwi kernel: mc: Linux media interface: v0.10
+Dec 27 07:36:47 kiwi kernel: b43-pci-bridge 0000:04:00.0: Sonics Silicon Backplane found on PCI device 0000:04:00.0
+Dec 27 07:36:47 kiwi kernel: usbcore: registered new interface driver btusb
+Dec 27 07:36:47 kiwi kernel: usb 3-1.2: USB disconnect, device number 4
+Dec 27 07:36:47 kiwi kernel: usb-storage 2-1:1.0: USB Mass Storage device detected
+Dec 27 07:36:47 kiwi kernel: i801_smbus 0000:00:1f.3: enabling device (0001 -> 0003)
+Dec 27 07:36:47 kiwi kernel: i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+Dec 27 07:36:47 kiwi kernel: i2c i2c-0: Successfully instantiated SPD at 0x50
+Dec 27 07:36:47 kiwi kernel: appleir 0003:05AC:8242.0002: input,hiddev102,hidraw8: USB HID v1.11 Device [Apple Computer, Inc. IR Receiver] on usb-0000:00:1d.2-1/input0
+Dec 27 07:36:47 kiwi kernel: scsi host5: usb-storage 2-1:1.0
+Dec 27 07:36:47 kiwi kernel: usbcore: registered new interface driver usb-storage
+Dec 27 07:36:47 kiwi kernel: usbcore: registered new interface driver uas
+Dec 27 07:36:47 kiwi kernel: videodev: Linux video capture interface: v2.00
+Dec 27 07:36:47 kiwi kernel: snd_hda_intel 0000:00:1b.0: enabling device (0000 -> 0002)
+Dec 27 07:36:47 kiwi kernel: usb 3-1.3: USB disconnect, device number 5
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0: ALC889A: SKU not ready 0x400000f0
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0: autoconfig for ALC889A: line_outs=2 (0x14/0x16/0x0/0x0/0x0) type:speaker
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0:    speaker_outs=0 (0x0/0x0/0x0/0x0/0x0)
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0:    hp_outs=1 (0x15/0x0/0x0/0x0/0x0)
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0:    mono: mono_out=0x0
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0:    dig-out=0x1e/0x0
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0:    inputs:
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0:      Mic=0x18
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0:      Line=0x1a
+Dec 27 07:36:47 kiwi kernel: snd_hda_codec_realtek hdaudioC0D0:    dig-in=0x1f
+Dec 27 07:36:47 kiwi kernel: input: HDA Digital PCBeep as /devices/pci0000:00/0000:00:1b.0/sound/card0/input15
+Dec 27 07:36:47 kiwi kernel: input: HDA Intel Line as /devices/pci0000:00/0000:00:1b.0/sound/card0/input16
+Dec 27 07:36:47 kiwi kernel: input: HDA Intel Headphone as /devices/pci0000:00/0000:00:1b.0/sound/card0/input17
+Dec 27 07:36:47 kiwi kernel: intel_powerclamp: No package C-state available
+Dec 27 07:36:47 kiwi kernel: applesmc: key=224 fan=3 temp=13 index=13 acc=1 lux=2 kbd=0
+Dec 27 07:36:47 kiwi kernel: [drm] radeon kernel modesetting enabled.
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: vgaarb: deactivate vga console
+Dec 27 07:36:47 kiwi kernel: [drm] initializing kernel modesetting (RV630 0x1002:0x9583 0x106B:0x0083 0x00).
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: Invalid PCI ROM header signature: expecting 0xaa55, got 0xd52a
+Dec 27 07:36:47 kiwi kernel: input: applesmc as /devices/platform/applesmc.768/input/input18
+Dec 27 07:36:47 kiwi kernel: applesmc applesmc.768: hwmon_device_register() is deprecated. Please convert the driver to use hwmon_device_register_with_info().
+Dec 27 07:36:47 kiwi kernel: ATOM BIOS: M76XT
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: VRAM: 256M 0x0000000000000000 - 0x000000000FFFFFFF (256M used)
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: GTT: 512M 0x0000000010000000 - 0x000000002FFFFFFF
+Dec 27 07:36:47 kiwi kernel: [drm] Detected VRAM RAM=256M, BAR=256M
+Dec 27 07:36:47 kiwi kernel: [drm] RAM width 128bits DDR
+Dec 27 07:36:47 kiwi kernel: [drm] radeon: 256M of VRAM memory ready
+Dec 27 07:36:47 kiwi kernel: [drm] radeon: 512M of GTT memory ready.
+Dec 27 07:36:47 kiwi kernel: [drm] Loading RV630 Microcode
+Dec 27 07:36:47 kiwi kernel: usb 2-4: Found UVC 1.00 device Built-in iSight (05ac:8502)
+Dec 27 07:36:47 kiwi kernel: [drm] Internal thermal controller without fan control
+Dec 27 07:36:47 kiwi kernel: [drm] radeon: power management initialized
+Dec 27 07:36:47 kiwi kernel: [drm] GART: num cpu pages 131072, num gpu pages 131072
+Dec 27 07:36:47 kiwi kernel: [drm] PCIE GART of 512M enabled (table at 0x0000000000142000).
+Dec 27 07:36:47 kiwi kernel: input: Built-in iSight as /devices/pci0000:00/0000:00:1d.7/usb2/2-4/2-4:1.0/input/input19
+Dec 27 07:36:47 kiwi kernel: usbcore: registered new interface driver uvcvideo
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: WB enabled
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: fence driver on ring 0 use gpu addr 0x0000000010000c00
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: fence driver on ring 5 use gpu addr 0x00000000000521d0
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: radeon: MSI limited to 32-bit
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: radeon: using MSI.
+Dec 27 07:36:47 kiwi kernel: [drm] radeon: irq initialized.
+Dec 27 07:36:47 kiwi kernel: [drm] ring test on 0 succeeded in 1 usecs
+Dec 27 07:36:47 kiwi kernel: [drm] ring test on 5 succeeded in 1 usecs
+Dec 27 07:36:47 kiwi kernel: [drm] UVD initialized successfully.
+Dec 27 07:36:47 kiwi kernel: [drm] ib test on ring 0 succeeded in 0 usecs
+Dec 27 07:36:47 kiwi kernel: scsi 5:0:0:0: Direct-Access     TOSHIBA  External USB 3.0 0    PQ: 0 ANSI: 6
+Dec 27 07:36:47 kiwi kernel: at24 0-0050: supply vcc not found, using dummy regulator
+Dec 27 07:36:47 kiwi kernel: at24 0-0050: 256 byte spd EEPROM, read-only
+Dec 27 07:36:47 kiwi kernel: [drm] ib test on ring 5 succeeded
+Dec 27 07:36:47 kiwi kernel: [drm] radeon atom DIG backlight initialized
+Dec 27 07:36:47 kiwi kernel: [drm] Radeon Display Connectors
+Dec 27 07:36:47 kiwi kernel: [drm] Connector 0:
+Dec 27 07:36:47 kiwi kernel: [drm]   DVI-I-1
+Dec 27 07:36:47 kiwi kernel: [drm]   HPD1
+Dec 27 07:36:47 kiwi kernel: [drm]   DDC: 0x7e40 0x7e40 0x7e44 0x7e44 0x7e48 0x7e48 0x7e4c 0x7e4c
+Dec 27 07:36:47 kiwi kernel: [drm]   Encoders:
+Dec 27 07:36:47 kiwi kernel: [drm]     CRT1: INTERNAL_KLDSCP_DAC1
+Dec 27 07:36:47 kiwi kernel: [drm]     DFP1: INTERNAL_KLDSCP_TMDS1
+Dec 27 07:36:47 kiwi kernel: [drm] Connector 1:
+Dec 27 07:36:47 kiwi kernel: [drm]   LVDS-1
+Dec 27 07:36:47 kiwi kernel: [drm]   DDC: 0x7e50 0x7e50 0x7e54 0x7e54 0x7e58 0x7e58 0x7e5c 0x7e5c
+Dec 27 07:36:47 kiwi kernel: [drm]   Encoders:
+Dec 27 07:36:47 kiwi kernel: [drm]     LCD1: INTERNAL_LVTM1
+Dec 27 07:36:47 kiwi kernel: [drm] Connector 2:
+Dec 27 07:36:47 kiwi kernel: [drm]   DIN-1
+Dec 27 07:36:47 kiwi kernel: [drm]   Encoders:
+Dec 27 07:36:47 kiwi kernel: [drm]     TV1: INTERNAL_KLDSCP_DAC2
+Dec 27 07:36:47 kiwi kernel: [drm] Initialized radeon 2.50.0 for 0000:01:00.0 on minor 0
+Dec 27 07:36:47 kiwi kernel: [drm] fb mappable at 0x80243000
+Dec 27 07:36:47 kiwi kernel: [drm] vram apper at 0x80000000
+Dec 27 07:36:47 kiwi kernel: [drm] size 9216000
+Dec 27 07:36:47 kiwi kernel: [drm] fb depth is 24
+Dec 27 07:36:47 kiwi kernel: [drm]    pitch is 7680
+Dec 27 07:36:47 kiwi kernel: fbcon: radeondrmfb (fb0) is primary device
+Dec 27 07:36:47 kiwi kernel: Console: switching to colour frame buffer device 240x75
+Dec 27 07:36:47 kiwi kernel: radeon 0000:01:00.0: [drm] fb0: radeondrmfb frame buffer device
+Dec 27 07:36:47 kiwi kernel: sd 5:0:0:0: [sdb] 1953525168 512-byte logical blocks: (1.00 TB/932 GiB)
+Dec 27 07:36:47 kiwi kernel: sd 5:0:0:0: [sdb] Write Protect is off
+Dec 27 07:36:47 kiwi kernel: sd 5:0:0:0: [sdb] Mode Sense: 43 00 00 00
+Dec 27 07:36:47 kiwi kernel: sd 5:0:0:0: [sdb] Write cache: enabled, read cache: enabled, doesn't support DPO or FUA
+Dec 27 07:36:47 kiwi kernel: GPT:Primary header thinks Alt. header is not at the end of the disk.
+Dec 27 07:36:47 kiwi kernel: GPT:33554431 != 1953525167
+Dec 27 07:36:47 kiwi kernel: GPT:Alternate GPT header not at the end of the disk.
+Dec 27 07:36:47 kiwi kernel: GPT:33554431 != 1953525167
+Dec 27 07:36:47 kiwi kernel: GPT: Use GNU Parted to correct GPT errors.
+Dec 27 07:36:47 kiwi kernel:  sdb: sdb1 sdb2
+Dec 27 07:36:47 kiwi kernel: sd 5:0:0:0: [sdb] Attached SCSI disk
+Dec 27 07:36:47 kiwi kernel: iTCO_wdt iTCO_wdt.1.auto: Found a ICH8M TCO device (Version=2, TCOBASE=0x0460)
+Dec 27 07:36:47 kiwi kernel: iTCO_wdt iTCO_wdt.1.auto: initialized. heartbeat=30 sec (nowayout=0)
+Dec 27 07:36:47 kiwi kernel: cfg80211: Loading compiled-in X.509 certificates for regulatory database
+Dec 27 07:36:47 kiwi kernel: Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+Dec 27 07:36:47 kiwi kernel: Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+Dec 27 07:36:47 kiwi kernel: b43-phy0: Broadcom 4321 WLAN found (core revision 12)
+Dec 27 07:36:47 kiwi kernel: b43-phy0: Found PHY: Analog 5, Type 4 (N), Revision 2
+Dec 27 07:36:47 kiwi kernel: b43-phy0: Found Radio: Manuf 0x17F, ID 0x2055, Revision 4, Version 0
+Dec 27 07:36:47 kiwi kernel: Broadcom 43xx driver loaded [ Features: PNL ]
+Dec 27 07:36:47 kiwi kernel: ieee80211 phy0: Selected rate control algorithm 'minstrel_ht'
+Dec 27 07:36:52 kiwi kernel: amdgpu: Virtual CRAT table created for CPU
+Dec 27 07:36:52 kiwi kernel: amdgpu: Topology: Add CPU node
+Dec 27 07:36:54 kiwi kernel: Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+Dec 27 07:36:54 kiwi kernel: Bluetooth: BNEP socket layer initialized
+Dec 27 07:36:54 kiwi kernel: Bluetooth: MGMT ver 1.23
+Dec 27 07:36:54 kiwi kernel: input: BlueZ 5.87 (MCS) as /devices/virtual/input/input20
+Dec 27 07:36:55 kiwi kernel: sky2 0000:05:00.0 ens5: enabling interface
+Dec 27 07:36:55 kiwi kernel: b43-phy0: Loading firmware version 666.2 (2011-02-23 01:15:07)
+Dec 27 07:36:55 kiwi kernel: b43-phy0: Loading firmware version 666.2 (2011-02-23 01:15:07)
+Dec 27 07:36:58 kiwi kernel: sky2 0000:05:00.0 ens5: Link is up at 1000 Mbps, full duplex, flow control both
+Dec 27 07:37:04 kiwi kernel: b43-phy0: Loading firmware version 666.2 (2011-02-23 01:15:07)
+Dec 27 07:37:04 kiwi kernel: wlan0: authenticate with 8a:27:ff:10:b9:2c (local address=00:21:e9:e4:37:f1)
+Dec 27 07:37:04 kiwi kernel: wlan0: send auth to 8a:27:ff:10:b9:2c (try 1/3)
+Dec 27 07:37:04 kiwi kernel: wlan0: authenticated
+Dec 27 07:37:04 kiwi kernel: wlan0: associate with 8a:27:ff:10:b9:2c (try 1/3)
+Dec 27 07:37:04 kiwi kernel: wlan0: RX AssocResp from 8a:27:ff:10:b9:2c (capab=0x1011 status=0 aid=25)
+Dec 27 07:37:04 kiwi kernel: wlan0: associated
+Dec 27 07:37:04 kiwi kernel: wlan0: Limiting TX power to 23 (23 - 0) dBm as advertised by 8a:27:ff:10:b9:2c
+Dec 27 07:37:04 kiwi kernel: wlan0: failed to set key (4, ff:ff:ff:ff:ff:ff) to hardware (-22)
+Dec 27 07:37:08 kiwi kernel: Bluetooth: RFCOMM TTY layer initialized
+Dec 27 07:37:08 kiwi kernel: Bluetooth: RFCOMM socket layer initialized
+Dec 27 07:37:08 kiwi kernel: Bluetooth: RFCOMM ver 1.11
+Dec 27 07:37:38 kiwi kernel: wlan0: disconnect from AP 8a:27:ff:10:b9:2c for new auth to 6a:27:ff:10:b9:2f
+Dec 27 07:37:38 kiwi kernel: wlan0: authenticate with 6a:27:ff:10:b9:2f (local address=00:21:e9:e4:37:f1)
+Dec 27 07:37:38 kiwi kernel: wlan0: send auth to 6a:27:ff:10:b9:2f (try 1/3)
+Dec 27 07:37:38 kiwi kernel: wlan0: authenticated
+Dec 27 07:37:38 kiwi kernel: wlan0: associate with 6a:27:ff:10:b9:2f (try 1/3)
+Dec 27 07:37:38 kiwi kernel: wlan0: RX ReassocResp from 6a:27:ff:10:b9:2f (capab=0x1411 status=0 aid=22)
+Dec 27 07:37:38 kiwi kernel: wlan0: associated
+Dec 27 07:37:38 kiwi kernel: wlan0: failed to set key (4, ff:ff:ff:ff:ff:ff) to hardware (-22)
+Dec 27 07:37:39 kiwi kernel: wlan0: Limiting TX power to 20 (20 - 0) dBm as advertised by 6a:27:ff:10:b9:2f
+Dec 27 07:38:10 kiwi kernel: wlan0: disconnect from AP 6a:27:ff:10:b9:2f for new auth to 8a:27:ff:10:b9:2c
+Dec 27 07:38:10 kiwi kernel: wlan0: authenticate with 8a:27:ff:10:b9:2c (local address=00:21:e9:e4:37:f1)
+Dec 27 07:38:10 kiwi kernel: wlan0: send auth to 8a:27:ff:10:b9:2c (try 1/3)
+Dec 27 07:38:10 kiwi kernel: wlan0: authenticated
+Dec 27 07:38:10 kiwi kernel: wlan0: associate with 8a:27:ff:10:b9:2c (try 1/3)
+Dec 27 07:38:10 kiwi kernel: wlan0: RX ReassocResp from 8a:27:ff:10:b9:2c (capab=0x1011 status=0 aid=24)
+Dec 27 07:38:10 kiwi kernel: wlan0: associated
+Dec 27 07:38:10 kiwi kernel: wlan0: Limiting TX power to 23 (23 - 0) dBm as advertised by 8a:27:ff:10:b9:2c
+Dec 27 07:38:10 kiwi kernel: wlan0: failed to set key (4, ff:ff:ff:ff:ff:ff) to hardware (-22)
+Dec 27 07:42:16 kiwi kernel: wlan0: disconnect from AP 8a:27:ff:10:b9:2c for new auth to 6a:27:ff:10:b9:2f
+Dec 27 07:42:17 kiwi kernel: wlan0: authenticate with 6a:27:ff:10:b9:2f (local address=00:21:e9:e4:37:f1)
+Dec 27 07:42:17 kiwi kernel: wlan0: send auth to 6a:27:ff:10:b9:2f (try 1/3)
+Dec 27 07:42:17 kiwi kernel: wlan0: authenticated
+Dec 27 07:42:17 kiwi kernel: wlan0: associate with 6a:27:ff:10:b9:2f (try 1/3)
+Dec 27 07:42:17 kiwi kernel: wlan0: RX ReassocResp from 6a:27:ff:10:b9:2f (capab=0x1411 status=0 aid=23)
+Dec 27 07:42:17 kiwi kernel: wlan0: associated
+Dec 27 07:42:17 kiwi kernel: wlan0: failed to set key (4, ff:ff:ff:ff:ff:ff) to hardware (-22)
+Dec 27 07:42:17 kiwi kernel: wlan0: Limiting TX power to 20 (20 - 0) dBm as advertised by 6a:27:ff:10:b9:2f
+Dec 27 07:42:49 kiwi kernel: wlan0: disconnect from AP 6a:27:ff:10:b9:2f for new auth to 8a:27:ff:10:b9:2c
+Dec 27 07:42:49 kiwi kernel: wlan0: authenticate with 8a:27:ff:10:b9:2c (local address=00:21:e9:e4:37:f1)
+Dec 27 07:42:49 kiwi kernel: wlan0: send auth to 8a:27:ff:10:b9:2c (try 1/3)
+Dec 27 07:42:49 kiwi kernel: wlan0: send auth to 8a:27:ff:10:b9:2c (try 2/3)
+Dec 27 07:42:49 kiwi kernel: wlan0: authenticated
+Dec 27 07:42:49 kiwi kernel: wlan0: associate with 8a:27:ff:10:b9:2c (try 1/3)
+Dec 27 07:42:49 kiwi kernel: wlan0: RX ReassocResp from 8a:27:ff:10:b9:2c (capab=0x1011 status=0 aid=23)
+Dec 27 07:42:49 kiwi kernel: wlan0: associated
+Dec 27 07:42:49 kiwi kernel: wlan0: failed to set key (4, ff:ff:ff:ff:ff:ff) to hardware (-22)
+Dec 27 07:42:49 kiwi kernel: wlan0: Limiting TX power to 23 (23 - 0) dBm as advertised by 8a:27:ff:10:b9:2c
+Dec 27 07:47:17 kiwi kernel: wlan0: disconnect from AP 8a:27:ff:10:b9:2c for new auth to 6a:27:ff:10:b9:2f
+Dec 27 07:47:17 kiwi kernel: wlan0: authenticate with 6a:27:ff:10:b9:2f (local address=00:21:e9:e4:37:f1)
+Dec 27 07:47:17 kiwi kernel: wlan0: send auth to 6a:27:ff:10:b9:2f (try 1/3)
+Dec 27 07:47:17 kiwi kernel: wlan0: send auth to 6a:27:ff:10:b9:2f (try 2/3)
+Dec 27 07:47:17 kiwi kernel: wlan0: authenticated
+Dec 27 07:47:17 kiwi kernel: wlan0: associate with 6a:27:ff:10:b9:2f (try 1/3)
+Dec 27 07:47:17 kiwi kernel: wlan0: RX ReassocResp from 6a:27:ff:10:b9:2f (capab=0x1411 status=0 aid=20)
+Dec 27 07:47:17 kiwi kernel: wlan0: associated
+Dec 27 07:47:17 kiwi kernel: wlan0: failed to set key (4, ff:ff:ff:ff:ff:ff) to hardware (-22)
+Dec 27 07:47:17 kiwi kernel: wlan0: Limiting TX power to 20 (20 - 0) dBm as advertised by 6a:27:ff:10:b9:2f
+Dec 27 07:47:49 kiwi kernel: wlan0: disconnect from AP 6a:27:ff:10:b9:2f for new auth to 8a:27:ff:10:b9:2c
+Dec 27 07:47:49 kiwi kernel: wlan0: authenticate with 8a:27:ff:10:b9:2c (local address=00:21:e9:e4:37:f1)
+Dec 27 07:47:49 kiwi kernel: wlan0: send auth to 8a:27:ff:10:b9:2c (try 1/3)
+Dec 27 07:47:49 kiwi kernel: wlan0: authenticated
+Dec 27 07:47:49 kiwi kernel: wlan0: associate with 8a:27:ff:10:b9:2c (try 1/3)
+Dec 27 07:47:49 kiwi kernel: wlan0: RX ReassocResp from 8a:27:ff:10:b9:2c (capab=0x1011 status=0 aid=22)
+Dec 27 07:47:49 kiwi kernel: wlan0: associated
+Dec 27 07:47:49 kiwi kernel: wlan0: failed to set key (4, ff:ff:ff:ff:ff:ff) to hardware (-22)
+Dec 27 07:47:49 kiwi kernel: wlan0: Limiting TX power to 23 (23 - 0) dBm as advertised by 8a:27:ff:10:b9:2c

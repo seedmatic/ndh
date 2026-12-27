@@ -455,9 +455,11 @@ in
         '') storeLayers.layers}
       '';
 
-  # Detach references (image is raw bytes).
+  # Detach references (image is raw bytes). Built on the host arch (hostPkgs)
+  # so the detached copy runs natively on the builder without needing
+  # guest-arch binfmt (Exec format error), mirroring kiwi-disk-image.nix.
   diskImages =
-    guestPkgs.runCommand "${name}-detached"
+    hostPkgs.runCommand "${name}-detached"
       {
         __structuredAttrs = true;
         unsafeDiscardReferences.out = true;

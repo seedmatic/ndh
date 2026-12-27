@@ -1,0 +1,11 @@
+===== NIXOS VERSION =====
+26.11.20261214.58ac2f0 (Zokor)
+===== SYSTEM PROFILE =====
+system-25-link
+===== GENERATIONS =====
+===== INSTALLED PACKAGES count =====
+1467
+===== KERNEL STORE PATH =====
+/nix/store/kbsmqi9hbji5k2c6bqhvbmyhh2116fla-linux-6.12.121/bzImage
+===== INITRD STORE PATH =====
+/nix/store/hmc0l0jxx20sqllgfxqy69j1fszfhyy4-initrd-linux-6.12.121/initrd
