@@ -14,13 +14,12 @@
   ndh.boot.kernelParams = {
     kiwiHardware = true;
     console = "tty0";
-    earlyprintk = lib.mkForce "efi,keep";
-    earlycon = "efifb";
-    keepBootcon = true;
-    extra = [
-      "console=ttyS0,115200"
-      "video=efifb:i20"
-    ];
+    # Same early-display params as the installed kiwi, which shows its kernel log:
+    # no earlycon/keep_bootcon/video=efifb. ttyS0 serves the qemu kiwi only (no UART on the iMac).
+    earlyprintk = lib.mkForce "efi";
+    earlycon = lib.mkForce "none";
+    keepBootcon = lib.mkForce false;
+    extra = [ "console=ttyS0,115200" ];
   };
 
   # Netconsole: stream kernel log to the rescue host over UDP.
@@ -36,7 +35,6 @@
     # bare-metal host; use the catalog values when available.
   };
 
-  # sky2 and netconsole are now built into the kernel (see netconsole.nix kernelPatches);
-  # no NIC modules to load in initrd.
-
+  # sky2 and netconsole are loaded as initrd modules (no kernel patch): netconsole
+  # cannot report an early freeze, only the framebuffer can.
 }

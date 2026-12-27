@@ -510,19 +510,34 @@ The serving chain is:
 <server>-<variant>-kiwi
   -> ndh.rescueMode.netboot = kiwi-<variant>
   -> services.netbootServer.ukiImage = system.build.uki
-  -> netboot-tftp-root/nixos-netboot.efi
-  -> /private/tftpboot/nixos-netboot.efi (symlink updated at activation)
+  -> netboot-tftp-root/nixos-netboot.efi        (ipxe.efi, ~1 MB, over TFTP)
+  -> netboot-ipxe-http-payload/{boot.ipxe,nixos-netboot-uki.efi}   (over HTTP :8080)
+  -> /private/tftpboot/{nixos-netboot.efi,boot.ipxe,nixos-netboot-uki.efi}
+     (symlinks updated at activation)
 ----
 
-`netboot-server.nix` copies the UKI's `.efi` into a store-backed TFTP payload and updates the
-symlink in `postActivation`; it does not rsync an arbitrary initrd into the TFTP root.
-On the activated Darwin server, check the marker and served artifact:
+When `ipxeImage` is set (it is in `rescue-mode.nix`), the firmware downloads `ipxe.efi` over TFTP under
+the `nixos-netboot.efi` name. iPXE then fetches `boot.ipxe`, which runs
+`chain http://<serverIp>:8080/nixos-netboot-uki.efi`: the UKI is started as an EFI application, so
+Linux boots through its EFI stub and keeps the firmware framebuffer context (`efifb`). The UKI is
+served by the `ipxe-http` launchd daemon from `services.netbootServer.tftpRoot`, so it is not bound by
+the ~32 MB TFTP limit. `boot.ipxe` and the UKI are generated and linked at activation; do not edit
+files in the TFTP root by hand. Loading `vmlinuz` and `initrd` separately with iPXE `kernel`/`initrd`
+bypasses the EFI stub and leaves no framebuffer console in the initrd; do not use it.
+
+`netboot-server.nix` copies the UKI's `.efi` into a store-backed HTTP payload and updates the
+symlinks in `postActivation`; it does not rsync an arbitrary initrd into the TFTP root.
+The TFTP-root symlinks are not GC roots, so activation also pins both payloads as
+`/nix/var/nix/gcroots/ndh-netboot-tftp-payload` and `ndh-netboot-http-payload`: a garbage collection
+after a rollback or after old generations are deleted cannot leave dangling boot files.
+On the activated Darwin server, check the marker and served artifacts:
 
 [source,shell]
 ----
 cat /etc/ndh/rescue-mode.json
-readlink /private/tftpboot/nixos-netboot.efi
-shasum -a 256 /private/tftpboot/nixos-netboot.efi
+readlink /private/tftpboot/nixos-netboot.efi /private/tftpboot/boot.ipxe /private/tftpboot/nixos-netboot-uki.efi
+shasum -a 256 /private/tftpboot/nixos-netboot-uki.efi
+curl -fsS http://<serverIp>:8080/boot.ipxe
 ----
 
 Compare that hash with the selected UKI built from the same revision.
@@ -668,14 +683,17 @@ title Containers on the Darwin netboot server
 System_Ext(firmware, "Kiwi firmware", "x86_64 EFI and Apple NetBoot")
 Container_Boundary(server, "Darwin netboot server") {
   Container(bsdp, "bsdp-server.py", "Python, launchd, UDP 67", "DHCP and BSDP with a catalog reservation and client MAC filter")
-  Container(tftp, "tftpd", "macOS, launchd inetd, UDP 69", "Serves the selected EFI boot file")
-  ContainerDb(payload, "TFTP root", "Filesystem", "nixos-netboot.efi symlink to the store payload, updated at activation")
+  Container(tftp, "tftpd", "macOS, launchd inetd, UDP 69", "Serves ipxe.efi as the boot file")
+  Container(http, "ipxe-http", "Python http.server, launchd, TCP 8080", "Serves boot.ipxe and the UKI")
+  ContainerDb(payload, "TFTP root", "Filesystem", "Symlinks to the store payloads (ipxe.efi, boot.ipxe, UKI), updated at activation")
 }
 
 Rel(firmware, bsdp, "Sends DISCOVER and INFORM", "DHCP, BSDP")
 Rel(bsdp, firmware, "Returns OFFER and ACK with the reservation and boot options")
-Rel(firmware, tftp, "Requests nixos-netboot.efi", "TFTP RRQ")
-Rel(tftp, payload, "Reads the selected UKI")
+Rel(firmware, tftp, "Requests nixos-netboot.efi (ipxe.efi)", "TFTP RRQ")
+Rel(firmware, http, "iPXE fetches boot.ipxe, then chains the UKI", "HTTP")
+Rel(tftp, payload, "Reads ipxe.efi")
+Rel(http, payload, "Reads boot.ipxe and the UKI")
 ....
 
 == Sequence — from power-on to the netboot environment
@@ -688,6 +706,7 @@ sequenceDiagram
     participant FW as Kiwi EFI firmware
     participant BSDP as bsdp-server.py
     participant TFTP as tftpd
+    participant HTTP as ipxe-http
     participant INST as Kiwi netboot environment
 
     Operator->>FW: Power on, hold N
@@ -696,9 +715,11 @@ sequenceDiagram
     FW->>BSDP: DHCPINFORM (BSDP SELECT, image ID)
     BSDP-->>FW: DHCPACK (BSDP SELECT/ACK)
     FW->>TFTP: RRQ nixos-netboot.efi
-    TFTP-->>FW: Selected UKI (kernel, netboot initrd, command line)
-    Note over FW,TFTP: One EFI file contains the initrd and command line
-    FW->>INST: Run UKI through systemd-stub
+    TFTP-->>FW: ipxe.efi
+    FW->>HTTP: iPXE: GET boot.ipxe, then GET nixos-netboot-uki.efi
+    HTTP-->>FW: Selected UKI (kernel, netboot initrd, command line)
+    Note over FW,HTTP: One EFI file contains the initrd and command line; no TFTP size limit
+    FW->>INST: iPXE chains the UKI, run through systemd-stub
     par Stage-1 SSH
         INST->>INST: Request DHCP, generate ephemeral Ed25519 key, start sshd
         Operator->>INST: Verify fingerprint and authenticate with operator key
@@ -755,7 +776,9 @@ policy through `modules/darwin/security.nix`; its existing operator-specific rul
 * *EFI, not BIOS.* kiwi's firmware is 64-bit EFI (verified). Apple's N-boot cannot run a BIOS
   loader, so `pxelinux.0` was wrong. The firmware runs one EFI binary and cannot pass an initrd or a
   command line, so the boot file is a *UKI* (Unified Kernel Image): kernel + netboot ramdisk +
-  cmdline in a single `.efi` (systemd-stub). No iPXE, no second DHCP round.
+  cmdline in a single `.efi` (systemd-stub). A small iPXE binary (`packages/ndh-ipxe`, built on
+  x86_64-linux) is the TFTP payload and chains the UKI over HTTP, past the ~32 MB TFTP limit; the
+  UKI, not a separate kernel/initrd, is what iPXE starts, so the EFI stub and `efifb` are preserved.
 * *Where it comes from.* `modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix` produce
   `nixosConfigurations.kiwi-netrescue` and `kiwi-netinstall`, selected by the Darwin server variant.
   Rescue adds `netboot-erofs-zvol-store.nix` to read the installed EROFS layers; install adds
@@ -766,8 +789,8 @@ policy through `modules/darwin/security.nix`; its existing operator-specific rul
 * *Kernel params.* Same kernel line and defective-RAM `memmap=16K$0x7b160000` as the installed kiwi;
   the installer has sshd (operator key for root), ZFS support and tools for the bundled disko script.
 * *Delivery.* `rescue-mode.nix` selects the UKI; `netboot-server.nix` prepares its payload and updates
-  the TFTP symlink at activation. The UKI is an x86_64-linux build.
-* *Firmware payload over TFTP.* Only the initial EFI download is defined here. Later closure transfers
+  the TFTP and HTTP symlinks at activation. The UKI is an x86_64-linux build.
+* *Firmware payload.* TFTP delivers only `ipxe.efi`; HTTP delivers the UKI. Only the initial EFI download is defined here. Later closure transfers
   and installation are separate work. The physical rescue link does not itself provide internet NAT;
   the emulator additionally has a QEMU user-network LAN NIC.
 * *Separate DHCP and BSDP.* A split into a BOOTP/DHCP server plus a BSDP proxy was considered and
@@ -789,8 +812,10 @@ Apple's daemon; that requires an explicit `launchctl enable system/com.apple.tft
 * Authenticated SSH in stage 1 with the ephemeral key, including daemon restart and reboot behavior.
 * Read-only `tank` import, by-label zvol discovery, all three EROFS mounts and complete rescue store closure.
 * Netinstall boot with an empty disk, remaining in stage 1, and installed-store finalization.
-* A complete physical Kiwi boot, Apple's firmware EFI/TFTP size limits and transfer time.
-  Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ.
+* A complete physical Kiwi boot, and transfer time.
+  Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ, and `/var/log/ipxe-http.log` for the UKI request.
+* The iPXE → UKI chain: whether the iMac's UGA framebuffer survives iPXE so that `efifb`
+  (`video=efifb:i20`) shows the initrd kernel messages on the local console. Not yet tested on hardware.
 
 == Standalone identity and remaining installation work
 

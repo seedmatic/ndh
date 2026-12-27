@@ -26,6 +26,17 @@ let
   # The Apple EFI firmware (N key) runs a single EFI binary fetched over TFTP.
   # When ipxeImage is set, serve iPXE (which chains to boot.ipxe over HTTP)
   # instead of the UKI, bypassing the TFTP/UKI size limit.
+  ipxeUkiFile = "nixos-netboot-uki.efi";
+  ipxeBootScript = ndh.store.writeText "netboot-ipxe-boot" ''
+    #!ipxe
+    dhcp
+    chain http://${cfg.serverIp}:8080/${ipxeUkiFile}
+  '';
+  ipxeHttpPayload = ndh.store.runCommand "netboot-ipxe-http-payload" { } ''
+    mkdir -p $out
+    cp ${ipxeBootScript} $out/boot.ipxe
+    cp ${cfg.ukiImage}/*.efi $out/${ipxeUkiFile}
+  '';
   tftpPayload = pkgs.runCommand "netboot-tftp-root" { } ''
     mkdir -p $out
     ${
@@ -93,8 +104,8 @@ in
       description = ''
         URL of the iPXE boot script (boot.ipxe) served over HTTP. When set,
         the BSDP server detects iPXE clients (requests without option 43) and
-        sends this URL instead of BOOTFILE, enabling HTTP-based kernel/initrd
-        loading that bypasses the TFTP/UKI size limit.
+        sends this URL instead of BOOTFILE. The script chainloads the UKI over
+        HTTP so Linux starts through its EFI stub.
       '';
     };
 
@@ -156,10 +167,17 @@ in
       fi
     '';
 
-    # Sync the boot payload into the TFTP root (tftpd cannot follow the store path)
+    # Sync the boot payload into the TFTP root (tftpd cannot follow the store path). The symlinks are not
+    # GC roots and the generation only keeps them while it exists, so pin the payloads explicitly.
     system.activationScripts.postActivation.text = ''
-      mkdir -p ${cfg.tftpRoot}
+      mkdir -p ${cfg.tftpRoot} /nix/var/nix/gcroots
+      ln -sfn ${tftpPayload} /nix/var/nix/gcroots/ndh-netboot-tftp-payload
       ln -sfn ${tftpPayload}/${cfg.bootfile} ${cfg.tftpRoot}/${cfg.bootfile}
+      ${lib.optionalString (cfg.ipxeImage != null) ''
+        ln -sfn ${ipxeHttpPayload} /nix/var/nix/gcroots/ndh-netboot-http-payload
+        ln -sfn ${ipxeHttpPayload}/boot.ipxe ${cfg.tftpRoot}/boot.ipxe
+        ln -sfn ${ipxeHttpPayload}/${ipxeUkiFile} ${cfg.tftpRoot}/${ipxeUkiFile}
+      ''}
     '';
 
     # TFTP server (macOS native)

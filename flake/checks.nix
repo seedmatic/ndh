@@ -2726,7 +2726,10 @@ in
         };
         nixosConfigurations = self.nixosConfigurations // {
           fixture-netinstall.config = {
-            system.build.uki = pkgs.writeText "fixture-netinstall-uki" "";
+            system.build.uki = pkgs.runCommand "fixture-netinstall-uki" { } ''
+              mkdir -p $out
+              touch $out/fixture.efi
+            '';
             ndh.netconsole.port = 16666;
           };
         };
@@ -2738,7 +2741,10 @@ in
       };
       fixture =
         (self.darwinConfigurations.bioskop.extendModules {
-          specialArgs.self = fixtureSelf;
+          specialArgs = {
+            self = fixtureSelf;
+            pkgsLinux = pkgsFor { system = "x86_64-linux"; };
+          };
           modules = [
             ../modules/darwin/rescue-mode.nix
             {
@@ -2746,10 +2752,20 @@ in
                 target = "fixture";
                 variant = "netinstall";
               };
+              services.netbootServer.tftpRoot = "/tmp/fixture-tftpboot";
             }
           ];
         }).config;
     in
+    assert lib.assertMsg (
+      lib.hasInfix "boot.ipxe" fixture.system.activationScripts.postActivation.text
+      && lib.hasInfix "nixos-netboot-uki.efi" fixture.system.activationScripts.postActivation.text
+      && lib.elem fixture.services.netbootServer.tftpRoot fixture.launchd.daemons.ipxe-http.serviceConfig.ProgramArguments
+    ) "netboot-server-variants: iPXE must publish its boot script and UKI over HTTP";
+    assert lib.assertMsg (
+      lib.hasInfix "/nix/var/nix/gcroots/ndh-netboot-tftp-payload" fixture.system.activationScripts.postActivation.text
+      && lib.hasInfix "/nix/var/nix/gcroots/ndh-netboot-http-payload" fixture.system.activationScripts.postActivation.text
+    ) "netboot-server-variants: served boot payloads must be pinned by GC roots";
     assert lib.assertMsg (lib.all (
       server:
       !(self.darwinConfigurations.${server.name}.config.services.netbootServer.enable or false)

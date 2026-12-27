@@ -61,9 +61,8 @@ in
     # Netboot installer UKI (autonome, réseau/SSH en initrd, zfs/disko).
     # Le rescue atterrit sur l'environnement netboot, pas sur bringup.
     ukiImage = netboot.system.build.uki;
-    # iPXE chainloading: serve kernel+initrd over HTTP to bypass the TFTP/UKI
-    # size limit (~32MB). The BSDP server detects iPXE clients and sends this
-    # URL instead of the UKI bootfile.
+    # iPXE chainloading: serve boot.ipxe and the UKI over HTTP to bypass the
+    # TFTP size limit. iPXE chains to the UKI so Linux starts through its EFI stub.
     ipxeBootUrl = "http://${link.serverIp}:8080/boot.ipxe";
     # Serve iPXE over TFTP instead of the UKI. When set, the TFTP payload
     # is ipxe.efi, which chains to boot.ipxe over HTTP.
@@ -88,7 +87,7 @@ in
         "http.server"
         "8080"
         "--directory"
-        "/private/tftpboot"
+        server.tftpRoot
       ];
       KeepAlive = true;
       RunAtLoad = true;
