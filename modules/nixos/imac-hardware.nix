@@ -59,30 +59,6 @@ in
   boot.extraModulePackages = [ ];
   boot.supportedFilesystems = [ "zfs" ];
 
-  fileSystems."/" = {
-    device = lib.mkDefault "${poolName}/root";
-    fsType = "zfs";
-  };
-
-  fileSystems."/home" = {
-    device = lib.mkDefault "${poolName}/home";
-    fsType = "zfs";
-  };
-
-  fileSystems."/nix" = {
-    device = lib.mkDefault "${poolName}/nix";
-    fsType = "zfs";
-  };
-
-  fileSystems."/boot" = {
-    device = lib.mkDefault "/dev/disk/by-partlabel/${config.imac.espLabel}";
-    fsType = "vfat";
-    options = [
-      "fmask=0077"
-      "dmask=0077"
-    ];
-  };
-
   swapDevices = [ ];
 
   networking.useDHCP = lib.mkDefault true;

@@ -1,1 +1,1 @@
-import ../../modules/nixos/imac-hardware.nix
+(import ../../modules/nixos/imac-hardware.nix { })

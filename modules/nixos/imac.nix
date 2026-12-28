@@ -53,6 +53,30 @@
       espLabel = config.imac.espLabel;
     in
     {
+      fileSystems."/" = {
+        device = poolName + "/root";
+        fsType = "zfs";
+      };
+
+      fileSystems."/home" = {
+        device = poolName + "/home";
+        fsType = "zfs";
+      };
+
+      fileSystems."/nix" = {
+        device = poolName + "/nix";
+        fsType = "zfs";
+      };
+
+      fileSystems."/boot" = {
+        device = "/dev/disk/by-partlabel/" + espLabel;
+        fsType = "vfat";
+        options = [
+          "fmask=0077"
+          "dmask=0077"
+        ];
+      };
+
       system.stateVersion = "26.11";
 
       ndh.boot.kernelParams = {
