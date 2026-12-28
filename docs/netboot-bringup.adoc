@@ -919,6 +919,6 @@ or treat the ephemeral rescue key as the installed host's persistent SSH identit
 
 == See also
 
-* xref:netboot-kiwi-private.adoc[] — hands-on notes and validation log
-* `docs/kiwi-nixos.md` — historical manual installation and disk-image notes; not a validated
-  automated netinstall procedure. Recheck its disk/mount examples against the current EROFS layout.
+* `docs/kiwi-netboot-baremetal-investigation.md` — open bare-metal UKI investigation
+* `docs/kiwi-nixos.md` — Kiwi hardware notes
+* xref:netboot-kiwi-private.adoc[] — hardware checks for the 27-inch iMac
