@@ -702,6 +702,50 @@ mkdir /mnt/nix/.rw-store/work /mnt/nix/store`). This is a same-dataset rename.
 The rescue has no `nixos-enter`, `nix` or `nixos-rebuild`: use `chroot` into the installed profile. The home of
 root is `/var/empty`; stage files under `/tmp`. Run each command separately: appending a path to `nix-env --set` fails.
 
+
+=== Replacing the external rescue disk
+
+When the external USB disk is replaced (new disk, new partition GUID), the EFI boot entry
+Boot0004 (Kiwi external recovery) must be updated to point to the new partition, otherwise
+the firmware boots the internal disk instead. The Apple firmware does not honor BootNext
+for a partition whose GUID differs from the original blessed disk.
+
+Procedure (run on kiwi, with the new disk attached as /dev/sdb):
+
+. Verify the new disk's ESP:
+
+  blkid /dev/sdb1   # should show UUID="12CE-A600", PARTLABEL="kiwi-ESP-ext"
+
+. Create or update the EFI boot entry:
+
+  efibootmgr=/var/lib/ndh-external-recovery/efibootmgr/bin/efibootmgr
+  # Remove the old entry (if it points to a different partition GUID)
+  $efibootmgr --delete-bootnum --bootnum 0004 2>/dev/null || true
+  # Create a new entry for the new disk
+  $efibootmgr --create --disk /dev/sdb --part 1 --loader '\EFI\BOOT\BOOTX64.EFI' --label 'Kiwi external recovery'
+  # Verify
+  $efibootmgr | grep -i 'external recovery'
+
+. Arm the external boot (one-shot) and reboot:
+
+  export LIBMOUNT_FORCE_MOUNT2=1
+  mount -t vfat /dev/disk/by-uuid/12CE-A600 /mnt/ndh-ext-esp
+  bootctl --esp-path=/mnt/ndh-ext-esp set-oneshot <entry-id>
+  $efibootmgr --bootnext 0004
+  umount /mnt/ndh-ext-esp
+  systemctl reboot
+
+NOTE: The Apple firmware uses "blessing" (NVRAM efi-boot-device) for the default
+boot, but efibootmgr standard UEFI entries work for one-shot BootNext boots.
+If BootNext is not honored, use the boot picker (hold Option at chime) to
+select the external disk manually, then bless it from macOS.
+
+NOTE: If the FAT32 on the new disk won't mount on macOS (stricter than Linux),
+run fsck.vfat -a on the ESP from Linux first. The conv=sparse option in dd
+can corrupt the FAT32; always use conv=fsync (or conv=notrunc,fsync).
+
+
+
 === Known state of the netboot UKI on bare metal
 
 On the emulator, the chain DHCP → `ipxe.efi` → `boot.ipxe` → UKI boots and answers SSH. On the real iMac, the same
