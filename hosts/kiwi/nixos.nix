@@ -11,7 +11,7 @@
   imac.memMiB = (import ./imac.nix).memMiB;
   imac.poolName = poolName;
   imac.espLabel = espLabel;
-  # Override fileSystems to ensure correct pool/ESP (imac-hardware.nix uses mkDefault)
+  # Override fileSystems (imac-hardware.nix uses mkDefault, so plain assignment wins)
   fileSystems."/" = {
     device = poolName + "/root";
     fsType = "zfs";
