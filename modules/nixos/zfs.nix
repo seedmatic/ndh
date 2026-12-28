@@ -816,7 +816,10 @@ in
           # accidental import-on-wrong-host.  Acceptable for a
           # single-operator fleet where the operator owns hostid
           # changes deliberately.
-          forceImportAll = true;
+          # Only force-import all pools when the root pool is "tank" (internal disk).
+          # On the external bringup disk (pool "kiwi"), the internal disk is also
+          # present and forceImportAll would import "tank" too.
+          forceImportAll = (lib.attrByPath [ "imac" "poolName" ] "tank" config) == "tank";
           devNodes = lib.mkForce "/dev";
           # Derive the import list from the disko config so a new pool added
           # to zfs-disko-config.nix automatically gets its corresponding

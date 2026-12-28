@@ -131,7 +131,11 @@
 
         zfs = {
           forceImportRoot = true;
-          forceImportAll = true;
+          # Only force-import all pools on the internal disk (pool "tank").
+          # On the external bringup disk (pool "kiwi"), the internal disk is
+          # also present and forceImportAll would import "tank" too, causing
+          # the system to run on tank datasets instead of kiwi.
+          forceImportAll = poolName == "tank";
           extraPools = [ ];
           devNodes = "/dev";
           requestEncryptionCredentials = false;
