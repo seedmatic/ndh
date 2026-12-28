@@ -7,7 +7,8 @@
 }:
 
 let
-  poolName = config.imac.poolName;
+  # Derive pool name from ESP label since config.imac.poolName override is not reliably propagated.
+  poolName = if config.imac.espLabel == "kiwi-ESP-ext" then "kiwi" else "tank";
 in
 
 {

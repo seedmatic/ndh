@@ -1608,8 +1608,12 @@ rec {
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           pkgs = pkgsFor { system = "x86_64-linux"; };
+          specialArgs = { inherit poolName espLabel; };
           modules = [
-            ../hosts/kiwi/nixos.nix
+            (import ../hosts/kiwi/nixos.nix {
+              poolName = poolName;
+              espLabel = espLabel;
+            })
             ../hosts/kiwi/hardware-configuration.nix
             {
               config.imac.poolName = poolName;

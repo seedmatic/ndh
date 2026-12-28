@@ -705,10 +705,20 @@ root is `/var/empty`; stage files under `/tmp`. Run each command separately: app
 === Known state of the netboot UKI on bare metal
 
 On the emulator, the chain DHCP → `ipxe.efi` → `boot.ipxe` → UKI boots and answers SSH. On the real iMac, the same
-UKI, started from the external ESP (no iPXE involved), freezes after `EFI stub:` with no network. The same kernel
+UKI, started from the external ESP (no iPXE involved), freezes after the systemd-stub message
+`EFI stub: Loaded initrd from LINUX_EFI_INITRD_MEDIA_GUID device path` with no network. The same kernel
 (bit-identical) and the same initrd and command line, loaded as separate files by systemd-boot (entry
-`kiwi-netboot-split.conf`), boot and answer SSH. The UKI packaging (systemd-stub and the single 54 MB PE) is the
-failing factor. See `docs/kiwi-netboot-baremetal-investigation.md`.
+`kiwi-netboot-split.conf`), boot and answer SSH. Root cause identified on 2026-12-28: the iMac8,1 Apple firmware
+mishandles the `LINUX_EFI_INITRD_MEDIA_GUID` `LoadFile2` protocol that systemd-stub uses to hand the embedded
+initrd to the kernel's EFI stub (a known incompatibility also seen on Dell/NUC firmware). Bisected on hardware:
+a 14 MB minimal UKI (busybox init) freezes identically, with and without `memmap=16K$0x7b160000`, so neither the
+54 MB size nor the initrd contents nor `memmap` are the cause; the stub's initrd handover itself is. Only
+systemd 262/262.2 stubs are available in the store, so a materially older stub could not be tested.
+Consequences: UKI (and any iPXE flow that relies on the same GUID mechanism) is not viable on this firmware.
+The working bare-metal path is systemd-boot type-1 entries (kernel + initrd separate, direct handover).
+Netboot on this hardware therefore requires either an initrd embedded in the kernel (`CONFIG_INITRAMFS_SOURCE`,
+costly to rebuild per update) or abandoning the Apple NetBoot/UKI route. See
+`docs/kiwi-netboot-baremetal-investigation.md`.
 
 === Display and fans
 

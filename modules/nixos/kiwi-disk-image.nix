@@ -22,8 +22,11 @@ import ./netinstall-image.nix (
           system = "x86_64-linux";
           pkgs = guestPkgs;
           modules = [
-            ../../hosts/kiwi/nixos.nix
-            { config.imac = { inherit poolName espLabel; }; }
+            (import ../../hosts/kiwi/nixos.nix { inherit poolName espLabel; })
+            {
+              config.imac.poolName = lib.mkForce poolName;
+              config.imac.espLabel = lib.mkForce espLabel;
+            }
           ]
           ++ extraModules;
         };
