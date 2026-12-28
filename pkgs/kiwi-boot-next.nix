@@ -13,7 +13,7 @@ pkgs.writeShellApplication {
     usage() {
       echo "usage: kiwi-boot-next internal|external|netboot [--host HOST] [--no-reboot]" >&2
       echo "env: KIWI_BOOT_HOST (default kiwi), KIWI_EXTERNAL_ESP_UUID (12CE-A600)," >&2
-      echo "     KIWI_EXTERNAL_ENTRY (kiwi-external-test.conf), KIWI_EXTERNAL_BOOTNUM (0004)," >&2
+      echo "     KIWI_EXTERNAL_ENTRY (kiwi-netboot-split.conf), KIWI_EXTERNAL_BOOTNUM (0004)," >&2
       echo "     KIWI_EFIBOOTMGR (/var/lib/ndh-external-recovery/efibootmgr/bin/efibootmgr)" >&2
       exit 2
     }
@@ -38,7 +38,7 @@ pkgs.writeShellApplication {
     ssh -o BatchMode=yes -o ConnectTimeout=10 "root@$host" bash -s -- \
       "$mode" "$reboot" \
       "''${KIWI_EXTERNAL_ESP_UUID:-12CE-A600}" \
-      "''${KIWI_EXTERNAL_ENTRY:-kiwi-external-test.conf}" \
+      "''${KIWI_EXTERNAL_ENTRY:-kiwi-netboot-split.conf}" \
       "''${KIWI_EXTERNAL_BOOTNUM:-0004}" \
       "''${KIWI_EFIBOOTMGR:-/var/lib/ndh-external-recovery/efibootmgr/bin/efibootmgr}" <<'REMOTE'
     set -euo pipefail
@@ -53,7 +53,8 @@ pkgs.writeShellApplication {
     esp=/mnt/ndh-external-esp-check
     install -d -m 0700 "$esp"
     mount -t vfat -o fmask=0077,dmask=0077 "/dev/disk/by-uuid/$1" "$esp"
-    test -s "$esp/loader/entries/$2"
+    # type-1 entry (loader/entries) or UKI (EFI/Linux)
+    test -s "$esp/loader/entries/$2" || test -s "$esp/EFI/Linux/$2"
     bootctl --esp-path="$esp" set-oneshot "$2"
     EFI
         "$manager" --bootnext "$bootnum"

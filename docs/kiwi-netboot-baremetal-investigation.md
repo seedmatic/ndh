@@ -38,9 +38,8 @@ lights up when `radeon` loads (about 75 s on a full system).
 ## Method
 
 - Change one thing per boot; use the external ESP (`/boot` of the external system, UUID `12CE-A600`) and
-  `bootctl set-oneshot <entry>` or `kiwi-boot-next external`. `KIWI_EXTERNAL_ENTRY` still defaults to
-  `kiwi-external-test.conf` (a type-1 entry); a UKI entry id is its filename under `EFI/Linux/`, which the script's
-  check (`test -s loader/entries/<id>`) does not support. Fix or bypass it.
+  `bootctl set-oneshot <entry>` or `kiwi-boot-next external`. `KIWI_EXTERNAL_ENTRY` defaults to
+  `kiwi-netboot-split.conf`; the script accepts a type-1 entry (`loader/entries/`) or a UKI (`EFI/Linux/<file>`).
 - Do not import the internal pool `tank` for diagnostics; keep it untouched.
 - Stop the user's emulator before testing on hardware: it uses the same MAC (`00:22:41:2d:98:66`) and IP.
 - Netconsole (`netconsole=6666@172.32.0.10/eth0,…`) and pstore (`memmap`) are the only post-stub channels; check

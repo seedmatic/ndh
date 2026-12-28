@@ -28,7 +28,7 @@ as separate files boot and answer SSH.
 
 |Internal and external disks
 |Internal `tank` boots the EROFS overlay layout; the external disk (pool `kiwi`) is the maintenance system.
-|`kiwi-boot-next external` still targets a removed entry.
+|`kiwi-boot-next external` boots the `kiwi-netboot-split.conf` entry (override with `KIWI_EXTERNAL_ENTRY`).
 
 |Netinstall and netrescue
 |Stage-1 images without squashfs, streamed bundle, ephemeral stage-1 SSH keys.
