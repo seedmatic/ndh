@@ -21,6 +21,7 @@ import ./netinstall-image.nix (
         lib.nixosSystem {
           system = "x86_64-linux";
           pkgs = guestPkgs;
+          specialArgs = { inherit poolName espLabel; };
           modules = [
             (import ../../hosts/kiwi/nixos.nix { inherit poolName espLabel; })
             {

@@ -60,17 +60,17 @@ in
   boot.supportedFilesystems = [ "zfs" ];
 
   fileSystems."/" = {
-    device = "${poolName}/root";
+    device = lib.mkDefault "${poolName}/root";
     fsType = "zfs";
   };
 
   fileSystems."/home" = {
-    device = "${poolName}/home";
+    device = lib.mkDefault "${poolName}/home";
     fsType = "zfs";
   };
 
   fileSystems."/nix" = {
-    device = "${poolName}/nix";
+    device = lib.mkDefault "${poolName}/nix";
     fsType = "zfs";
   };
 
