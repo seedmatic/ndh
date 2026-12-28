@@ -643,6 +643,84 @@ preserve the pool, mounted datasets and completion markers before attempting fin
 It does not reboot automatically. Inspect `/mnt/boot` and the installed system profile before rebooting.
 After an error, inspect the pool and mounts rather than retrying blindly: formatting is not reversible.
 
+== Kiwi boot flows: internal, external and netboot
+
+Kiwi (iMac8,1, Radeon RV630, Apple UGA firmware without GOP) has three boot sources. Selecting one:
+`kiwi-boot-next internal|external|netboot` (`pkgs/kiwi-boot-next.nix`), or the Apple boot picker (hold Option),
+or N at the chime for Apple NetBoot.
+
+[cols="1,2,3"]
+|===
+|Flow |Medium and loader |System and store
+
+|Internal
+|`sda1` ESP (partlabel `kiwi-ESP`), systemd-boot, type-1 entries written by `switch-to-configuration boot`.
+|Pool `tank` (`tank/root`, `tank/home`, `tank/nix`). `/nix/store` is an overlay of the three EROFS zvols
+(`tank/nix-store-{nixos,imac,host}`, labels `nix-nixos`, `nix-imac`, `nix-host`) over the upper
+`/nix/.rw-store/upper` on `tank/nix`. Defined by `netinstall-erofs-store-mount.nix`.
+
+|External
+|`sdb1` ESP (UUID `12CE-A600`, partlabel `kiwi-ESP-ext`), same systemd-boot, firmware entry Boot0004.
+|Pool `kiwi` (`kiwi/root`, `kiwi/home`, `kiwi/nix`): the `kiwi-bringup` configuration. Used to maintain the internal
+disk without writing to it. `tank` is visible but not imported unless a procedure imports it.
+
+|Netboot
+|Apple NetBoot (BSDP/TFTP): `ipxe.efi` → HTTP `boot.ipxe` → rescue UKI (`kiwi-netboot-kexec`, target
+`ndh-netinstall.target`). Rootfs is RAM; no pool is imported; the initrd never pivots.
+|Installation and repair over SSH (`rescue.kiwi`). Nothing is written to a disk unless an operator step does it.
+|===
+
+[mermaid]
+....
+flowchart LR
+  power[Power on] --> pick{Boot source}
+  pick -->|default / Option| sdb[(sdb1 ESP, external)]
+  pick -->|default / Option| sda[(sda1 ESP, internal)]
+  pick -->|N at chime| bsdp[BSDP on bioskop]
+  bsdp --> tftp[TFTP ipxe.efi]
+  tftp --> http[HTTP boot.ipxe]
+  http --> uki[Rescue UKI]
+  sda --> gen[Generation N on tank + EROFS overlay]
+  sdb --> ext[kiwi-bringup on pool kiwi]
+  uki --> ram[RAM rootfs, SSH on rescue link]
+....
+
+=== Migrating a disk to the EROFS layout without formatting
+
+The bundle installer (`install.sh`) formats the disk. To convert an existing `tank` that still has a plain
+`/nix/store`, from a rescue that does not mount `tank`'s store:
+
+. `zfs snapshot -r tank@before-erofs`; import with `zpool import -N -f -R /mnt tank`.
+. `zfs create -s -V <capacity> tank/nix-store-{nixos,imac,host}` using the capacities in
+`netinstall-store-layers.nix`; stream each image from `kiwi-install-bundle` with
+`dd of=/dev/zvol/tank/nix-store-<layer> bs=4M conv=fsync` and compare the SHA-256 in `layers.tsv`.
+. Mount `tank/root`, `tank/nix`, `tank/home` and the ESP under `/mnt`; move the old store into the overlay
+upper (`mkdir /mnt/nix/.rw-store; mv /mnt/nix/store /mnt/nix/.rw-store/upper;
+mkdir /mnt/nix/.rw-store/work /mnt/nix/store`). This is a same-dataset rename.
+. In a chroot with `/proc`, `/sys` and `/dev` bound and `NIX_REMOTE=local`, run
+`nix-store --load-db < registration`, then register the target with
+`nix-env -p /nix/var/nix/profiles/system --set <system-path>` and
+`/nix/var/nix/profiles/system/bin/switch-to-configuration boot`.
+. Export `tank`; boot the new entry once with `bootctl set-oneshot` before making it the default.
+
+The rescue has no `nixos-enter`, `nix` or `nixos-rebuild`: use `chroot` into the installed profile. The home of
+root is `/var/empty`; stage files under `/tmp`. Run each command separately: appending a path to `nix-env --set` fails.
+
+=== Known state of the netboot UKI on bare metal
+
+On the emulator, the chain DHCP → `ipxe.efi` → `boot.ipxe` → UKI boots and answers SSH. On the real iMac, the same
+UKI, started from the external ESP (no iPXE involved), freezes after `EFI stub:` with no network. The same kernel
+(bit-identical) and the same initrd and command line, loaded as separate files by systemd-boot (entry
+`kiwi-netboot-split.conf`), boot and answer SSH. The UKI packaging (systemd-stub and the single 54 MB PE) is the
+failing factor. See `docs/kiwi-netboot-baremetal-investigation.md`.
+
+=== Display and fans
+
+Without GOP there is no `efifb`/`simpledrm`: the console lights up when `radeon` KMS loads (about 75 s on a full
+system). A long black screen alone does not prove a hang. Fans need the `applesmc` kernel module
+(`boot.kernelModules` in `imac.nix`); `fan-control.service` sets `fan2` to 2000 rpm only if
+`/sys/devices/platform/applesmc.768/fan2_manual` exists.
+
 == Current Kiwi link
 
 [cols="1,3"]
