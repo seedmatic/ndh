@@ -4,9 +4,8 @@
 
 This note explains how UEFI firmware (OVMF in qemu) selects and launches a
 bootloader, why the EFI shell is not always present in the firmware, and how
-kiwi's rescue disk / `shellBoot` mechanism plugs into that. It complements
-`efi-shell-in-firmware-prompt.md`, which is a ready-to-use prompt to build an
-OVMF variant that embeds the shell.
+kiwi's rescue disk / `shellBoot` mechanism plugs into that. The OVMF variant that
+embeds the shell is `pkgs/qemu-efi-shell-firmware.d`.
 
 == UEFI boot sequence (simplified)
 
@@ -68,7 +67,7 @@ the base OVMF firmware. Three ways to get it:
    build runs `edk2-vars-generator.py`, which copies `Shell.efi` into the
    vars template and registers it as a default boot entry. With that, OVMF
    boots straight into the shell even with no disk attached. This is what
-   `efi-shell-in-firmware-prompt.md` asks for.
+   `pkgs/qemu-efi-shell-firmware.d` builds.
 2. *On a disk* as `\EFI\BOOT\BOOTX64.EFI` (or another boot entry): this is
    what kiwi's rescue disk and `shellBoot` disk do. OVMF's boot manager
    launches it via the fallback path.

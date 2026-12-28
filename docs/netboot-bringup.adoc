@@ -10,35 +10,30 @@ point-to-point Ethernet link to a Darwin server. Every Darwin host in the fleet 
 target; the plain host configuration runs no netboot server. The former NixOS-side
 dnsmasq/proxyDHCP module remains removed: these server variants are Darwin-only.
 
-== Implementation and validation status (2026-12-25)
-
-This document describes the current code, not an end-to-end installation already validated.
+== Implementation and validation status (2026-12-28)
 
 [cols="2,3,3"]
 |===
-|Area |Implemented |Validation boundary
+|Area |State |Open
 
-|Fleet variants
-|Explicit server/target selection, UKI serving and rescue-link marker.
-|The updated rescue configuration evaluates. The full server-variant check requires disko-derived bundle inputs.
+|Emulator netboot
+|DHCP/BSDP → `ipxe.efi` (TFTP) → `boot.ipxe` (HTTP) → UKI → SSH on the rescue link, validated with `qemu-host`.
+|The vmnet gateway fix (`--vmnet-gateway`) is committed but needs a `darwin-rebuild switch` on the server.
 
-|Kiwi netrescue
-|Initrd without the appended squashfs; writable `tank`, read-only snapshot lowers and three EROFS layers.
-|Import/mount configuration evaluates. The updated UKI and writable maintenance still need a VM boot test.
+|Bare-metal netboot
+|The same UKI started from the external ESP freezes after `EFI stub:`; the same kernel, initrd and command line
+as separate files boot and answer SSH.
+|The UKI container (systemd-stub, single PE) on Apple UGA firmware. See
+`kiwi-netboot-baremetal-investigation.md`.
 
-|Kiwi netinstall
-|Tool-equipped installation initrd without squashfs; a separate streamed installation bundle.
-|Installation is explicitly invoked over SSH, not started at boot. Persistent identity provisioning and an end-to-end install remain unvalidated.
+|Internal and external disks
+|Internal `tank` boots the EROFS overlay layout; the external disk (pool `kiwi`) is the maintenance system.
+|`kiwi-boot-next external` still targets a removed entry.
 
-|Stage-1 SSH
-|Operator public key and ephemeral host-key generation before `sshd`, in both Kiwi variants.
-|Both configurations and generated units evaluate. The new SSH connection still needs a boot test.
+|Netinstall and netrescue
+|Stage-1 images without squashfs, streamed bundle, ephemeral stage-1 SSH keys.
+|End-to-end installation through the bundle is not validated on hardware.
 |===
-
-The emulator has reached stage 1: the operator reported `sshd: no hostkeys available -- exiting`.
-The ephemeral-key change addresses that failure; it does not by itself prove a successful SSH login.
-Previous DHCP and UKI/TFTP observations are historical evidence, not validation of every current variant
-or of a complete boot on the physical iMac.
 
 == Fleet server variants and target selection
 
@@ -519,11 +514,12 @@ The serving chain is:
 When `ipxeImage` is set (it is in `rescue-mode.nix`), the firmware downloads `ipxe.efi` over TFTP under
 the `nixos-netboot.efi` name. iPXE then fetches `boot.ipxe`, which runs
 `chain http://<serverIp>:8080/nixos-netboot-uki.efi`: the UKI is started as an EFI application, so
-Linux boots through its EFI stub and keeps the firmware framebuffer context (`efifb`). The UKI is
+Linux boots through its EFI stub (systemd-stub). The UKI is
 served by the `ipxe-http` launchd daemon from `services.netbootServer.tftpRoot`, so it is not bound by
 the ~32 MB TFTP limit. `boot.ipxe` and the UKI are generated and linked at activation; do not edit
-files in the TFTP root by hand. Loading `vmlinuz` and `initrd` separately with iPXE `kernel`/`initrd`
-bypasses the EFI stub and leaves no framebuffer console in the initrd; do not use it.
+files in the TFTP root by hand. On bare metal this UKI freezes after `EFI stub:`, while the same kernel and
+initrd loaded as separate files boot (see "Known state of the netboot UKI on bare metal"); the iPXE
+`kernel`/`initrd` path is therefore a candidate fix, not an excluded option.
 
 `netboot-server.nix` copies the UKI's `.efi` into a store-backed HTTP payload and updates the
 symlinks in `postActivation`; it does not rsync an arbitrary initrd into the TFTP root.
@@ -855,8 +851,8 @@ policy through `modules/darwin/security.nix`; its existing operator-specific rul
   loader, so `pxelinux.0` was wrong. The firmware runs one EFI binary and cannot pass an initrd or a
   command line, so the boot file is a *UKI* (Unified Kernel Image): kernel + netboot ramdisk +
   cmdline in a single `.efi` (systemd-stub). A small iPXE binary (`packages/ndh-ipxe`, built on
-  x86_64-linux) is the TFTP payload and chains the UKI over HTTP, past the ~32 MB TFTP limit; the
-  UKI, not a separate kernel/initrd, is what iPXE starts, so the EFI stub and `efifb` are preserved.
+  x86_64-linux) is the TFTP payload and chains the UKI over HTTP, past the ~32 MB TFTP limit.
+  Kiwi's firmware is UGA without GOP, so there is no `efifb`: the console appears when `radeon` loads.
 * *Where it comes from.* `modules/nixos/nerd-netboot.nix` + `hosts/kiwi/netboot.nix` produce
   `nixosConfigurations.kiwi-netrescue` and `kiwi-netinstall`, selected by the Darwin server variant.
   Rescue adds `netboot-erofs-zvol-store.nix` to read the installed EROFS layers; install adds
@@ -885,15 +881,9 @@ Apple's daemon; that requires an explicit `launchctl enable system/com.apple.tft
 
 == Not yet validated
 
-* A previous Darwin system/UKI build and deployed TFTP hash comparison were recorded. Rebuild and
-  compare the selected variant after the SSH change; these observations do not validate the new UKI.
-* Authenticated SSH in stage 1 with the ephemeral key, including daemon restart and reboot behavior.
-* Read-only `tank` import, by-label zvol discovery, all three EROFS mounts and complete rescue store closure.
+* Authenticated SSH in stage 1 on hardware, including daemon restart and reboot behavior.
 * Netinstall boot with an empty disk, remaining in stage 1, and installed-store finalization.
-* A complete physical Kiwi boot, and transfer time.
-  Check `/var/log/bsdp-server.log` and the `tftpd` log for the RRQ, and `/var/log/ipxe-http.log` for the UKI request.
-* The iPXE → UKI chain: whether the iMac's UGA framebuffer survives iPXE so that `efifb`
-  (`video=efifb:i20`) shows the initrd kernel messages on the local console. Not yet tested on hardware.
+* A complete physical netboot of the rescue UKI (open: `kiwi-netboot-baremetal-investigation.md`).
 
 == Standalone identity and remaining installation work
 
