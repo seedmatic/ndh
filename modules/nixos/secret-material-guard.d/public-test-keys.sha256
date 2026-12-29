@@ -33,6 +33,7 @@ b89aa47a7df1febde808341488ae7fcca9ba70922d46a3c71ffb4f811a96345a gnutls-3.8.14/l
 97608d92de68d2c7d8412b3130289bd1fb28b3a888c383a057e6a6c786fa0a13 rdkafka-2.13.0/lib/librdkafka.so.1
 16a0ba55605a64eb84b572ca1e8276ea42e8e2f6cf30c67dffe77e68afd3d02a rdkafka-2.15.0/lib/librdkafka.so.1
 99742124c877ffcd4fe1eb02e393e78891628a2264585cab593f4ff3ce430d26 source/pkgs/by-name/re/replace-secret/test/rsa
+7bd602133236f48666edf8a27777060f23b8c1da73b0b63f9d7e0cce31cf2986 knot-dns-3.6.3-bin/bin/keymgr
 a020a1ef22cd331a39a2d3492a321b7e60c16db8fd85d5a677c388c2c1c81e67 flyctl-0.4.52/bin/flyctl
 7aee13d83fa50d3152c37697e0c9fa0e67d44ae520b86186c8c7d86094e13f1c flyctl-0.5.5/bin/flyctl
 a6f1e2d421502218f4b63f04026c624fd65294dfa7a09f210a37d8e4d5b104a8 source/nixos/tests/initrd-network-ssh/ssh_host_ed25519_key
