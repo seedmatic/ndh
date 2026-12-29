@@ -196,10 +196,9 @@ let
   # member whose storage and networks are cluster-owned. A wrapper would have to fake success instead.
   # (Exit 1..254 = skip; 255 or a signal = genuine failure. So the guard exits 1, never 255.)
   #
-  # Ordering is already right: the preseed runs after incus.service, so the daemon is up and can be
-  # asked. And on the bootstrap member at FIRST boot the sequence is preseed (creates the pool) then
-  # incus-cluster-bootstrap (forms the cluster) — so the guard passes exactly when the preseed is still
-  # the thing that should run.
+  # The bootstrap unit requires the preseed and waits for it: both update the server configuration,
+  # so running them together races its ETag. At first boot the preseed must create the pool before
+  # clustering makes storage cluster-owned; on later boots this guard skips it.
   preseedGuardScript = pkgs.writeShellApplication {
     name = "incus-preseed-guard";
     text = ''
@@ -348,10 +347,14 @@ lib.mkIf enabled {
     # as long as it takes.
     after = [
       "incus.service"
+      "incus-preseed.service"
       "dnsmasq.service"
       "network-online.target"
     ];
-    requires = [ "incus.service" ];
+    requires = [
+      "incus.service"
+      "incus-preseed.service"
+    ];
     wants = [
       "dnsmasq.service"
       "network-online.target"

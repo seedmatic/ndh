@@ -2224,6 +2224,15 @@ in
   baremetal-link-deploy-bats = import ../pkgs/baremetal-link.d/tests/package.nix { inherit pkgs; };
   # incus-cluster-join: a join that did not take is never reported joined.
   incus-cluster-join-bats = import ../pkgs/incus-cluster-join.d/tests/package.nix { inherit pkgs; };
+  incus-cluster-bootstrap-ordering =
+    let
+      bootstrap = self.nixosConfigurations.bioskop-nixos.config.systemd.services.incus-cluster-bootstrap;
+    in
+    assert lib.assertMsg (lib.elem "incus-preseed.service" bootstrap.after)
+      "incus-cluster-bootstrap must wait for preseed before updating the server configuration";
+    assert lib.assertMsg (lib.elem "incus-preseed.service" bootstrap.requires)
+      "incus-cluster-bootstrap must not form the cluster when preseed fails";
+    pkgs.runCommand "incus-cluster-bootstrap-ordering" { } "touch $out";
   keyring-bats = import ../modules/.common.d/keyring.d/tests/package.nix { inherit pkgs; };
   root-attest-bats = import ../modules/.common.d/root-attest.d/tests/package.nix { inherit pkgs; };
   root-ceremony-bats = import ../modules/.common.d/root-ceremony.d/tests/package.nix {
