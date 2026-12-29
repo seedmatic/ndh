@@ -1,14 +1,14 @@
 # Single source of truth for the ZFS ARC tuning.
 #
-# ARC size: an half of the machine's RAM, clamped to [1 GiB, 6 GiB]; the ARC
-# floor (zfs_arc_min) is an half of that cap, at most 512 MiB.  A 1 GiB cap
+# ARC size: half of the machine's RAM, clamped to [1 GiB, 6 GiB]; the ARC
+# floor (zfs_arc_min) is a quarter of that cap, at most 512 MiB.  A 1 GiB cap
 # kept arc_prune at 100% CPU during builds; a larger one only duplicates blocks
 # the host already caches (caching=cached) and takes memory from builds.
 # `sizedParams` evaluates the formula when the RAM is known at eval time
 # (linux-builder, kiwi); `runtimeCommands` evaluates the same formula at boot
 # from /proc/meminfo (NixOS guests, whose RAM is set on the darwin side).
 # `clampLow = false` drops the 1 GiB lower bound for small bare-metal machines,
-# where it would hand ZFS half of the RAM.
+# where it would hand ZFS more than half of the RAM.
 #
 # `params` holds the size-independent tuning: dnode_limit_percent=5 and
 # prefetch_disable=1 keep the metadata scan small.  Do NOT raise
