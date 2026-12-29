@@ -599,7 +599,6 @@ in
         zfs set quota=${lib.escapeShellArg cfg.dbQuota} ${lib.escapeShellArg cfg.dbDataset}           || echo "[ndh-attic-dataset] WARNING: cannot set quota=${cfg.dbQuota} on ${cfg.dbDataset} (current usage exceeds it); keeping the existing quota" >&2
         # On disk the cache's database and NARs belong to a uid of the container's range (systemd 260
         # maps atticd's StateDirectory): closed here, nothing of this NixOS guest walks into them.
-        chmod 0700 ${paths.hostRoot} ${paths.hostDbRoot} ${paths.hostChunksRoot}
         install -d -m 0700 ${paths.hostRoot}/state ${paths.hostRoot}/secrets
         install -d -m 0755 ${paths.hostShared}
         install -d -m 0700 ${paths.hostDbRoot}
