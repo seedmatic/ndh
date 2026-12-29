@@ -249,25 +249,25 @@ keys:
     cert_usage:
       - ssh-host
     slots:
-      26-10-17:
-        public: AAAAC3NzaC1lZDI1NTE5AAAAICxjKH6th3XhibVtGoqYAiFHWqZvmrACKLe30Yjxb3mz
-        certificates:
-          mammoth-skate:
-            ssh-host: ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIO96zQACObUK9cQ7GKBO5J3bp1/5ICC0dJ8shWmYzG9hAAAAICxjKH6th3XhibVtGoqYAiFHWqZvmrACKLe30Yjxb3mzAAAAAAAAAAYAAAACAAAA33sibWFya2VyIjoibmRoLXNzaC1rZXktbWV0YS12MSIsIm93bmVyIjoiaG9tZS1tYW5hZ2VyLnNzaC1hZGQta2V5cyIsImtleSI6Imhvc3QtYmlvc2tvcC1uaXhvcyIsInVzYWdlIjpbInNzaC1ob3N0Il0sIm5hbWVzIjoiM2RlY2RjNzJkMTE0ODgzNTVjMDU1NDUyMTFjOGM0MWJiZTg1MmQ3MzM1NWIwZDhkOTA5NzM5NzA1ODYxMThhZiIsImlzc3VlZCI6IjIwMjYtMTAtMTdUMDU6NDk6NDdaIn0AAAB0AAAADWJpb3Nrb3Atbml4b3MAAAARYmlvc2tvcC1uaXhvcy5sYW4AAAATYmlvc2tvcC1uaXhvcy5sb2NhbAAAACJiaW9za29wLW5peG9zLm1hbW1vdGgtc2thdGUudHMubmV0AAAADW5peG9zLmJpb3Nrb3AAAAAAAAAAAP//////////AAAAAAAAAAAAAAAAAAAAMwAAAAtzc2gtZWQyNTUxOQAAACD0Pop9KqWGl3j1YnQKXt7KipRXybJjeLxSEZbLbQApOwAAAFMAAAALc3NoLWVkMjU1MTkAAABArIMvlfKPHmgldN9T003xyVHc6c5pdI3RdZO9+hXf7hVtrjA719mIiRez82CEMzlmW3Sa/eHRsg5ApHWl8xfPCA== bioskop-nixos
-        nixSigning: seedmatic-bioskop-nixos-1:eqGOz2GK5CojkBzHWfVBTKrAjVfxGhvA9j0OXjAqV54=
-        state: retired
-        origin: keyring
-        age: age1s4n043p3h4hsxfee6g2p2at63szfslgpm54luyup6ucevjfzpfxq4m8h7x
-        recipient: false
       26-10-22:
-        state: serving
+        state: retired
         origin: host
         public: AAAAC3NzaC1lZDI1NTE5AAAAINjGWDdzFtyl/P5faIDV/CUYtYkD1Vj8k+4u1HeGpnGN
         age: age1zyz3e3dk0yj69hrutzrqyv4xx2zrjm6hgkvcmrxcehs92ftqx3xqlq0w4d
         certificates:
           mammoth-skate:
             ssh-host: ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIFIAU+uvyiC6IVMsZzoh2nYmAg0EokOA0C/cpanYioZbAAAAINjGWDdzFtyl/P5faIDV/CUYtYkD1Vj8k+4u1HeGpnGNAAAAAAAAAA4AAAACAAAA2nsibWFya2VyIjoibmRoLXNzaC1rZXktbWV0YS12MSIsIm93bmVyIjoiaG9tZS1tYW5hZ2VyLnNzaC1hZGQta2V5cyIsImtleSI6ImJpb3Nrb3Atbml4b3MiLCJ1c2FnZSI6WyJzc2gtaG9zdCJdLCJuYW1lcyI6IjNkZWNkYzcyZDExNDg4MzU1YzA1NTQ1MjExYzhjNDFiYmU4NTJkNzMzNTViMGQ4ZDkwOTczOTcwNTg2MTE4YWYiLCJpc3N1ZWQiOiIyMDI2LTEwLTI5VDA3OjU4OjQ5WiJ9AAAAdAAAAA1iaW9za29wLW5peG9zAAAAEWJpb3Nrb3Atbml4b3MubGFuAAAAE2Jpb3Nrb3Atbml4b3MubG9jYWwAAAAiYmlvc2tvcC1uaXhvcy5tYW1tb3RoLXNrYXRlLnRzLm5ldAAAAA1uaXhvcy5iaW9za29wAAAAAAAAAAD//////////wAAAAAAAAAAAAAAAAAAADMAAAALc3NoLWVkMjU1MTkAAAAg9D6KfSqlhpd49WJ0Cl7eyoqUV8myY3i8UhGWy20AKTsAAABTAAAAC3NzaC1lZDI1NTE5AAAAQD/DvnTUsPS9Fqbclz05X4oX2Lkk9f3FQDML6A8HP2oskG1ihEyQFuw+QJrkLJ3wf4fvz39OC3ql3qcTQGnclgA= bioskop-nixos
+        recipient: false
+      26-12-29:
+        state: serving
+        origin: host
+        bootstrap: console
+        public: AAAAC3NzaC1lZDI1NTE5AAAAIN6ZJxHndSWCmvjJ07n5Q2rdOsp5XAMIZZ8eJpV1Be/7
+        age: age18px3lu4eu8zxl5lh7hecypmg4r6ketenfm2edzksy8hyuuxwt93qhwk8r0
         recipient: true
+        certificates:
+          mammoth-skate:
+            ssh-host: ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIC5fvICuGd6dGU9kja3ZgN2UYfLbZcwnHuSiFpqBftveAAAAIN6ZJxHndSWCmvjJ07n5Q2rdOsp5XAMIZZ8eJpV1Be/7AAAAAAAAABIAAAACAAAA2nsibWFya2VyIjoibmRoLXNzaC1rZXktbWV0YS12MSIsIm93bmVyIjoiaG9tZS1tYW5hZ2VyLnNzaC1hZGQta2V5cyIsImtleSI6ImJpb3Nrb3Atbml4b3MiLCJ1c2FnZSI6WyJzc2gtaG9zdCJdLCJuYW1lcyI6IjNkZWNkYzcyZDExNDg4MzU1YzA1NTQ1MjExYzhjNDFiYmU4NTJkNzMzNTViMGQ4ZDkwOTczOTcwNTg2MTE4YWYiLCJpc3N1ZWQiOiIyMDI2LTEyLTI5VDIwOjM0OjA4WiJ9AAAAdAAAAA1iaW9za29wLW5peG9zAAAAEWJpb3Nrb3Atbml4b3MubGFuAAAAE2Jpb3Nrb3Atbml4b3MubG9jYWwAAAAiYmlvc2tvcC1uaXhvcy5tYW1tb3RoLXNrYXRlLnRzLm5ldAAAAA1uaXhvcy5iaW9za29wAAAAAAAAAAD//////////wAAAAAAAAAAAAAAAAAAADMAAAALc3NoLWVkMjU1MTkAAAAg9D6KfSqlhpd49WJ0Cl7eyoqUV8myY3i8UhGWy20AKTsAAABTAAAAC3NzaC1lZDI1NTE5AAAAQFMmVxnlZBVJr1ClIwYKyLGRD5Cm1SDBWReX4CkLPgxEyvqoPt6j5UZ4evjqY9UGhr7g9lpzATW8DL2/Ev5R/wg= bioskop-nixos
   vz-recover-nikopol:
     type: ssh-ed25519
     comment: vz-recover-nikopol
@@ -450,6 +450,10 @@ revoked:
     type: ssh-ed25519
     public: AAAAC3NzaC1lZDI1NTE5AAAAIGlm4SkZY2PZITrqiQBhasyGZAA4g5Cppg1PTRjbX3f+
     reason: no configuration uses sshfs-nikopol-nixos any more (keys-reconcile retire-key)
+  bioskop-nixos@26-10-17:
+    type: ssh-ed25519
+    public: AAAAC3NzaC1lZDI1NTE5AAAAICxjKH6th3XhibVtGoqYAiFHWqZvmrACKLe30Yjxb3mz
+    reason: Complete retirement of the old keyring identity before factory-reset recovery
 revoked_certificates:
   rdp-host@26-10-10/0:
     authority: mammoth-skate
@@ -462,59 +466,59 @@ sops:
   age:
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBab3had1FPbnJaS1ZqajVF
-        VHRUMlUzRW5IRFg2ZFIrNzdQZlpTek1uMzMwCiszdWlQbnNSWmJsN3RUU0dkRnQx
-        Wm5mR2VSTytGYWgxV0o3RkdTcW85STAKLS0tIHdvckVTc1FpZjB2dGlETXlXM1NV
-        REdQRzlJTzIvNWJJVXhWU3BjSDB6TzQKL7jMcJRo0p45+IKP+Y7gIM47X2YLMAYU
-        LzUjwxEbuZqnSitdFQsggKAJ+hBzl6winGJwmuJglsNeBAu7vPLsDw==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBIaEZYblZ6QmJIUWd6L09K
+        UzczNVJvOUNsYThFU0NmLzNXY3dFS09UNzM0Clo1UCtJOEEvYjdRMmNSUzVvMWNL
+        RlVhejAzZXhXSVMvL0k4WEhwSjFCOXcKLS0tIG1YbXV0UGpuSytrdzFobFdyUkNv
+        TGN4QTF4L01MQ1YrOFhmS1RxMmpnLzQKzHwoV1rvdcHRwoXOEWKNRRqU4kf24FHG
+        rRhG3jpRXndIejAvW/lIZTFsS6suczkfyz1PtUrSvZb7dEjcz+eHDQ==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1hlvu7l7kefeum8drzvc5jp0jhgsqw2h3t3a8rmzvx05lcrsmx48q2ehxsk
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBZQ2dwNmhrYlNxS1Q5RTVO
-        VDkrNmtRbFZkQS9FelZ5akYyZXdQM2dKRXpjCm54SGlTd1NZRGtIalVzckV4M0g4
-        QzBCeTZnQk9xcmE0clkwSm56eVg2RFUKLS0tIFZMQ0ZSdVBObnFZNm5LazcrdDdJ
-        cGEvQmh2V2dWYit0UjN4YnREUWx4N1kK4h18TMDK7wMQN8PAZeyRq39qTHB05zx/
-        aFgypFaZvNfZKdPm0YRrzAETOt+79mHz0AVzKxWdyMWFhBg5scWSYQ==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBpaWwrbWsrV3lDdW5zYWdw
+        aTdiT1U3OFRhVlJCRlZRT0RPU1NjRUtLQVJvCldKTUxWcmZsTHdiT3FHUE9DQUM1
+        b1RCYWxXZlo2UlNUblV2MFVxaWVsdFUKLS0tIEpLd1JUQzhTMEdYcWFKTTZrMjBH
+        MWRzUFJSR1BMRXFmNnNHNjQ5WURGZEkKvYg7Fo76ilGTOQVIlkNN2aGrwVTow6Tz
+        dQ5hIhB2Skhwg0L6c51LIfQHPul8laYO/2vDXGiCeD9/jPf5nqpbMw==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1avmcejlekelhkm02v3algs9z37fsp27658zpjagkr5w7uxhqguesdmmz0m
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHMTJMYU00V1JydDV3dXds
-        emRJcU41OGJ4TTFUbWwyTTR3SFd2NlREeFNZCktEU0hTUE1FNVVPOUNrb2twVTkv
-        TTlndWJuREFieVdWM2FlVnVqdGEzaUUKLS0tIGN4blhKUGxNWDI4Wmc5U1hHaXVa
-        SlVTNHI5ZTlYVVdiNjVZZ0UyM1FZWXcKtJAwN9epNo+E0u5EdSPsrlvTWN6jxXh0
-        n2jheF0Re1mRy7e8RzV57IzaU7GInLTqCsYMMygqu4b8H5Y2NPKfJQ==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBWelpnNzZYZ2JiQmIxV0RQ
+        b2JCaW43M3VhdVgrNGZvN0ZFaWFkV0psb1hRCjRDcEhlakYveXB5V3pXU29rU20r
+        R256NkVtdWhSUEQrKzFjZXpNeTgwUFUKLS0tIElaOVRrbDhKc1NicFZ2NzVVcmgy
+        dVBKSUpIZ2l2dk9YSUlRWjlLdlpFaEUKXMsYxYcbDWcKtfZSCTfAelbOUdHn+euJ
+        RN0+5gAadT6SKxNh1kl5PAtKNE3sx2v/KFYhLy9BgA9yFFMbrqEsfQ==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1wenvxmefp705lmg2qkf0mrpvp6mv7z560r4pklfz3hzkz3e5xacsxnfctf
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHWDNNd0R3M2JwdE9vRVJU
-        RXpKaWJJVmkxMWZqRU1PZzVDangwQXNkSWlVCjc2Nm9idk12TFJ0b2JVMFNqL003
-        STlBOWlhVFpJbFludXUxbGYrTm9PNmsKLS0tIFRmc2V2MTl6NVBlZVg0NmN3NGFH
-        dXduWVZDWUFtNDJ5Q3hIRll5aTE4a2sKUUIyTfb8l0i5KwW5icOGZqlzShYlUOAk
-        hSdhr4QNy9NN7ukfS2pg4mhCcInd6Mv0UWBvpSi4pRy/bxPo6S9Q3Q==
-        -----END AGE ENCRYPTED FILE-----
-      recipient: age1zyz3e3dk0yj69hrutzrqyv4xx2zrjm6hgkvcmrxcehs92ftqx3xqlq0w4d
-    - enc: |
-        -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByUlA2bFJ1T0dnWWNITUZU
-        amFKcUNCQ2JrOVRZNWFwMHdua3Y0cndWSmcwClhVcHB1NjhMTkZ3cWtvSlVSY1A5
-        UU41MWtjTlJtWmZpUVB1NmhhZDdCVTAKLS0tIEtmbWlwK3FsWXhBZWEveHpFZDFX
-        OExGYjVXWDcyM1NDcE0vbDA5V0hJa1kKBdOhgSNnRwMFkpCrcSqwkGs66aeV6VBB
-        ktOpjN0W1opsckR+t87hJxBDsPyZdFHO8+TILt0T0On2rKFvWrOm9A==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBoUndNNjdWakNiMVZnZFVI
+        YktlQVRDK0xzMGNjTXBoK1BtT1ExSkpPbWhFCm91MEpMTEhoSmlYTkxLKzV3a1lh
+        SDBmVlNZcFB6NDdMTmdoTXU5SHk1aFkKLS0tIDhUMnF5c0p6OTlCQ01oSDVwcDU1
+        NnNpaTM3N1MyYU9EQ0h1a3R2VVBlNDAKlmu6obAZrCLFbImJQfsDjXn8eflzDFWs
+        ++ZNEcoILn77k9erGfZxRUfBxfIBAZ9A2tKNHoPrVU5j//HBfq219Q==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1952klh28ju3urhzpu3m7jye89zfcrcgzmznt069f7akpq56h8g9qq8l96e
     - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBZRHFrWmRlTW15U1JrdWlU
-        RUxnV01xdUlEMlA1bkRudzFzcXc0c0xnUkhnCnZhZlRVY1NVS3luUUt2ZExFVmY3
-        enhLN1Yxbkh1VkNQbndLY2xEYkU4UjQKLS0tIFdzdU1HWGwzNFU4SzhzOE5URUIw
-        bE5jWnZBVFFZQ2pjcWJJTlFNMVZDTWMKGwe/FX7F+dE73eGHC7KGkkaCJwYo4uyo
-        pZPr1KSvz/z8YDDMQtmeIuBaXt0zDckFrM4ceJL+TRbBCmLI89NJJg==
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHK25CYkpsaHJiTHB1TEZN
+        aFlpUmhtNmxQdWVtZ2Rsd1lENVhEMFZXWkRzCkRjenJPcXVkaW1YY3FkT3pQSEV5
+        V0RTNWZMRnFWamxDQzdUNHMvL2IxZlEKLS0tIDluV3g4Qk1SaEtJNVg5aENESEFX
+        eitkM3JXOWpxelpDYXpBR3ZlR0pKS28KuhT36PJICquZ7FtrAzcefZ5xTGoxKCDq
+        iCDBwkWNWkoHCi0WOx+p5lq1yNgfUEZCDiwSw/Ks1FYi8b5pKgpUKw==
         -----END AGE ENCRYPTED FILE-----
       recipient: age1zwskc70cwx02t7detwzd2lnvfdtmgtfremteexny3p8mmcaansmq0nmg3c
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB1U0NkVUtmRnl5bzRsYlRY
+        MHM3QXJaclV4aVQydStpdmpqRGttUmoyZmo4CnFHTFhNYVNrWWhOQzEvbzNQQ2Nz
+        L05tL1MyOGIxK3BRUFJLcFBOTTB3clUKLS0tIC9rZEtYaGxGVENCanppVDZZS05n
+        dXN4d2JXMGdtYllBcFcwVHVXUkQ3KzQKsvqd86ONhfzi5Y51RCQ9slVjxLuquLMQ
+        QqkyW6g2nvzJzTn1hmsZGGx4c6vdGkhoVThAVS+uQ+gp3nnfEiIkrg==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age18px3lu4eu8zxl5lh7hecypmg4r6ketenfm2edzksy8hyuuxwt93qhwk8r0
   encrypted_comment_regex: sops:encrypted
-  lastmodified: "2026-10-29T14:03:03Z"
-  mac: ENC[AES256_GCM,data:s76BSTKQ2xoQo1Ucmcza8pnu0lGU6cYHFXkU4mSp6ZON7sT0psTlkWWxJ64XfgGR53N0gl4KnN9Uh7qdSe1L4asUWojsujkxj7CgaeLlZHvOD6eZBv+xGjXrBHu6wnYapg3dYwBV+unCzqYiGWIy3Om2wnh0Qparxf6tLTGc5hY=,iv:nwpFrx3alm4wKSGXVp6t/FDS1IoS8sDIV/3BsDjVZLg=,tag:xp7lfoKCWi2nfLmuePMPqQ==,type:str]
+  lastmodified: "2026-12-29T20:38:16Z"
+  mac: ENC[AES256_GCM,data:QSnhtRUSiuGgFzsJPpKOMbcI0AwfuCLZSNuWay4doYNpRFTgldeFEBjleqPmylIH90eH80f6ynFSW8WPiEp/6kTJ8rEWnIg0NYrTNSJ/N1ldtK3nuTfzYPbFC0N92UrITHX/3pCPhFPAZITusCAPZPk4TlsrrVm5DZgpfE6bngM=,iv:DUstOXz4eArChvmrnh1fq8xWdfwU7yYS+e0uu0ke0p4=,tag:plR62BXE+lGVJdtFNkVhqQ==,type:str]
   version: 3.13.3

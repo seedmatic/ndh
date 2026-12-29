@@ -49,6 +49,12 @@ outside of darwin activation.
 ** `tart stop nerd-nixos || true`
 
 * Full reset rematerialization (recreate VM + all data disks):
+** Before resetting, plan guest identity recovery: the reset erases its active
+   `ndh.hostKey.file`, including its slot directory under `/var/lib/ndh/host-key/`.
+   A host-born key is not necessarily in `pass`: its keyring entry may be retired.
+   The materializer does not restore this identity. Without its active private key,
+   the recreated guest needs a new identity, a matching SSH host certificate and
+   updated SOPS recipients before its identity-dependent services can recover.
 ** One-command factory reset mode:
 *** `VM_FACTORY_RESET=true nix run .#nerd-tart-bioskop-materialize`
 ** Equivalent manual sequence:

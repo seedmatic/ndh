@@ -259,21 +259,8 @@
         "ssh-host"
       ],
       "slots": {
-        "26-10-17": {
-          "public": "AAAAC3NzaC1lZDI1NTE5AAAAICxjKH6th3XhibVtGoqYAiFHWqZvmrACKLe30Yjxb3mz",
-          "certificates": {
-            "mammoth-skate": {
-              "ssh-host": "ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIO96zQACObUK9cQ7GKBO5J3bp1/5ICC0dJ8shWmYzG9hAAAAICxjKH6th3XhibVtGoqYAiFHWqZvmrACKLe30Yjxb3mzAAAAAAAAAAYAAAACAAAA33sibWFya2VyIjoibmRoLXNzaC1rZXktbWV0YS12MSIsIm93bmVyIjoiaG9tZS1tYW5hZ2VyLnNzaC1hZGQta2V5cyIsImtleSI6Imhvc3QtYmlvc2tvcC1uaXhvcyIsInVzYWdlIjpbInNzaC1ob3N0Il0sIm5hbWVzIjoiM2RlY2RjNzJkMTE0ODgzNTVjMDU1NDUyMTFjOGM0MWJiZTg1MmQ3MzM1NWIwZDhkOTA5NzM5NzA1ODYxMThhZiIsImlzc3VlZCI6IjIwMjYtMTAtMTdUMDU6NDk6NDdaIn0AAAB0AAAADWJpb3Nrb3Atbml4b3MAAAARYmlvc2tvcC1uaXhvcy5sYW4AAAATYmlvc2tvcC1uaXhvcy5sb2NhbAAAACJiaW9za29wLW5peG9zLm1hbW1vdGgtc2thdGUudHMubmV0AAAADW5peG9zLmJpb3Nrb3AAAAAAAAAAAP//////////AAAAAAAAAAAAAAAAAAAAMwAAAAtzc2gtZWQyNTUxOQAAACD0Pop9KqWGl3j1YnQKXt7KipRXybJjeLxSEZbLbQApOwAAAFMAAAALc3NoLWVkMjU1MTkAAABArIMvlfKPHmgldN9T003xyVHc6c5pdI3RdZO9+hXf7hVtrjA719mIiRez82CEMzlmW3Sa/eHRsg5ApHWl8xfPCA== bioskop-nixos"
-            }
-          },
-          "nixSigning": "seedmatic-bioskop-nixos-1:eqGOz2GK5CojkBzHWfVBTKrAjVfxGhvA9j0OXjAqV54=",
-          "state": "retired",
-          "origin": "keyring",
-          "age": "age1s4n043p3h4hsxfee6g2p2at63szfslgpm54luyup6ucevjfzpfxq4m8h7x",
-          "recipient": false
-        },
         "26-10-22": {
-          "state": "serving",
+          "state": "retired",
           "origin": "host",
           "public": "AAAAC3NzaC1lZDI1NTE5AAAAINjGWDdzFtyl/P5faIDV/CUYtYkD1Vj8k+4u1HeGpnGN",
           "age": "age1zyz3e3dk0yj69hrutzrqyv4xx2zrjm6hgkvcmrxcehs92ftqx3xqlq0w4d",
@@ -282,7 +269,20 @@
               "ssh-host": "ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIFIAU+uvyiC6IVMsZzoh2nYmAg0EokOA0C/cpanYioZbAAAAINjGWDdzFtyl/P5faIDV/CUYtYkD1Vj8k+4u1HeGpnGNAAAAAAAAAA4AAAACAAAA2nsibWFya2VyIjoibmRoLXNzaC1rZXktbWV0YS12MSIsIm93bmVyIjoiaG9tZS1tYW5hZ2VyLnNzaC1hZGQta2V5cyIsImtleSI6ImJpb3Nrb3Atbml4b3MiLCJ1c2FnZSI6WyJzc2gtaG9zdCJdLCJuYW1lcyI6IjNkZWNkYzcyZDExNDg4MzU1YzA1NTQ1MjExYzhjNDFiYmU4NTJkNzMzNTViMGQ4ZDkwOTczOTcwNTg2MTE4YWYiLCJpc3N1ZWQiOiIyMDI2LTEwLTI5VDA3OjU4OjQ5WiJ9AAAAdAAAAA1iaW9za29wLW5peG9zAAAAEWJpb3Nrb3Atbml4b3MubGFuAAAAE2Jpb3Nrb3Atbml4b3MubG9jYWwAAAAiYmlvc2tvcC1uaXhvcy5tYW1tb3RoLXNrYXRlLnRzLm5ldAAAAA1uaXhvcy5iaW9za29wAAAAAAAAAAD//////////wAAAAAAAAAAAAAAAAAAADMAAAALc3NoLWVkMjU1MTkAAAAg9D6KfSqlhpd49WJ0Cl7eyoqUV8myY3i8UhGWy20AKTsAAABTAAAAC3NzaC1lZDI1NTE5AAAAQD/DvnTUsPS9Fqbclz05X4oX2Lkk9f3FQDML6A8HP2oskG1ihEyQFuw+QJrkLJ3wf4fvz39OC3ql3qcTQGnclgA= bioskop-nixos"
             }
           },
-          "recipient": true
+          "recipient": false
+        },
+        "26-12-29": {
+          "state": "serving",
+          "origin": "host",
+          "bootstrap": "console",
+          "public": "AAAAC3NzaC1lZDI1NTE5AAAAIN6ZJxHndSWCmvjJ07n5Q2rdOsp5XAMIZZ8eJpV1Be/7",
+          "age": "age18px3lu4eu8zxl5lh7hecypmg4r6ketenfm2edzksy8hyuuxwt93qhwk8r0",
+          "recipient": true,
+          "certificates": {
+            "mammoth-skate": {
+              "ssh-host": "ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIC5fvICuGd6dGU9kja3ZgN2UYfLbZcwnHuSiFpqBftveAAAAIN6ZJxHndSWCmvjJ07n5Q2rdOsp5XAMIZZ8eJpV1Be/7AAAAAAAAABIAAAACAAAA2nsibWFya2VyIjoibmRoLXNzaC1rZXktbWV0YS12MSIsIm93bmVyIjoiaG9tZS1tYW5hZ2VyLnNzaC1hZGQta2V5cyIsImtleSI6ImJpb3Nrb3Atbml4b3MiLCJ1c2FnZSI6WyJzc2gtaG9zdCJdLCJuYW1lcyI6IjNkZWNkYzcyZDExNDg4MzU1YzA1NTQ1MjExYzhjNDFiYmU4NTJkNzMzNTViMGQ4ZDkwOTczOTcwNTg2MTE4YWYiLCJpc3N1ZWQiOiIyMDI2LTEyLTI5VDIwOjM0OjA4WiJ9AAAAdAAAAA1iaW9za29wLW5peG9zAAAAEWJpb3Nrb3Atbml4b3MubGFuAAAAE2Jpb3Nrb3Atbml4b3MubG9jYWwAAAAiYmlvc2tvcC1uaXhvcy5tYW1tb3RoLXNrYXRlLnRzLm5ldAAAAA1uaXhvcy5iaW9za29wAAAAAAAAAAD//////////wAAAAAAAAAAAAAAAAAAADMAAAALc3NoLWVkMjU1MTkAAAAg9D6KfSqlhpd49WJ0Cl7eyoqUV8myY3i8UhGWy20AKTsAAABTAAAAC3NzaC1lZDI1NTE5AAAAQFMmVxnlZBVJr1ClIwYKyLGRD5Cm1SDBWReX4CkLPgxEyvqoPt6j5UZ4evjqY9UGhr7g9lpzATW8DL2/Ev5R/wg= bioskop-nixos"
+            }
+          }
         }
       }
     },
@@ -552,6 +552,11 @@
       "type": "ssh-ed25519",
       "public": "AAAAC3NzaC1lZDI1NTE5AAAAIGlm4SkZY2PZITrqiQBhasyGZAA4g5Cppg1PTRjbX3f+",
       "reason": "no configuration uses sshfs-nikopol-nixos any more (keys-reconcile retire-key)"
+    },
+    "bioskop-nixos@26-10-17": {
+      "type": "ssh-ed25519",
+      "public": "AAAAC3NzaC1lZDI1NTE5AAAAICxjKH6th3XhibVtGoqYAiFHWqZvmrACKLe30Yjxb3mz",
+      "reason": "Complete retirement of the old keyring identity before factory-reset recovery"
     }
   },
   "revoked_certificates": {
