@@ -8,6 +8,7 @@
   networking.hostName = "kiwi";
   networking.hostId = "5470428c";
   ndh.boot.kernelParams.kiwiHardware = true;
+  boot.loader.systemd-boot.memtest86.enable = true;
   imac.memMiB = (import ./imac.nix).memMiB;
   imac.poolName = poolName;
   imac.espLabel = espLabel;
