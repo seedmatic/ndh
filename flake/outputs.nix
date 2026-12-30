@@ -1051,13 +1051,14 @@ let
   # Native x86_64-linux builder for the kiwi disk images (no cross): both
   # hostPkgs and guestPkgs are x86_64-linux. Reuses the same kiwi-disk-image
   # machinery as the aarch64-linux path, with shellBoot + qemuDebug enabled.
-  mkKiwiDiskImageX86 =
+  mkHostDiskImageX86 =
     {
       poolName,
       espLabel,
-      name ? "kiwi-disk-image",
+      hostName ? "kiwi",
+      name ? "${hostName}-disk-image",
     }:
-    (import ../modules/nixos/kiwi-disk-image.nix {
+    (import ../modules/nixos/host-disk-image.nix {
       lib = nixpkgs.lib;
       hostPkgs = pkgsFor { system = "x86_64-linux"; };
       guestPkgs = pkgsFor { system = "x86_64-linux"; };
@@ -1067,7 +1068,12 @@ let
       nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
       imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
       nixBashTrampoline = ndhNixBashTrampolineLinux;
-      inherit poolName espLabel name;
+      inherit
+        poolName
+        espLabel
+        hostName
+        name
+        ;
       shellBoot = true;
       extraModules = [
         {
@@ -1330,13 +1336,14 @@ rec {
             }).aarch64-linux
             // (
               let
-                mkKiwiDiskImage =
+                mkHostDiskImage =
                   {
                     poolName,
                     espLabel,
-                    name ? "kiwi-disk-image",
+                    hostName ? "kiwi",
+                    name ? "${hostName}-disk-image",
                   }:
-                  (import ../modules/nixos/kiwi-disk-image.nix {
+                  (import ../modules/nixos/host-disk-image.nix {
                     lib = nixpkgs.lib;
                     hostPkgs = pkgsFor { system = "aarch64-linux"; };
                     guestPkgs = pkgsFor { system = "x86_64-linux"; };
@@ -1346,7 +1353,12 @@ rec {
                     nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
                     imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
                     nixBashTrampoline = ndhNixBashTrampolineLinux;
-                    inherit poolName espLabel name;
+                    inherit
+                      poolName
+                      espLabel
+                      hostName
+                      name
+                      ;
                     shellBoot = true;
                     extraModules = [
                       {
@@ -1356,17 +1368,29 @@ rec {
                   }).diskImages;
               in
               {
-                kiwi-external-disk-image = mkKiwiDiskImage {
+                kiwi-external-disk-image = mkHostDiskImage {
                   poolName = "kiwi";
                   espLabel = "kiwi-ESP-ext";
                 };
                 # Internal disk image (pool "tank", ESP "kiwi-ESP") for installing
                 # kiwi on its internal disk.  Same build machinery as the external
                 # image above, just a different pool/ESP.
-                kiwi-internal-disk-image = mkKiwiDiskImage {
+                kiwi-internal-disk-image = mkHostDiskImage {
                   poolName = "tank";
                   espLabel = "kiwi-ESP";
                   name = "kiwi-internal-disk-image";
+                };
+                kumquat-external-disk-image = mkHostDiskImage {
+                  poolName = "kumquat";
+                  espLabel = "kumquat-ESP-ext";
+                  hostName = "kumquat";
+                  name = "kumquat-disk-image";
+                };
+                kumquat-internal-disk-image = mkHostDiskImage {
+                  poolName = "tank";
+                  espLabel = "kumquat-ESP";
+                  hostName = "kumquat";
+                  name = "kumquat-internal-disk-image";
                 };
               }
             )
@@ -1401,7 +1425,7 @@ rec {
           # (no cross). Same machinery as the aarch64-linux entries above, but with
           # hostPkgs = guestPkgs = x86_64-linux.
           # Build: nix build .#kiwi-external-disk-image
-          x86_64-linux.kiwi-external-disk-image = mkKiwiDiskImageX86 {
+          x86_64-linux.kiwi-external-disk-image = mkHostDiskImageX86 {
             poolName = "kiwi";
             espLabel = "kiwi-ESP-ext";
           };
@@ -1409,10 +1433,23 @@ rec {
           # kiwi on its internal disk.  Same build machinery as the external
           # image above, just a different pool/ESP.
           # Build: nix build .#kiwi-internal-disk-image
-          x86_64-linux.kiwi-internal-disk-image = mkKiwiDiskImageX86 {
+          x86_64-linux.kiwi-internal-disk-image = mkHostDiskImageX86 {
             poolName = "tank";
             espLabel = "kiwi-ESP";
             name = "kiwi-internal-disk-image";
+          };
+
+          x86_64-linux.kumquat-external-disk-image = mkHostDiskImageX86 {
+            poolName = "kumquat";
+            espLabel = "kumquat-ESP-ext";
+            hostName = "kumquat";
+            name = "kumquat-disk-image";
+          };
+          x86_64-linux.kumquat-internal-disk-image = mkHostDiskImageX86 {
+            poolName = "tank";
+            espLabel = "kumquat-ESP";
+            hostName = "kumquat";
+            name = "kumquat-internal-disk-image";
           };
 
           # OVMF (x86_64) firmware with an embedded EFI Shell (msVarsTemplate = true).

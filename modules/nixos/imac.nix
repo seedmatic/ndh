@@ -81,11 +81,11 @@
 
       ndh.boot.kernelParams = {
         kiwiHardware = lib.mkDefault false;
-        initrdDebug = true;
-        earlyprintk = "efi,keep";
-        earlycon = "efifb";
-        keepBootcon = true;
-        console = if config.imac.qemuDebug then "serial" else "tty0";
+        initrdDebug = lib.mkDefault true;
+        earlyprintk = lib.mkDefault "efi,keep";
+        earlycon = lib.mkDefault "efifb";
+        keepBootcon = lib.mkDefault true;
+        console = lib.mkDefault (if config.imac.qemuDebug then "serial" else "tty0");
         # ARC sized by zfs.d/arc.nix for the iMac's RAM (imac.nix), without the
         # 1 GiB lower bound meant for VMs (it would give ZFS half of the RAM).
         extra =

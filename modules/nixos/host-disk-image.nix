@@ -3,14 +3,16 @@
   guestPkgs,
   poolName ? "kiwi",
   espLabel ? "kiwi-ESP-ext",
+  hostName ? "kiwi",
   extraModules ? [ ],
   guestSystem ? null,
-  name ? "kiwi-disk-image",
+  name ? "${hostName}-disk-image",
   ...
 }@args:
 import ./netinstall-image.nix (
   builtins.removeAttrs args [
     "extraModules"
+    "hostName"
   ]
   // {
     inherit poolName espLabel name;
@@ -23,7 +25,7 @@ import ./netinstall-image.nix (
           pkgs = guestPkgs;
           specialArgs = { inherit poolName espLabel; };
           modules = [
-            (import ../../hosts/kiwi/nixos.nix { inherit poolName espLabel; })
+            (import ../../hosts/${hostName}/nixos.nix { inherit poolName espLabel; })
             {
               config.imac.poolName = lib.mkForce poolName;
               config.imac.espLabel = lib.mkForce espLabel;

@@ -8,7 +8,12 @@
 
 let
   # Derive pool name from ESP label since config.imac.poolName override is not reliably propagated.
-  poolName = if config.imac.espLabel == "kiwi-ESP-ext" then "kiwi" else "tank";
+  # External disks use a host-specific pool ("<host>-ESP-ext" -> "<host>"); the internal disk uses "tank".
+  poolName =
+    if lib.hasSuffix "-ESP-ext" config.imac.espLabel then
+      lib.removeSuffix "-ESP-ext" config.imac.espLabel
+    else
+      "tank";
 in
 
 {

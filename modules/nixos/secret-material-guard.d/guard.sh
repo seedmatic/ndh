@@ -4,10 +4,12 @@
 # (secret_material_guard): a private-key header followed within two lines by a base64 body line, or
 # an age secret key. Its literals are broken here so this file does not match itself.
 #
-# A match is refused unless its file's sha256 is in the allow-list — PUBLIC test and example keys that
+# A match is refused unless every key it holds is in the allow-list — PUBLIC test and example keys that
 # upstream packages ship (nixpkgs' NixOS tests, pycryptodomex's, Go's testdata…), each reviewed when
-# added. What it prints is the PATH and that sha256, never a line of the file: the value is the
-# secret.
+# added. A key is named by the sha256 of its secret: a private-key block's base64 body, its lines
+# joined, or an age secret key as is. So a rebuild or a version bump that keeps a package's test keys
+# passes, while a file holding one unknown key next to known ones is refused. What it prints is the
+# PATH and the sha256 of each unknown key, never a line of the file: the value is the secret.
 #
 # What it does NOT see, so that "the guard passed" is read as no more than it is: content inside
 # compressed or archived files (.gz, .zip, .jar, .whl, a squashfs, a nested image), and a key whose
@@ -54,29 +56,50 @@ if ! "$xargs" -0 -r "$bash" -c '"$0" -laE "PRIVATE[ ]KEY|AGE-SECRET[-]KEY-1" -- 
 fi
 candidates() { cat "$work/candidates"; }
 
+# Each key a candidate holds, one per line: a private-key header followed within two lines by a base64
+# body line starts a key, whose following base64 lines are its continuation; an age secret key is one
+# key. Only the keys go to sha256sum, one at a time; nothing of them is printed.
+# shellcheck disable=SC2016  # awk program, not shell
+keys_awk='
+  function age(line,   t) {
+    t = line
+    while (match(t, /AGE-SECRET[-]KEY-1[A-Z0-9]{50,}/)) {
+      print substr(t, RSTART, RLENGTH)
+      t = substr(t, RSTART + RLENGTH)
+    }
+  }
+  function flush() { if (body != "") print body; body = "" }
+  { age($0) }
+  body != "" {
+    if ($0 ~ /^[A-Za-z0-9+\/=]+$/) { body = body $0; next }
+    flush()
+  }
+  /BEGIN [A-Z]*[ ]?PRIVATE[ ]KEY/ { hdr = NR; next }
+  hdr && NR <= hdr + 2 && /^[A-Za-z0-9+\/=]{40,}$/ { body = $0; hdr = 0; next }
+  END { flush() }'
+
 refused=0
 while IFS= read -r f; do
-  if "$awk" '
-      /BEGIN [A-Z]*[ ]?PRIVATE[ ]KEY/ { hdr = NR }
-      hdr && NR > hdr && NR <= hdr + 2 && /^[A-Za-z0-9+\/=]{40,}$/ { found = 1; exit }
-      /AGE-SECRET[-]KEY-1[A-Z0-9]{50,}/ { found = 1; exit }
-      END { exit(found ? 0 : 1) }' "$f" 2>/dev/null; then
-    sum=$("$sha256sum" "$f")
+  if ! "$awk" "$keys_awk" "$f" > "$work/keys"; then
+    echo "secret-material-guard: REFUSED $f cannot be read for its keys" >&2
+    refused=1
+    continue
+  fi
+  while IFS= read -r key; do
+    sum=$(printf '%s' "$key" | "$sha256sum")
     sum=${sum%% *}
-    relpath=${f#/nix/store/}
-    relpath=${relpath#*-}
-    if ! { "$grep" -q "^$sum " "$allow_list" || "$awk" -v p="$relpath" '$2 == p { found = 1; exit } END { exit (found ? 0 : 1) }' "$allow_list" || [[ "$relpath" == */SelfTest/* ]]; }; then
-      echo "secret-material-guard: REFUSED $f (sha256 $sum) holds private key material" >&2
+    if ! "$grep" -q "^$sum " "$allow_list"; then
+      echo "secret-material-guard: REFUSED $f holds private key material (key sha256 $sum)" >&2
       refused=1
     fi
-  fi
+  done < "$work/keys"
 done < <(candidates)
 
 if [ "$refused" = 1 ]; then
   cat >&2 <<'EOF'
 secret-material-guard: the image is NOT built. A file above holds a private key or an age secret
 in the clear, and nothing that holds one may be packed into a disk image. If it is a PUBLIC test or
-example key of an upstream package, add its sha256 and its path to the allow-list
+example key of an upstream package, add its key sha256 and its path to the allow-list
 (modules/nixos/secret-material-guard.d/public-test-keys.sha256), for 🛡️ to review.
 EOF
   exit 1

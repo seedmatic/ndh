@@ -460,7 +460,7 @@ in
 
   # Detach references (image is raw bytes). Built on the host arch (hostPkgs)
   # so the detached copy runs natively on the builder without needing
-  # guest-arch binfmt (Exec format error), mirroring kiwi-disk-image.nix.
+  # guest-arch binfmt (Exec format error), mirroring host-disk-image.nix.
   diskImages =
     hostPkgs.runCommand "${name}-detached"
       {

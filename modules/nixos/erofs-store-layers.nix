@@ -20,7 +20,7 @@ let
   layers = [
     {
       # Handle for this layer in logs and in its GC root.
-      name = "001";
+      name = "base";
 
       # Filesystem label stamped into the image by mkfs.erofs -L, and the way
       # the runtime finds the disk without caring which virtio slot Tart gave
@@ -52,7 +52,7 @@ let
       purpose = "bringup system closure";
     }
     {
-      name = "002";
+      name = "fleet";
       label = "nix-store-002";
       roMountPoint = "/nix/.ro-store.002";
       imageName = "store-002";
@@ -60,7 +60,7 @@ let
       purpose = "fleet-generic runtime closure, minus what the base already carries";
     }
     {
-      name = "003";
+      name = "host";
       label = "nix-store-003";
       roMountPoint = "/nix/.ro-store.003";
       imageName = "store-003";

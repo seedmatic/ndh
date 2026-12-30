@@ -155,7 +155,7 @@ Expected: OVMF boots straight into the EFI Shell prompt (no disk needed).
   `hosts/<name>/imac.nix`, pinned OVMF pair), runs only on the darwin host's rescue generation.
 * `develop/pkgs/qemu-efi-shell-firmware.d/default.nix` — OVMF firmware with embedded
   EFI Shell (this note).
-* `develop/modules/nixos/kiwi-disk-image.nix` — `shellBoot` option swaps
+* `develop/modules/nixos/host-disk-image.nix` — `shellBoot` option swaps
   `BOOTX64.EFI` for `edk2-uefi-shell` and writes `startup.nsh`.
 * `develop/flake/apps.nix` — `qemu-host`, `kiwi-rescue-boot-partition`.
 

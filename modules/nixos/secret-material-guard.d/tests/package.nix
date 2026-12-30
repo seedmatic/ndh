@@ -25,13 +25,25 @@ let
     mkdir "$out"
     printf 'AGE-SECRET-'"KEY-1%s\n" "$(head -c 400 /dev/urandom | base64 -w0 | tr -dc 'A-Z0-9' | head -c 58)" > "$out/age.txt"
   '';
-  # A public example key nixpkgs ships, whose content is on the allow-list.
+  # A public example key nixpkgs ships, whose key is on the allow-list.
   publicKey = pkgs.runCommand "secret-material-guard-public-key" { } ''
     mkdir "$out"
     cp ${pkgs.path}/nixos/modules/profiles/keys/ssh_host_ed25519_key "$out/"
   '';
+  # The same public key in another file, as a rebuild or a version bump of its package would ship it:
+  # the file's content differs, its key does not.
+  movedPublicKey = pkgs.runCommand "secret-material-guard-moved-public-key" { } ''
+    mkdir "$out"
+    { echo "# built again"; cat ${publicKey}/ssh_host_ed25519_key; } > "$out/example"
+  '';
+  # A file holding the public key and, after it, an unknown one.
+  publicAndCanary = pkgs.runCommand "secret-material-guard-public-and-canary" { } ''
+    mkdir "$out"
+    cat ${publicKey}/ssh_host_ed25519_key ${canaryKey}/id_canary > "$out/both"
+  '';
   refusedKey = pkgs.testers.testBuildFailure (layer canaryKey);
   refusedAge = pkgs.testers.testBuildFailure (layer canaryAge);
+  refusedBoth = pkgs.testers.testBuildFailure (layer publicAndCanary);
 in
 pkgs.runCommand "secret-material-guard-tests" { } ''
   set -euo pipefail
@@ -49,8 +61,12 @@ pkgs.runCommand "secret-material-guard-tests" { } ''
     exit 1
   fi
 
-  # A reviewed public key is packed.
+  # A reviewed public key is packed, in its own file or in another one.
   test -s ${layer publicKey}
+  test -s ${layer movedPublicKey}
+
+  # One unknown key next to a known one refuses the file.
+  grep -q "secret-material-guard: REFUSED ${publicAndCanary}/both" ${refusedBoth}/testBuildFailure.log
 
   # --root: a canary under a pruned subtree passes, one outside it is refused.
   mkdir -p root/keep root/skip

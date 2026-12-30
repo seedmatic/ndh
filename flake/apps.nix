@@ -426,6 +426,11 @@ forAllSystems (
         program = "${import ../pkgs/kiwi-boot-next.nix { pkgs = pkgsHost; }}/bin/kiwi-boot-next";
         meta.description = "Reboot kiwi over SSH into a chosen source — internal|external|netboot [--host HOST] [--no-reboot]; netboot needs the N key at the chime — src: pkgs/kiwi-boot-next.nix";
       };
+      flash-disk-image = {
+        type = "app";
+        program = "${import ../pkgs/flash-disk-image.nix { pkgs = pkgsHost; }}/bin/flash-disk-image";
+        meta.description = "Wipe the partition table of a block device and write a raw disk image to it (flash-disk-image /dev/sdX image.img) — src: pkgs/flash-disk-image.nix";
+      };
     }
   )
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") (
