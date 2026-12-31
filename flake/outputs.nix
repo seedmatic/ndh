@@ -1618,7 +1618,7 @@ rec {
       );
       anyHostName = builtins.head (builtins.attrNames hostCatalog);
       anyMainName = hostMainNameForProfile hostCatalog.${anyHostName}.hostProfile;
-      mkKiwiSystem =
+      mkIMacSystem =
         poolName: espLabel:
         let
           mkWiredProfile = id: mac: metric: {
@@ -1664,6 +1664,24 @@ rec {
               ) wiredProfiles;
             }
             kiwiNetconsole
+          ];
+        };
+      mkKumquatSystem =
+        poolName: espLabel:
+        nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          pkgs = pkgsFor { system = "x86_64-linux"; };
+          specialArgs = { inherit poolName espLabel; };
+          modules = [
+            (import ../hosts/kumquat/nixos.nix {
+              poolName = poolName;
+              espLabel = espLabel;
+            })
+            ../hosts/kumquat/hardware-configuration.nix
+            {
+              config.imac.poolName = poolName;
+              config.imac.espLabel = espLabel;
+            }
           ];
         };
       netbootConfigurations = builtins.listToAttrs (
@@ -1728,12 +1746,18 @@ rec {
           ../modules/nixos/imac.nix
         ];
       };
-      kiwi = mkKiwiSystem "tank" "kiwi-ESP";
+      kiwi = mkIMacSystem "tank" "kiwi-ESP";
       # Bringup configuration for the external disk (pool "kiwi", ESP
       # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
       # update the system without a pool-name mismatch against the internal
       # "tank" pool.
-      kiwi-bringup = mkKiwiSystem "kiwi" "kiwi-ESP-ext";
+      kiwi-bringup = mkIMacSystem "kiwi" "kiwi-ESP-ext";
+
+      # kumquat: iMac 27" late 2012 (iMac13,2), pool "tank" on internal disk.
+      kumquat = mkKumquatSystem "tank" "kumquat-ESP";
+      # Bringup configuration for the external disk (pool "kumquat", ESP
+      # "kumquat-ESP-ext"). Used after booting from the bringup disk image.
+      kumquat-bringup = mkKumquatSystem "kumquat" "kumquat-ESP-ext";
       # The same placeholder host in FULL mode — the fleet-generic runtime
       # whose closure is the stack's middle EROFS layer.  Exposed so it can be
       # built and inspected on its own; the image build gets it from

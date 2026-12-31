@@ -15,7 +15,6 @@
   ndh.boot.kernelParams.console = "tty0";
   boot.loader.systemd-boot.memtest86.enable = true;
 
-
   imac.memMiB = (import ./imac.nix).memMiB;
   imac.poolName = poolName;
   imac.espLabel = espLabel;

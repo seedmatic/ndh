@@ -468,7 +468,12 @@ forAllSystems (
                 )
                 (
                   nixpkgs.lib.filterAttrs (
-                    name: type: type == "directory" && builtins.pathExists ../hosts/${name}/imac.nix
+                    name: type:
+                    type == "directory"
+                    && builtins.pathExists ../hosts/${name}/imac.nix
+                    && builtins.any (h: (h.parent or null) == name && h.kind == "wifi-iface") (
+                      builtins.attrValues catalogData.netplan.lan.hosts
+                    )
                   ) (builtins.readDir ../hosts)
                 );
           }
