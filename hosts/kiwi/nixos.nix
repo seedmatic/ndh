@@ -4,7 +4,6 @@
   ...
 }@args:
 {
-  imports = [ ../../modules/nixos/imac.nix ];
   networking.hostName = "kiwi";
   networking.hostId = "5470428c";
   ndh.boot.kernelParams.kiwiHardware = true;
@@ -12,6 +11,32 @@
   imac.memMiB = (import ./imac.nix).memMiB;
   imac.poolName = poolName;
   imac.espLabel = espLabel;
+
+  imports = [
+    ../../modules/nixos/imac.nix
+  ]
+  ++ [
+    (
+      {
+        config,
+        pkgs,
+        ...
+      }:
+      {
+        # BCM4321/4322 (iMac8,1): proprietary wl (broadcom-sta) driver for better
+        # latency/stability than the open b43 driver.
+        boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
+        boot.kernelModules = [ "wl" ];
+        # Note: do NOT blacklist ssb (used by ssb_hcd USB on iMac8,1) or bcma
+        # (wl handles the bus itself). Only blacklist b43 and competing open drivers.
+        boot.blacklistedKernelModules = [
+          "b43"
+          "brcmsmac"
+          "brcmfmac"
+        ];
+      }
+    )
+  ];
   # Override fileSystems (imac-hardware.nix uses mkDefault, so plain assignment wins)
   fileSystems."/" = {
     device = poolName + "/root";

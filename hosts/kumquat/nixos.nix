@@ -4,14 +4,27 @@
   ...
 }@args:
 {
-  imports = [ ../../modules/nixos/imac.nix ];
-
-  # BCM4331 (b43) cannot program the WPA group key in hardware on this AP;
-  # disable hardware crypto so the group key is handled in software.
-  boot.extraModprobeConfig = "options b43 nohwcrypt=1";
-
-  # Enable firmware for the NICs supported by the b43 module (BCM4331).
-  networking.enableB43Firmware = true;
+  imports = [
+    ../../modules/nixos/imac.nix
+    (
+      {
+        config,
+        pkgs,
+        ...
+      }:
+      {
+        # BCM4331: proprietary wl (broadcom-sta) driver for better latency/stability
+        # than the open b43 driver (which showed high packet loss on this AP).
+        boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
+        boot.kernelModules = [ "wl" ];
+        boot.blacklistedKernelModules = [
+          "b43"
+          "bcma"
+          "ssb"
+        ];
+      }
+    )
+  ];
   networking.hostName = "kumquat";
   networking.hostId = "a1b2c3d4";
   ndh.boot.kernelParams.kiwiHardware = false;
