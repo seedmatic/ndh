@@ -320,6 +320,9 @@ let
   ndhNixBashTrampolineLinux = mkNdhNixBashTrampoline {
     pkgsForSystem = pkgsForLinux;
   };
+  ndhNixBashTrampolineLinuxX86 = mkNdhNixBashTrampoline {
+    pkgsForSystem = pkgsFor { system = "x86_64-linux"; };
+  };
   ndhBootstrapRuntimePackageLinux = mkNdhBootstrapRuntimePackage "aarch64-linux";
   ndhBringupRuntimeAttr = "nerd-bringup-runtime";
   ndhBringupInstallerAttr = "nerd-bringup-install";
@@ -1067,7 +1070,7 @@ let
       });
       nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
       imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
-      nixBashTrampoline = ndhNixBashTrampolineLinux;
+      nixBashTrampoline = ndhNixBashTrampolineLinuxX86;
       inherit
         poolName
         espLabel
@@ -1097,7 +1100,8 @@ let
           guestSystem = self.nixosConfigurations.${target.install.configuration};
           nixosSystemPath = self.nixosConfigurations.nixos-base.config.system.build.toplevel;
           imacSystemPath = self.nixosConfigurations.imac-base.config.system.build.toplevel;
-          nixBashTrampoline = ndhNixBashTrampolineLinux;
+          nixBashTrampoline =
+            if system == "aarch64-linux" then ndhNixBashTrampolineLinux else ndhNixBashTrampolineLinuxX86;
           poolName = "tank";
           espLabel = "${name}-ESP";
           hostLabel = name;
