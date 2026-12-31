@@ -5,6 +5,13 @@
 }@args:
 {
   imports = [ ../../modules/nixos/imac.nix ];
+
+  # BCM4331 (b43) cannot program the WPA group key in hardware on this AP;
+  # disable hardware crypto so the group key is handled in software.
+  boot.extraModprobeConfig = "options b43 nohwcrypt=1";
+
+  # Enable firmware for the NICs supported by the b43 module (BCM4331).
+  networking.enableB43Firmware = true;
   networking.hostName = "kumquat";
   networking.hostId = "a1b2c3d4";
   ndh.boot.kernelParams.kiwiHardware = false;
@@ -18,6 +25,7 @@
   imac.memMiB = (import ./imac.nix).memMiB;
   imac.poolName = poolName;
   imac.espLabel = espLabel;
+
   # Override fileSystems (imac-hardware.nix uses mkDefault, so plain assignment wins)
   fileSystems."/" = {
     device = poolName + "/root";
