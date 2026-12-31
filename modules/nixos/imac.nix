@@ -309,8 +309,8 @@
 
       services.openssh.enable = true;
       services.openssh.settings = {
-        PermitRootLogin = "yes";
-        PasswordAuthentication = true;
+        PermitRootLogin = lib.mkDefault "yes";
+        PasswordAuthentication = lib.mkDefault true;
       };
 
       services.zfs.autoScrub.enable = true;

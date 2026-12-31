@@ -433,6 +433,18 @@ forAllSystems (
       };
     }
   )
+  // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") (
+    let
+      pkgsHost = pkgsFor { system = "x86_64-linux"; };
+    in
+    {
+      flash-disk-image = {
+        type = "app";
+        program = "${import ../pkgs/flash-disk-image.nix { pkgs = pkgsHost; }}/bin/flash-disk-image";
+        meta.description = "Wipe the partition table of a block device and write a raw disk image to it (flash-disk-image /dev/sdX image.img) — src: pkgs/flash-disk-image.nix";
+      };
+    }
+  )
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") (
     # Per-host rescue boot partition: the writer must be given the host it targets.
     # kiwi (x86_64) boots the selected kiwi UKI (bringup) with EFI shell + startup.nsh.

@@ -1474,7 +1474,7 @@ rec {
       (basePackages.${system} or { }) // mkNetinstallBundles system // mkNetrescueRepairPackages system
     );
 
-  apps = import ../flake/apps.nix {
+  appsBase = import ../flake/apps.nix {
     inherit
       self
       hostCatalog
@@ -1500,6 +1500,18 @@ rec {
       forAllSystems
       nixpkgs
       ;
+  };
+
+  apps = appsBase // {
+    "x86_64-linux" = {
+      "flash-disk-image" = {
+        type = "app";
+        program = "${
+          import ../pkgs/flash-disk-image.nix { pkgs = pkgsFor { system = "x86_64-linux"; }; }
+        }/bin/flash-disk-image";
+        meta.description = "Wipe the partition table of a block device and write a raw disk image to it (flash-disk-image /dev/sdX image.img) — src: pkgs/flash-disk-image.nix";
+      };
+    };
   };
 
   mkHostOutputs = import ../flake/host-outputs.nix {
@@ -1623,7 +1635,7 @@ rec {
       anyHostName = builtins.head (builtins.attrNames hostCatalog);
       anyMainName = hostMainNameForProfile hostCatalog.${anyHostName}.hostProfile;
       mkIMacSystem =
-        poolName: espLabel:
+        hostName: poolName: espLabel:
         let
           mkWiredProfile = id: mac: metric: {
             connection = {
@@ -1641,53 +1653,77 @@ rec {
               route-metric = metric;
             };
           };
-          wiredProfiles = {
+          wiredProfiles = nixpkgs.lib.optionalAttrs (hostName == "kiwi") {
             kiwi-ethernet = mkWiredProfile "kiwi-ethernet" catalogData.netplan.lan.hosts.kiwi.mac 600;
             kiwi-qemu-lan = mkWiredProfile "kiwi-qemu-lan" catalogData.netplan.lan.hosts.kiwi-wifi.mac 100;
+          };
+          ndhContext = {
+            hostProfile = {
+              hostName = hostName;
+              hostAlias = null;
+              vmProvider = "none";
+            };
+            generationMode = "full";
+            catalog = catalogData;
+            inventory = inventoryData;
+            vmProvider = "none";
+            nixBashTrampoline = ndhNixBashTrampolineLinuxX86;
+          };
+          ndhStoreApiX86 = mkNdhStoreApiFor (pkgsFor {
+            system = "x86_64-linux";
+          });
+          ndh = {
+            context = ndhContext;
+            store = ndhStoreApiX86;
           };
         in
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           pkgs = pkgsFor { system = "x86_64-linux"; };
-          specialArgs = { inherit poolName espLabel; };
+          specialArgs = {
+            inherit
+              poolName
+              espLabel
+              hostName
+              ndh
+              self
+              worktreePath
+              nixpkgs
+              ;
+            nixpkgsInput = nixpkgs;
+          };
           modules = [
-            (import ../hosts/kiwi/nixos.nix {
+            inputs.sops-nix.nixosModules.sops
+            (worktreePath.of "modules/.common.d")
+            ../modules/nixos/nix-settings.nix
+            ../modules/nixos/nix-store-identity.nix
+            ../modules/nixos/sops.nix
+            ../modules/nixos/systemd
+            (import (../hosts + "/${hostName}/nixos.nix") {
               poolName = poolName;
               espLabel = espLabel;
             })
-            ../hosts/kiwi/hardware-configuration.nix
-            {
+            (../hosts + "/${hostName}/hardware-configuration.nix")
+            ({ pkgs, ... }: {
               config.imac.poolName = poolName;
               config.imac.espLabel = espLabel;
-              config.environment.etc = nixpkgs.lib.mapAttrs' (
-                name: profile:
-                nixpkgs.lib.nameValuePair "NetworkManager/system-connections/${name}.nmconnection" {
-                  text = nixpkgs.lib.generators.toINI { } profile;
-                  mode = "0600";
-                }
-              ) wiredProfiles;
-            }
-            kiwiNetconsole
-          ];
-        };
-      mkKumquatSystem =
-        poolName: espLabel:
-        nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          pkgs = pkgsFor { system = "x86_64-linux"; };
-          specialArgs = { inherit poolName espLabel; };
-          modules = [
-            (import ../hosts/kumquat/nixos.nix {
-              poolName = poolName;
-              espLabel = espLabel;
+              config.nixStoreIdentity.enable = nixpkgs.lib.mkDefault true;
+              config.nixStoreIdentity.outbound = nixpkgs.lib.mkForce true;
+              config.environment.systemPackages = [ (import ../pkgs/flash-disk-image.nix { pkgs = pkgs; }) ];
+              config.environment.etc = nixpkgs.lib.mkIf (wiredProfiles != { }) (
+                nixpkgs.lib.mapAttrs' (
+                  name: profile:
+                  nixpkgs.lib.nameValuePair "NetworkManager/system-connections/${name}.nmconnection" {
+                    text = nixpkgs.lib.generators.toINI { } profile;
+                    mode = "0600";
+                  }
+                ) wiredProfiles
+              );
             })
-            ../hosts/kumquat/hardware-configuration.nix
-            {
-              config.imac.poolName = poolName;
-              config.imac.espLabel = espLabel;
-            }
-          ];
+          ]
+          ++ nixpkgs.lib.optionals (hostName == "kiwi") [ kiwiNetconsole ];
         };
+      mkKumquatSystem = mkIMacSystem "kumquat";
       netbootConfigurations = builtins.listToAttrs (
         nixpkgs.lib.concatLists (
           nixpkgs.lib.mapAttrsToList (
@@ -1750,18 +1786,18 @@ rec {
           ../modules/nixos/imac.nix
         ];
       };
-      kiwi = mkIMacSystem "tank" "kiwi-ESP";
+      kiwi = mkIMacSystem "kiwi" "tank" "kiwi-ESP";
       # Bringup configuration for the external disk (pool "kiwi", ESP
       # "kiwi-ESP-ext"). Used after booting from the bringup disk image to
       # update the system without a pool-name mismatch against the internal
       # "tank" pool.
-      kiwi-bringup = mkIMacSystem "kiwi" "kiwi-ESP-ext";
+      kiwi-bringup = mkIMacSystem "kiwi" "kiwi" "kiwi-ESP-ext";
 
       # kumquat: iMac 27" late 2012 (iMac13,2), pool "tank" on internal disk.
-      kumquat = mkKumquatSystem "tank" "kumquat-ESP";
+      kumquat = mkIMacSystem "kumquat" "tank" "kumquat-ESP";
       # Bringup configuration for the external disk (pool "kumquat", ESP
       # "kumquat-ESP-ext"). Used after booting from the bringup disk image.
-      kumquat-bringup = mkKumquatSystem "kumquat" "kumquat-ESP-ext";
+      kumquat-bringup = mkIMacSystem "kumquat" "kumquat" "kumquat-ESP-ext";
       # The same placeholder host in FULL mode — the fleet-generic runtime
       # whose closure is the stack's middle EROFS layer.  Exposed so it can be
       # built and inspected on its own; the image build gets it from
