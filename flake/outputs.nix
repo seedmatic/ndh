@@ -1465,6 +1465,11 @@ rec {
               pkgsLinux = pkgsFor { system = "x86_64-linux"; };
             in
             import ../pkgs/qemu-efi-shell-firmware.d { pkgs = pkgsLinux; };
+
+          # tailscale (fork) built with nixpkgs' stock Go, exposed for
+          # x86_64-linux so the in-cluster mesh can run on x86_64 builders
+          # without the fork's custom Go toolchain.
+          x86_64-linux.tailscale = (pkgsFor { system = "x86_64-linux"; }).tailscale;
         };
 
     in

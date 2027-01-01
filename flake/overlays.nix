@@ -32,6 +32,10 @@
   # Overlay to disable tests for a2a-sdk package that causes permission errors during build
   python313Overlay = inputs: import ../overlays/python313.nix inputs;
 
+  # goGogcOverlay removed: rely on impure-env + daemon GOGC=off (see nix-settings.nix).
+  # The wrapProgram wrapper created uncached derivations for go + all Go dependents,
+  # forcing local rebuilds. Test whether env-only suffices under qemu-user.
+
   # Expose omo-ai from numtide/llm-agents.nix (via flake-commons).
   omoAiOverlay = inputs: final: prev: {
     omo-ai = inputs.llm-agents.packages.${final.stdenv.hostPlatform.system}.omo-ai;

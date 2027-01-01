@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   # systemd-binfmt checks /proc/sys/fs/binfmt_misc with an O_PATH open, which
   # does not trigger the automount: while only the autofs is in place it
@@ -12,4 +17,16 @@
     requires = [ "proc-sys-fs-binfmt_misc.mount" ];
     after = [ "proc-sys-fs-binfmt_misc.mount" ];
   };
+
+  # Re-register binfmt handlers on every switch: NixOS does not restart
+  # systemd-binfmt when only binfmt.d files change, leaving x86_64-linux
+  # builds failing with "Exec format error" after a rebuild until reboot.
+  config.system.activationScripts.ndh-restart-binfmt =
+    lib.mkIf (config.boot.binfmt.registrations != { })
+      {
+        text = ''
+          systemctl try-restart systemd-binfmt.service || true
+        '';
+        deps = [ ];
+      };
 }

@@ -28,6 +28,12 @@ let
 in
 {
   nix.settings = {
+    # Go's garbage collector crashes under qemu-user (x86_64-linux on an
+    # aarch64 host) with "lfstack.push invalid packing". Disabling GC for
+    # Go builds (GOGC=off) is the documented workaround (QEMU issue #2560,
+    # Go issue #69255): the builder runs x86_64 Go under binfmt/qemu, so
+    # pass GOGC through the sandbox and disable it in the daemon's env.
+    impure-env = [ "GOGC=off" ];
     auto-optimise-store = false; # Manual optimise keeps build latency predictable during development.
     # Builds run as the nixbldN users. NixOS emits no build-users-group here, so
     # Nix fell back to a default that depends on the daemon's uid; stated, it is
@@ -52,6 +58,10 @@ in
     !include ${kvmConf}
     !include /run/ndh/ndh-attic-substituters.conf
   '';
+
+  # Pass GOGC=off into the build sandbox (see impure-env above) so Go
+  # builds under qemu-user do not crash the collector.
+  systemd.services.nix-daemon.environment.GOGC = "off";
 
   systemd.tmpfiles.rules = [ runDirRule ];
   assertions = [
