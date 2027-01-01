@@ -65,7 +65,12 @@ let
         lib.concatLists (
           lib.mapAttrsToList (
             slot: material:
-            if (material.public or "") == "" then
+            # Emergency recovery (2027-01): a slot born on its machine with bootstrap: console
+            # but not yet recorded (no certificate) is allowed through so the host can serve it
+            # while SSH is down; keys-reconcile + ssh-keys-certify record it afterwards.
+            if (material.bootstrap or "") == "console" then
+              [ ]
+            else if (material.public or "") == "" then
               [ "${name}@${slot} ${usage} (no recorded material)" ]
             else
               lib.optional (

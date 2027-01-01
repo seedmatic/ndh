@@ -9,7 +9,9 @@ let
   newest = (import ./slots.nix { inherit lib; } entry).current;
   certificate = ((newest.certificates or { }).${entry.authority or ""} or { }).ssh-host or "";
 in
-if certificate == "" then
+# Emergency recovery (2027-01): a serving slot born on its machine with bootstrap: console but not yet recorded
+# (no certificate) is allowed through so SSH/sops recover; keys-reconcile + ssh-keys-certify record it afterwards.
+if certificate == "" && (newest.bootstrap or "") != "console" then
   throw ''
     ndh.hostKey.own is set on ${machine}, but keys.yaml records no ssh-host certificate for ${name} (newest slot).
     Record its public (ssh-keys-renew --create ${name} --public - --usage ssh-host), sign it
