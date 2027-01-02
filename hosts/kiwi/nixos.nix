@@ -14,6 +14,15 @@
 
   imports = [
     ../../modules/nixos/imac.nix
+    (
+      { lib, ... }:
+      {
+        # kiwi is a standalone host (not part of the seedmatic fleet):
+        # disable SOPS (no age key, no fleet secrets needed).
+        sops.secrets = lib.mkForce { };
+        sops.age.keyFile = lib.mkForce null;
+      }
+    )
   ]
   ++ [
     (

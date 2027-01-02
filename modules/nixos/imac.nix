@@ -249,7 +249,7 @@
       services.xserver.displayManager.sessionCommands = ''
         ${pkgs.blueman}/bin/blueman-applet &
         # Share the physical X display :0 over VNC (port 5900) for macOS Screen Sharing.
-        ${pkgs.x11vnc}/bin/x11vnc -display :0 -rfbport 5900 -forever -shared -noxdamage -bg -passwd kiwi -o /tmp/x11vnc.log
+        ${pkgs.x11vnc}/bin/x11vnc -display :0 -rfbport 5900 -forever -shared -noxdamage -bg -passwd ${config.networking.hostName} -o /tmp/x11vnc.log
       '';
 
       # GUI : X11 + XFCE + Chrome
