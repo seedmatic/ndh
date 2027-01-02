@@ -1077,7 +1077,7 @@ let
         hostName
         name
         ;
-      shellBoot = true;
+      shellBoot = false;
       extraModules = [
         {
           imac.qemuDebug = true;
@@ -1363,7 +1363,7 @@ rec {
                       hostName
                       name
                       ;
-                    shellBoot = true;
+                    shellBoot = false;
                     extraModules = [
                       {
                         imac.qemuDebug = true;

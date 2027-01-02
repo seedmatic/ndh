@@ -218,6 +218,14 @@
         networkmanager.dns = "systemd-resolved";
       };
 
+      # Rename the wireless interface (Broadcom wl/b43) to wlan0 so that
+      # net.ifnames=0 does not leave it as eth1.  Matches the names expected
+      # by avahi.nix (allow-interfaces=eth0,wlan0) and the catalog.
+      services.udev.extraRules = ''
+        SUBSYSTEM=="net", ACTION=="add", DRIVERS=="wl", NAME="wlan0"
+        SUBSYSTEM=="net", ACTION=="add", DRIVERS=="b43", NAME="wlan0"
+      '';
+
       # DNS / mDNS
       services.resolved = {
         enable = true;

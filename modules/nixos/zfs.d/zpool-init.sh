@@ -52,6 +52,14 @@ zpool:expand() {
 		: "[zpool-init][WARN] failed to set autoexpand=on on $pool"
 	fi
 
+	# Enable autotrim on SSD-backed pools so freed blocks are reclaimed.
+	# Harmless on HDDs (the device ignores the TRIM command); on SSDs it
+	# keeps write amplification low.  Set unconditionally — the pool's own
+	# autotrim state is the source of truth and this is idempotent.
+	if ! zpool set autotrim=on "$pool"; then
+		: "[zpool-init][WARN] failed to set autotrim=on on $pool"
+	fi
+
 	# Enumerate leaf vdev *paths* and hand them to `zpool online -e`.
 	# Partition growth is owned by the per-disk systemd-repart initrd
 	# units, so all this has to do is tell ZFS to pick up the new sector
