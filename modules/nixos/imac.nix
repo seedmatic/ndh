@@ -184,6 +184,7 @@
         initialPassword = config.networking.hostName;
         openssh.authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHxW179T5WREXm2egAfX42LsqBZ2WClItOhdZ/HQfJJ3 nxmatic@operator"
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINw8R9ezt5knaj9xGwRgW+0KzTz9OWMvanDRPO0wFobh nxmatic@bioskop"
         ];
       };
 
