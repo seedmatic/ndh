@@ -16,12 +16,62 @@
         # BCM4331: proprietary wl (broadcom-sta) driver for better latency/stability
         # than the open b43 driver (which showed high packet loss on this AP).
         boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
-        boot.kernelModules = [ "wl" ];
+        boot.kernelModules = [
+          "wl"
+          "hid-magicmouse"
+        ];
         boot.blacklistedKernelModules = [
           "b43"
           "bcma"
           "ssb"
         ];
+      }
+    )
+    (
+      { pkgs, ... }:
+      {
+        # Apple Magic Keyboard & Trackpad (Bluetooth)
+        services.libinput.enable = true;
+        services.upower.enable = true;
+
+        hardware.bluetooth = {
+          enable = true;
+          powerOnBoot = true;
+          settings = {
+            General = {
+              Experimental = true;
+              FastConnectable = true;
+            };
+            Policy = {
+              AutoEnable = true;
+            };
+          };
+          input = {
+            General = {
+              ClassicBondedOnly = false;
+            };
+          };
+        };
+
+        systemd.services.apple-bt-connect = {
+          description = "Trust and connect Apple Magic Keyboard & Trackpad";
+          after = [ "bluetooth.service" ];
+          wants = [ "bluetooth.service" ];
+          wantedBy = [ "multi-user.target" ];
+          path = [ pkgs.bluez ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          script = ''
+            for mac in "38:09:FB:2D:66:8D" "3C:34:64:0B:09:81"; do
+              if bluetoothctl info "$mac" | grep -q "Paired: yes"; then
+                bluetoothctl trust "$mac" || true
+                bluetoothctl connect "$mac" || true
+              fi
+            done
+          '';
+        };
       }
     )
   ];
